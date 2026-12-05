@@ -87,23 +87,6 @@
   ],
   "projects": [
     {
-      "id": "pr-posx",
-      "enabled": true,
-      "name": "PosX",
-      "subtitle": "CHEQ · 2025 — NOW",
-      "status": "in production",
-      "glyph": "POS",
-      "color": "#3DDC97",
-      "description": "Flutter point-of-sale for concession stands in US stadiums, built for game-day peaks of 15,000+ transactions.",
-      "tags": [
-        "flutter",
-        "payments",
-        "printers",
-        "scales"
-      ],
-      "url": ""
-    },
-    {
       "id": "pr-vcc",
       "enabled": true,
       "name": "Visual Cart Checkout",
@@ -111,11 +94,28 @@
       "status": "computer vision",
       "glyph": "CV",
       "color": "#5E8CFF",
-      "description": "Camera-based AI checkout that recognises items in the cart, with no barcode scanning.",
+      "description": "Camera-based AI checkout that recognizes items in the cart, with no barcode scanning.",
       "tags": [
         "vision",
         "flutter",
         "realtime"
+      ],
+      "url": ""
+    },
+    {
+      "id": "pr-posx",
+      "enabled": true,
+      "name": "PosX",
+      "subtitle": "CHEQ · 2025 — NOW",
+      "status": "in production",
+      "glyph": "POS",
+      "color": "#FFB86B",
+      "description": "Shipped new features at Flutter point-of-sale for concession stands in US stadiums, built for game-day peaks of 15,000+ transactions.",
+      "tags": [
+        "flutter",
+        "payments",
+        "printers",
+        "scales"
       ],
       "url": ""
     },
@@ -126,8 +126,8 @@
       "subtitle": "BRAIN STATION 23 · TECH LEAD",
       "status": "led the team",
       "glyph": "RL",
-      "color": "#C792EA",
-      "description": "Led the team as Technical Lead across architecture, code review and delivery.",
+      "color": "#FF7B9C",
+      "description": "Led the team as Technical Lead across architecture, code review and delivery on car rental app for US region. ",
       "tags": [
         "flutter",
         "architecture",
@@ -180,6 +180,42 @@
         "flutter",
         "audio",
         "notifications"
+      ],
+      "url": "https://play.google.com/store/apps/details?id=theoaktroop.appoframadan&hl=en"
+    },
+    {
+      "id": "pr-1tl0bu",
+      "enabled": true,
+      "name": "Entree",
+      "subtitle": "BRAIN STATION 23 · SOFTWARE ENGINEER",
+      "status": "in progress",
+      "glyph": "EN",
+      "color": "#5046E2",
+      "description": "",
+      "tags": [
+        "Salto KS",
+        "Avior",
+        "Stripe",
+        "Seam",
+        "Hardware"
+      ],
+      "url": ""
+    },
+    {
+      "id": "pr-5tpsi0",
+      "enabled": true,
+      "name": "Dental Inventory Management",
+      "subtitle": "BRAIN STATION 23 · SOFTWARE ENGINEER",
+      "status": "in production",
+      "glyph": "DIM",
+      "color": "#025F59",
+      "description": "",
+      "tags": [
+        "Zebra",
+        "Urovo",
+        "SQLite",
+        "Flutter",
+        "Offline first"
       ],
       "url": ""
     }
