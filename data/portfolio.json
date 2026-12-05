@@ -168,7 +168,7 @@
     },
     {
       "id": "pr-muslimsday",
-      "enabled": true,
+      "enabled": false,
       "name": "Muslims Day App",
       "subtitle": "COMMUNITY · VOLUNTEER",
       "status": "live app",
