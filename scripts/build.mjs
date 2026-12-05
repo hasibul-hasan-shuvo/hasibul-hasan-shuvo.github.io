@@ -314,7 +314,7 @@ const contact = `
   <div class="eyebrow" style="margin:0">${nums.contact}. what's next?</div>
   <h2>Let's build something<br>that ships.</h2>
   ${P.availability ? `<p>${esc(fill(P.availability))}</p>` : ''}
-  ${email ? `<a class="btn btn-primary" href="mailto:${esc(email)}">Say hello ${SVG_MAIL}</a>` : ''}
+  ${email ? `<a class="btn btn-primary" href="mailto:${esc(email)}">${esc(P.contactButton || 'Get in touch')} ${SVG_MAIL}</a>` : ''}
   <div class="socials" style="justify-content:center">${socials}</div>
 </section>`;
 
