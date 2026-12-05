@@ -1,0 +1,9 @@
+{
+  "name": "hasibul-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && python3 -m http.server 8080 --directory _site"
+  }
+}

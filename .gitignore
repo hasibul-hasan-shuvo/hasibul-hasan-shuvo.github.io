@@ -14,3 +14,7 @@
 .externalNativeBuild
 .cxx
 .vscode/
+
+# portfolio build output
+_site/
+node_modules/

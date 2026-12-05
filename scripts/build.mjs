@@ -1,0 +1,404 @@
+#!/usr/bin/env node
+// Builds the static portfolio from data/portfolio.json into _site/.
+// No dependencies: run with `node scripts/build.mjs`.
+import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, '_site');
+const DATA_DIR = join(ROOT, 'data');
+
+const data = JSON.parse(readFileSync(join(DATA_DIR, 'portfolio.json'), 'utf8'));
+
+// ---------- helpers ----------
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const color = (c, fallback = '#3DDC97') => (HEX.test(String(c || '').trim()) ? String(c).trim() : fallback);
+const rgb = (hex) => {
+  let h = color(hex).slice(1);
+  if (h.length === 3) h = h.split('').map((x) => x + x).join('');
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const rgba = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
+const mix = (hex, base, t) => {
+  const a = rgb(hex), b = rgb(base);
+  return '#' + a.map((v, i) => Math.round(b[i] + (v - b[i]) * t).toString(16).padStart(2, '0')).join('');
+};
+const url = (u) => {
+  const s = String(u || '').trim();
+  if (!s) return '';
+  if (/^(https?:|mailto:|tel:)/i.test(s) || s.startsWith('#') || s.startsWith('/')) return s;
+  if (/^[\w\-./]+$/.test(s)) return s; // relative path
+  return '';
+};
+const on = (list) => (Array.isArray(list) ? list.filter((x) => x && x.enabled !== false) : []);
+const P = data.profile || {};
+const L = data.links || {};
+const S = (data.settings && data.settings.sections) || {};
+const years = Number(P.experienceYears) || 0;
+const fill = (s) => String(s ?? '').replace(/\{years\}/g, String(years));
+const NUM_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const words = (n) => NUM_WORDS[n] || String(n);
+const ACCENT = color(data.settings && data.settings.accent);
+const ext = (href) => (/^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : '');
+const SVG_ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg>';
+const SVG_DL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>';
+const SVG_MAIL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>';
+
+// ---------- sections ----------
+const projects = on(data.projects);
+const jobs = on(data.experience);
+const talks = on(data.talks);
+const ventures = on(data.ventures);
+const investor = data.investor && data.investor.enabled !== false ? data.investor : null;
+const education = on(data.education);
+const stack = ((data.skills && data.skills.stack) || []).filter((r) => r && r.key);
+const marquee = ((data.skills && data.skills.marquee) || []).filter(Boolean);
+const stats = on(data.stats);
+
+const show = {
+  whatIDo: S.whatIDo !== false,
+  work: S.work !== false && projects.length > 0,
+  experience: S.experience !== false && jobs.length > 0,
+  stack: S.stack !== false && (stack.length > 0 || education.length > 0),
+  talks: S.talks !== false && talks.length > 0,
+  beyond: S.beyond !== false && (ventures.length > 0 || !!investor),
+};
+
+// numbered nav, renumbered automatically when a section is hidden
+const navDefs = [
+  ['whatIDo', 'do', 'what_i_do'],
+  ['work', 'work', 'work'],
+  ['experience', 'experience', 'experience'],
+  ['talks', 'talks', 'talks'],
+  ['beyond', 'beyond', 'beyond_code'],
+  ['contact', 'contact', 'contact'],
+];
+const nums = {};
+let n = 0;
+for (const [key] of navDefs) if (key === 'contact' || show[key]) nums[key] = String(++n).padStart(2, '0');
+const navHtml = navDefs
+  .filter(([key]) => nums[key])
+  .map(([key, id, label]) => `<a href="#${id}"><span class="num">${nums[key]}.</span> ${label}</a>`)
+  .join('\n');
+
+const resume = url(L.resume);
+const email = String(L.email || '').trim();
+const socials = [
+  L.github && `<a href="${esc(url(L.github))}"${ext(L.github)}>github ↗</a>`,
+  L.linkedin && `<a href="${esc(url(L.linkedin))}"${ext(L.linkedin)}>linkedin ↗</a>`,
+  L.upwork && `<a href="${esc(url(L.upwork))}"${ext(L.upwork)}>upwork ↗</a>`,
+  email && `<a href="mailto:${esc(email)}">email ↗</a>`,
+].filter(Boolean).join('');
+
+const rot = (P.rotatingWords || []).filter(Boolean);
+const role = P.role || 'Software Engineer';
+
+// ---------- html parts ----------
+const hero = `
+<section id="top" class="hero">
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <div class="pill"><span class="dot pulse"></span>${esc(role)}${P.company ? ' @ ' + esc(P.company) : ''}${years ? ' · ' + years + '+ years' : ''}</div>
+    <h1>${esc(P.headline)} <span class="acc">${esc(P.headlineHighlight)}</span></h1>
+    ${rot.length ? `<div class="ship"><span class="k">&gt; currently_shipping:</span> <span class="wd acc" data-words="${esc(JSON.stringify(rot))}">${esc(rot[0])}</span><span class="blink acc" aria-hidden="true">▌</span></div>` : ''}
+    <p class="lead">${esc(fill(P.intro))}</p>
+    <div class="ctas">
+      ${show.work ? `<a class="btn btn-primary" href="#work">Explore my work ${SVG_ARROW}</a>` : ''}
+      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+    </div>
+    <div class="socials">${socials}</div>
+  </div>
+  <div class="code-wrap" aria-hidden="true">
+    <div class="badge badge-1 fl"><span class="dot"></span>release v${years}.0 · years in prod</div>
+    <div class="badge badge-2 fl">⚡ hot reload</div>
+    <div class="code">
+      <div class="code-bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span class="file">lib/engineer.dart</span></div>
+      <div class="code-body">
+<div class="ln" style="animation-delay:.1s"><span class="c-kw">class</span> <span class="c-ty">${esc((P.name || 'Engineer').replace(/[^A-Za-z0-9_]/g, '') || 'Engineer')}</span> <span class="c-kw">extends</span> <span class="c-ty">Engineer</span> {</div>
+<div class="ln" style="animation-delay:.3s">  <span class="c-kw">final</span> role = <span class="c-st">'${esc(role)}'</span>;</div>
+<div class="ln" style="animation-delay:.5s">  <span class="c-kw">final</span> experience = <span class="c-ty">Duration</span>(years: <span class="c-nu">${years}</span>);</div>
+<div class="ln" style="animation-delay:.7s">  <span class="c-kw">final</span> domains = [</div>
+<div class="ln" style="animation-delay:.9s">    <span class="c-st">'Mobile apps'</span>, <span class="c-st">'Payments'</span>, <span class="c-st">'Hardware'</span>,</div>
+<div class="ln" style="animation-delay:1.1s">    <span class="c-st">'Computer Vision'</span>, <span class="c-st">'Leadership'</span>,</div>
+<div class="ln" style="animation-delay:1.3s">  ];</div>
+<div class="ln" style="animation-delay:1.5s"> </div>
+<div class="ln" style="animation-delay:1.7s">  <span class="c-an">@override</span></div>
+<div class="ln" style="animation-delay:1.9s">  <span class="c-ty">Future</span>&lt;<span class="c-ty">void</span>&gt; <span class="c-an">ship</span>() <span class="c-kw">async</span> =&gt;</div>
+<div class="ln" style="animation-delay:2.1s">      build(offlineFirst: <span class="c-nu">true</span>);</div>
+<div class="ln" style="animation-delay:2.3s">}<span class="blink acc">▌</span></div>
+      </div>
+    </div>
+  </div>
+</section>`;
+
+const marqueeHtml = marquee.length
+  ? `<div class="marquee" aria-hidden="true"><div class="marquee-track">${[...marquee, ...marquee]
+      .map((t) => `<span>${esc(t)}</span><span class="sep">◆</span>`)
+      .join('')}</div></div>`
+  : '';
+
+const statsHtml = stats.length
+  ? `<section class="stats" aria-label="Highlights">${stats
+      .map((s) => {
+        const v = Number(s.value) || 0;
+        const final = `${s.prefix || ''}${v.toLocaleString('en-US')}${s.suffix || ''}`;
+        return `<div class="stat" data-reveal><div class="stat-val" data-count="${v}" data-prefix="${esc(s.prefix || '')}" data-suffix="${esc(s.suffix || '')}">${esc(final)}</div><div class="stat-label">${esc(fill(s.label))}</div></div>`;
+      })
+      .join('')}</section>`
+  : '';
+
+const whatIDo = !show.whatIDo ? '' : `
+<section id="do" class="section">
+  <div class="eyebrow">${nums.whatIDo}. what_i_do</div>
+  <h2>Four disciplines, one engineer</h2>
+  <div class="grid-2">
+    <article class="card card-col" data-reveal>
+      <div class="cap-vis" style="background:radial-gradient(circle at 50% 120%, rgba(var(--accent-rgb),.18), transparent 60%)" aria-hidden="true">
+        <div class="ghost-phone fl" style="left:22%;top:70px;animation-delay:-1.5s"></div>
+        <div class="phone fl"><div class="sk" style="height:34px"></div><div class="sk" style="height:10px;width:70%"></div><div class="sk" style="height:10px"></div><div class="sk" style="height:10px;width:55%"></div><div class="cta"></div></div>
+        <div class="ghost-phone fl" style="right:22%;top:60px;animation-delay:-3s"></div>
+      </div>
+      <div class="cap-body"><div class="tag-c">// mobile</div><h3>Cross-platform apps</h3><p>Production Flutter apps from first commit to store release, built for performance, offline resilience and clean, testable architecture.</p></div>
+    </article>
+    <article class="card card-col" data-reveal>
+      <div class="cap-vis" style="background:radial-gradient(circle at 50% 120%, rgba(255,184,107,.14), transparent 60%)" aria-hidden="true">
+        <svg width="380" height="200" viewBox="0 0 380 200" fill="none" style="max-width:100%">
+          <path d="M190 100 L60 40 M190 100 L60 160 M190 100 L320 40 M190 100 L320 160" stroke="#FFB86B" stroke-width="1.5" stroke-dasharray="6 6" style="animation:dash 1.4s linear infinite"/>
+          <rect x="160" y="62" width="60" height="76" rx="12" fill="#11151A" stroke="#FFB86B" stroke-width="2"/><text x="190" y="105" text-anchor="middle" fill="#FFB86B" font-family="JetBrains Mono, monospace" font-size="11">APP</text>
+          <rect x="20" y="20" width="80" height="40" rx="8" fill="#11151A" stroke="#2A313B"/><text x="60" y="44" text-anchor="middle" fill="#C9D1D9" font-family="JetBrains Mono, monospace" font-size="10">terminal</text>
+          <rect x="20" y="140" width="80" height="40" rx="8" fill="#11151A" stroke="#2A313B"/><text x="60" y="164" text-anchor="middle" fill="#C9D1D9" font-family="JetBrains Mono, monospace" font-size="10">printer</text>
+          <rect x="280" y="20" width="80" height="40" rx="8" fill="#11151A" stroke="#2A313B"/><text x="320" y="44" text-anchor="middle" fill="#C9D1D9" font-family="JetBrains Mono, monospace" font-size="10">scale</text>
+          <rect x="280" y="140" width="80" height="40" rx="8" fill="#11151A" stroke="#2A313B"/><text x="320" y="164" text-anchor="middle" fill="#C9D1D9" font-family="JetBrains Mono, monospace" font-size="10">camera</text>
+        </svg>
+      </div>
+      <div class="cap-body"><div class="tag-c">// hardware + payments</div><h3>Software that talks to devices</h3><p>Card terminals, thermal and network printers, Bluetooth scales: the reliable glue between a mobile app and the physical world.</p></div>
+    </article>
+    <article class="card card-col" data-reveal>
+      <div class="cap-vis" style="background:radial-gradient(circle at 50% 120%, rgba(94,140,255,.18), transparent 60%)" aria-hidden="true">
+        <div class="cam">
+          <div class="obj" style="left:24px;top:40px;width:70px;height:90px;border-radius:10px"></div>
+          <div class="obj" style="left:120px;top:60px;width:80px;height:70px;border-radius:40px"></div>
+          <div class="obj" style="left:225px;top:30px;width:70px;height:110px;border-radius:10px"></div>
+          <div class="bb" style="left:18px;top:34px;width:82px;height:102px;border-color:#5E8CFF"><span style="background:#5E8CFF">item_a</span></div>
+          <div class="bb" style="left:114px;top:54px;width:92px;height:82px;border-color:#3DDC97;animation-delay:.8s"><span style="background:#3DDC97">item_b</span></div>
+          <div class="bb" style="left:219px;top:24px;width:82px;height:122px;border-color:#FFB86B;animation-delay:1.6s"><span style="background:#FFB86B">item_c</span></div>
+          <div class="scanline"></div>
+        </div>
+      </div>
+      <div class="cap-body"><div class="tag-c">// ai + computer vision</div><h3>Cameras that understand products</h3><p>Detection plus embedding-based identification and multi-frame fusion, so products are recognised without a barcode scanner.</p></div>
+    </article>
+    <article class="card card-col" data-reveal>
+      <div class="cap-vis" style="background:radial-gradient(circle at 50% 120%, rgba(199,146,234,.16), transparent 60%)" aria-hidden="true">
+        <div class="ring"></div>
+        <div class="layers"><div>presentation</div><div style="margin-left:14px">domain</div><div style="margin-left:28px">data · sync queue</div></div>
+      </div>
+      <div class="cap-body"><div class="tag-c">// architecture + leadership</div><h3>Systems and teams that scale</h3><p>Architecting mobile systems, setting code standards, reviewing code and mentoring developers. Led a product team as Technical Lead.</p></div>
+    </article>
+  </div>
+</section>`;
+
+const projectCard = (p) => {
+  const c = color(p.color);
+  const glyph = (p.glyph || (p.name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 3)).toUpperCase();
+  const tags = (Array.isArray(p.tags) ? p.tags : String(p.tags || '').split(',')).map((t) => String(t).trim()).filter(Boolean);
+  const link = url(p.url);
+  return `<article class="card card-col" data-reveal>
+    <div class="proj-top" style="background:linear-gradient(135deg, ${mix(c, '#0D1115', 0.16)}, #0D1115)">
+      <div class="proj-glyph" style="color:${c}" aria-hidden="true">${esc(glyph)}</div>
+      ${p.status ? `<span class="proj-status" style="border-color:${c};color:${c}">${esc(p.status)}</span>` : ''}
+    </div>
+    <div class="proj-body">
+      ${p.subtitle ? `<div class="where">${esc(p.subtitle)}</div>` : ''}
+      <h3>${esc(p.name)}</h3>
+      <p>${esc(fill(p.description))}</p>
+      ${tags.length || link ? `<div class="proj-tags">${esc(tags.join(' · '))}${link ? `${tags.length ? '<br>' : ''}<a class="proj-link" href="${esc(link)}"${ext(link)} style="color:${c}">view project ↗</a>` : ''}</div>` : ''}
+    </div>
+  </article>`;
+};
+
+const work = !show.work ? '' : `
+<section id="work" class="section">
+  <div class="eyebrow">${nums.work}. selected_work</div>
+  <h2>Things I've built &amp; shipped</h2>
+  <div class="grid-3">${projects.map(projectCard).join('\n')}</div>
+</section>`;
+
+const jobCard = (j, i) => {
+  const cur = !!j.current;
+  const when = `${j.start || ''}${j.start ? ' — ' : ''}${cur ? 'Present' : j.end || ''}`;
+  const node = cur ? 'on' : i === 0 || (i === 1 && jobs[0] && jobs[0].current) ? 'mid' : '';
+  return `<div class="card job" data-reveal>
+    <span class="node ${node}" aria-hidden="true"></span>
+    <div class="when">${esc(when)}</div>
+    <h3 class="h">${esc(j.title)}${j.company ? ` <span class="acc">@ ${esc(j.company)}</span>` : ''}</h3>
+    ${j.description ? `<p>${esc(fill(j.description))}</p>` : ''}
+  </div>`;
+};
+
+const experience = !show.experience ? '' : `
+<section id="experience" class="section">
+  <div class="eyebrow">${nums.experience}. experience</div>
+  <h2>${years ? `${years}+ years, ` : ''}${words(jobs.length)} chapter${jobs.length === 1 ? '' : 's'}</h2>
+  <div class="timeline">${jobs.map(jobCard).join('\n')}</div>
+</section>`;
+
+const stackEdu = !show.stack ? '' : `
+<section class="section grid-2" style="padding-top:96px">
+  ${stack.length ? `<div class="card term" data-reveal>
+    <div class="prompt">$ cat stack.yaml</div>
+    <div class="yaml">${stack.map((r, i) => `<div><span class="k">${esc(r.key)}:</span> <span class="v">${esc(r.value)}</span>${i === stack.length - 1 ? '<span class="blink acc" aria-hidden="true">▌</span>' : ''}</div>`).join('')}</div>
+  </div>` : ''}
+  ${education.length ? `<div class="card term" data-reveal>
+    <div class="prompt">$ cat education.md</div>
+    ${education.map((e) => `<div class="edu"><h3 class="h">${esc(e.degree)}</h3><p>${esc(e.institution)}${e.start || e.end ? `<br>${esc(e.start)}${e.start && e.end ? ' — ' : ''}${esc(e.end)}` : ''}</p></div>`).join('')}
+  </div>` : ''}
+</section>`;
+
+const talksHtml = !show.talks ? '' : `
+<section id="talks" class="section">
+  <div class="eyebrow">${nums.talks}. talks</div>
+  <h2>On stage</h2>
+  <div class="grid-2">${talks
+    .map((t) => {
+      const link = url(t.url);
+      const tag = link ? 'a' : 'div';
+      return `<${tag} class="card talk" data-reveal${link ? ` href="${esc(link)}"${ext(link)}` : ''}>
+      <div class="ev">${esc(t.event)}${t.year ? ' · ' + esc(t.year) : ''}</div>
+      <div class="tt">“${esc(t.title)}”</div>
+      ${link ? '<div class="go">slides ↗</div>' : ''}
+    </${tag}>`;
+    })
+    .join('\n')}</div>
+</section>`;
+
+const ventureCard = (v) => {
+  const c = color(v.color, '#C9A55C');
+  const link = url(v.url);
+  const logo = url(v.logo);
+  return `<article class="card venture" data-reveal style="background:#0B0B0B;border-color:${mix(c, '#0B0B0B', 0.2)}">
+    <div class="glow" aria-hidden="true" style="background:radial-gradient(circle, ${rgba(c, 0.22)}, transparent 65%)"></div>
+    ${logo ? `<img class="fl" src="${esc(logo.startsWith('assets/') ? 'data/' + logo : logo)}" alt="${esc(v.name)}" style="filter:drop-shadow(0 0 24px ${rgba(c, 0.35)})">` : `<h3 class="h" style="color:${c}">${esc(v.name)}</h3>`}
+    ${v.label ? `<div class="lbl" style="color:${c}">${esc(v.label)}</div>` : ''}
+    ${v.description ? `<p style="color:#BDB6AA">${esc(fill(v.description))}</p>` : ''}
+    ${link ? `<a href="${esc(link)}"${ext(link)} style="color:${c}">${esc(v.linkText || 'visit')} ↗</a>` : ''}
+  </article>`;
+};
+
+const investorCard = !investor ? '' : `<article class="card inv" data-reveal>
+    <svg width="100%" height="110" viewBox="0 0 400 110" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 95 L50 82 L95 88 L140 64 L185 70 L230 46 L275 52 L320 26 L360 32 L400 10" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 6" style="animation:dash 1.6s linear infinite"/>
+      <path d="M0 95 L50 82 L95 88 L140 64 L185 70 L230 46 L275 52 L320 26 L360 32 L400 10 L400 110 L0 110 Z" fill="rgba(var(--accent-rgb),.08)"/>
+      <circle cx="396" cy="12" r="5" fill="var(--accent)"/>
+    </svg>
+    <div class="txt">
+      ${investor.label ? `<div class="lbl">${esc(investor.label)}</div>` : ''}
+      <h3 class="h">${esc(investor.title)}</h3>
+      ${investor.description ? `<p>${esc(fill(investor.description))}</p>` : ''}
+    </div>
+  </article>`;
+
+const beyond = !show.beyond ? '' : `
+<section id="beyond" class="section">
+  <div class="eyebrow">${nums.beyond}. beyond_code</div>
+  <h2>${ventures.length && investor ? 'Founder &amp; investor' : ventures.length ? 'Founder' : 'Investor'}</h2>
+  <div class="grid-2">${ventures.map(ventureCard).join('\n')}${investorCard}</div>
+</section>`;
+
+const contact = `
+<section id="contact" class="contact">
+  <div class="orb-c" aria-hidden="true"></div>
+  <div class="eyebrow" style="margin:0">${nums.contact}. what's next?</div>
+  <h2>Let's build something<br>that ships.</h2>
+  ${P.availability ? `<p>${esc(fill(P.availability))}</p>` : ''}
+  ${email ? `<a class="btn btn-primary" href="mailto:${esc(email)}">Say hello ${SVG_MAIL}</a>` : ''}
+  <div class="socials" style="justify-content:center">${socials}</div>
+</section>`;
+
+const meta = data.meta || {};
+const title = meta.siteTitle || `${P.fullName || P.name} — ${role}`;
+const desc = fill(meta.description || P.intro || '');
+const siteUrl = String(meta.siteUrl || '').replace(/\/$/, '');
+const yearNow = new Date().getFullYear();
+
+const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#07090C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+${siteUrl ? `<meta property="og:url" content="${esc(siteUrl)}/">\n<link rel="canonical" href="${esc(siteUrl)}/">` : ''}
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=${Date.now().toString(36)}">
+<style>:root{--accent:${ACCENT};--accent-rgb:${rgb(ACCENT).join(', ')}}</style>
+<script type="application/ld+json">${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: P.fullName || P.name,
+  jobTitle: role,
+  worksFor: P.companyFull ? { '@type': 'Organization', name: P.companyFull } : undefined,
+  url: siteUrl || undefined,
+  email: email ? `mailto:${email}` : undefined,
+  sameAs: [L.github, L.linkedin, L.upwork].filter(Boolean),
+}).replace(/</g, '\\u003c')}</script>
+</head>
+<body>
+<a class="sr-only" href="#top">Skip to content</a>
+<div class="wrap">
+<nav class="nav" aria-label="Main">
+  <a href="#top" class="brand">~/${esc(String(P.name || 'me').toLowerCase())}<span class="blink acc">_</span></a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="nav-links" id="nav-links">
+${navHtml}
+${resume ? `<a class="btn-outline" href="${esc(resume)}"${ext(resume)}>resume.pdf ${SVG_DL}</a>` : ''}
+  </div>
+</nav>
+${hero}
+</div>
+${marqueeHtml}
+<div class="wrap">
+${statsHtml}
+${whatIDo}
+${work}
+${experience}
+${stackEdu}
+${talksHtml}
+${beyond}
+${contact}
+<footer class="footer"><span>© ${yearNow} ${esc(P.fullName || P.name)} · Built by hand, hosted on GitHub Pages</span><span>git commit -m "thanks for scrolling"</span></footer>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
+`;
+
+// ---------- write ----------
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(join(OUT, 'assets'), { recursive: true });
+writeFileSync(join(OUT, 'index.html'), html);
+const copyDir = (from, to) => {
+  mkdirSync(to, { recursive: true });
+  for (const name of readdirSync(from)) {
+    if (name.startsWith('.')) continue;
+    const src = join(from, name), dst = join(to, name);
+    if (statSync(src).isDirectory()) copyDir(src, dst); else copyFileSync(src, dst);
+  }
+};
+copyFileSync(join(ROOT, 'src', 'site.css'), join(OUT, 'assets', 'site.css'));
+copyFileSync(join(ROOT, 'src', 'site.js'), join(OUT, 'assets', 'site.js'));
+copyFileSync(join(ROOT, 'src', 'favicon.svg'), join(OUT, 'assets', 'favicon.svg'));
+if (existsSync(join(DATA_DIR, 'assets'))) copyDir(join(DATA_DIR, 'assets'), join(OUT, 'data', 'assets'));
+writeFileSync(join(OUT, '.nojekyll'), '');
+console.log(`Built _site/index.html — ${projects.length} projects, ${jobs.length} roles, ${talks.length} talks, ${ventures.length} ventures.`);
