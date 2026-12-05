@@ -43,89 +43,217 @@
     "upwork": "https://www.upwork.com/freelancers/~011fc430e5dd1a8584"
   },
   "stats": [
-    { "id": "st-years", "enabled": true, "value": 7, "prefix": "", "suffix": "+", "label": "years shipping production software" },
-    { "id": "st-txn", "enabled": true, "value": 15000, "prefix": "", "suffix": "+", "label": "transactions per stadium game day" },
-    { "id": "st-freelance", "enabled": true, "value": 10, "prefix": "", "suffix": "+", "label": "freelance projects in 4 countries" },
-    { "id": "st-mentored", "enabled": true, "value": 4, "prefix": "", "suffix": "", "label": "developers mentored" },
-    { "id": "st-jss", "enabled": true, "value": 100, "prefix": "", "suffix": "%", "label": "Upwork Job Success Score" }
+    {
+      "id": "st-years",
+      "enabled": true,
+      "value": 7,
+      "prefix": "",
+      "suffix": "+",
+      "label": "years shipping production software"
+    },
+    {
+      "id": "st-txn",
+      "enabled": true,
+      "value": 15000,
+      "prefix": "",
+      "suffix": "+",
+      "label": "transactions per stadium game day"
+    },
+    {
+      "id": "st-freelance",
+      "enabled": true,
+      "value": 10,
+      "prefix": "",
+      "suffix": "+",
+      "label": "freelance projects in 4 countries"
+    },
+    {
+      "id": "st-mentored",
+      "enabled": true,
+      "value": 4,
+      "prefix": "",
+      "suffix": "",
+      "label": "developers mentored"
+    },
+    {
+      "id": "st-jss",
+      "enabled": true,
+      "value": 100,
+      "prefix": "",
+      "suffix": "%",
+      "label": "Upwork Job Success Score"
+    }
   ],
   "projects": [
     {
-      "id": "pr-posx", "enabled": true,
-      "name": "PosX", "subtitle": "CHEQ · 2025 — NOW", "status": "in production", "glyph": "POS", "color": "#3DDC97",
+      "id": "pr-posx",
+      "enabled": true,
+      "name": "PosX",
+      "subtitle": "CHEQ · 2025 — NOW",
+      "status": "in production",
+      "glyph": "POS",
+      "color": "#3DDC97",
       "description": "Flutter point-of-sale for concession stands in US stadiums, built for game-day peaks of 15,000+ transactions.",
-      "tags": ["flutter", "payments", "printers", "scales"], "url": ""
+      "tags": [
+        "flutter",
+        "payments",
+        "printers",
+        "scales"
+      ],
+      "url": ""
     },
     {
-      "id": "pr-vcc", "enabled": true,
-      "name": "Visual Cart Checkout", "subtitle": "CHEQ · AI", "status": "computer vision", "glyph": "CV", "color": "#5E8CFF",
+      "id": "pr-vcc",
+      "enabled": true,
+      "name": "Visual Cart Checkout",
+      "subtitle": "CHEQ · AI",
+      "status": "computer vision",
+      "glyph": "CV",
+      "color": "#5E8CFF",
       "description": "Camera-based AI checkout that recognises items in the cart, with no barcode scanning.",
-      "tags": ["vision", "flutter", "realtime"], "url": ""
+      "tags": [
+        "vision",
+        "flutter",
+        "realtime"
+      ],
+      "url": ""
     },
     {
-      "id": "pr-ridealike", "enabled": true,
-      "name": "Ride A Like", "subtitle": "BRAIN STATION 23 · TECH LEAD", "status": "led the team", "glyph": "RL", "color": "#C792EA",
+      "id": "pr-ridealike",
+      "enabled": true,
+      "name": "Ride A Like",
+      "subtitle": "BRAIN STATION 23 · TECH LEAD",
+      "status": "led the team",
+      "glyph": "RL",
+      "color": "#C792EA",
       "description": "Led the team as Technical Lead across architecture, code review and delivery.",
-      "tags": ["flutter", "architecture", "leadership"], "url": ""
+      "tags": [
+        "flutter",
+        "architecture",
+        "leadership"
+      ],
+      "url": ""
     },
     {
-      "id": "pr-rizqlens", "enabled": true,
-      "name": "RizqLens", "subtitle": "PERSONAL · FINTECH", "status": "in progress", "glyph": "RZ", "color": "#4FD1C5",
+      "id": "pr-rizqlens",
+      "enabled": false,
+      "name": "RizqLens",
+      "subtitle": "PERSONAL · FINTECH",
+      "status": "in progress",
+      "glyph": "RZ",
+      "color": "#4FD1C5",
       "description": "A halal personal-finance tool: assets, debt, investments and budgets, with plan-vs-actual tracking.",
-      "tags": ["product", "fintech", "web"], "url": ""
+      "tags": [
+        "product",
+        "fintech",
+        "web"
+      ],
+      "url": ""
     },
     {
-      "id": "pr-rizqpath", "enabled": true,
-      "name": "RizqPath", "subtitle": "PERSONAL · FINTECH · EDTECH", "status": "in progress", "glyph": "RP", "color": "#E9D27A",
+      "id": "pr-rizqpath",
+      "enabled": false,
+      "name": "RizqPath",
+      "subtitle": "PERSONAL · FINTECH · EDTECH",
+      "status": "in progress",
+      "glyph": "RP",
+      "color": "#E9D27A",
       "description": "A personalized financial-learning path: a step-by-step roadmap that guides each user toward financial freedom.",
-      "tags": ["product", "learning", "roadmap"], "url": ""
+      "tags": [
+        "product",
+        "learning",
+        "roadmap"
+      ],
+      "url": ""
     },
     {
-      "id": "pr-muslimsday", "enabled": true,
-      "name": "Muslims Day App", "subtitle": "COMMUNITY · VOLUNTEER", "status": "live app", "glyph": "MD", "color": "#F78DA7",
+      "id": "pr-muslimsday",
+      "enabled": true,
+      "name": "Muslims Day App",
+      "subtitle": "COMMUNITY · VOLUNTEER",
+      "status": "live app",
+      "glyph": "MD",
+      "color": "#F78DA7",
       "description": "Volunteer contributor to a live community app: built the audio Quran, push notifications and feature enhancements.",
-      "tags": ["flutter", "audio", "notifications"], "url": ""
+      "tags": [
+        "flutter",
+        "audio",
+        "notifications"
+      ],
+      "url": ""
     }
   ],
   "experience": [
     {
-      "id": "ex-cheq", "enabled": true,
-      "title": "Senior Software Engineer", "company": "CHEQ by Retail Cloud",
-      "start": "Apr 2025", "end": "", "current": true,
+      "id": "ex-cheq",
+      "enabled": true,
+      "title": "Senior Software Engineer",
+      "company": "CHEQ by Retail Cloud",
+      "start": "Apr 2025",
+      "end": "",
+      "current": true,
       "description": "Flutter POS for US stadium concessions (15,000+ transactions per game day). Integrated printers and Bluetooth scales, maintain the card-terminal integration, and contributed to Visual Cart Checkout, a camera-based AI checkout."
     },
     {
-      "id": "ex-bs23", "enabled": true,
-      "title": "Software Engineer", "company": "Brain Station 23",
-      "start": "Mar 2021", "end": "Apr 2025", "current": false,
+      "id": "ex-bs23",
+      "enabled": true,
+      "title": "Software Engineer",
+      "company": "Brain Station 23",
+      "start": "Mar 2021",
+      "end": "Apr 2025",
+      "current": false,
       "description": "Architected mobile app systems, mentored 4 developers, ran code reviews and set team standards. Led the Ride A Like team as Technical Lead."
     },
     {
-      "id": "ex-upwork", "enabled": true,
-      "title": "Freelance Developer", "company": "Upwork",
-      "start": "Jan 2020", "end": "May 2021", "current": false,
+      "id": "ex-upwork",
+      "enabled": true,
+      "title": "Freelance Developer",
+      "company": "Upwork",
+      "start": "Jan 2020",
+      "end": "May 2021",
+      "current": false,
       "description": "Delivered 10+ projects for clients in 4 countries with a 100% Job Success Score."
     }
   ],
   "education": [
     {
-      "id": "ed-cse", "enabled": true,
+      "id": "ed-cse",
+      "enabled": true,
       "degree": "B.Sc. in Computer Science & Engineering",
       "institution": "Dhaka City College, National University",
-      "start": "2016", "end": "2021"
+      "start": "2016",
+      "end": "2021"
     }
   ],
   "talks": [
-    { "id": "tk-guild26", "enabled": true, "event": "Flutter Guild", "year": "2026", "title": "Offline Sync That Survives the Rush", "url": "" },
-    { "id": "tk-meetup24", "enabled": true, "event": "Flutter Meetup", "year": "2024", "title": "Flutter App Optimization", "url": "" }
+    {
+      "id": "tk-guild26",
+      "enabled": true,
+      "event": "Flutter Guild",
+      "year": "2026",
+      "title": "Offline Sync That Survives the Rush",
+      "url": ""
+    },
+    {
+      "id": "tk-meetup24",
+      "enabled": true,
+      "event": "Flutter Meetup",
+      "year": "2024",
+      "title": "Flutter App Optimization",
+      "url": ""
+    }
   ],
   "ventures": [
     {
-      "id": "vn-aromus", "enabled": true,
-      "name": "Aromus Signature", "label": "FOUNDER · FRAGRANCE BRAND",
+      "id": "vn-aromus",
+      "enabled": true,
+      "name": "Aromus Signature",
+      "label": "FOUNDER · FRAGRANCE BRAND",
       "description": "Fragrance as a personal signature, crafted to be distinctly yours. I run the brand end to end, from product to storefront.",
-      "url": "", "linkText": "visit aromus",
-      "logo": "assets/aromus-logo-gold.png", "color": "#C9A55C"
+      "url": "",
+      "linkText": "visit aromus",
+      "logo": "assets/aromus-logo-gold.png",
+      "color": "#C9A55C"
     }
   ],
   "investor": {
@@ -136,15 +264,39 @@
   },
   "skills": {
     "stack": [
-      { "key": "mobile", "value": "Flutter, Dart" },
-      { "key": "payments", "value": "POS systems, card terminals" },
-      { "key": "hardware", "value": "printers, Bluetooth scales" },
-      { "key": "ai_cv", "value": "YOLO, metric learning, fusion" },
-      { "key": "practice", "value": "offline-first, architecture, mentoring" }
+      {
+        "key": "mobile",
+        "value": "Flutter, Dart"
+      },
+      {
+        "key": "payments",
+        "value": "POS systems, card terminals"
+      },
+      {
+        "key": "hardware",
+        "value": "printers, Bluetooth scales"
+      },
+      {
+        "key": "ai_cv",
+        "value": "YOLO, metric learning, fusion"
+      },
+      {
+        "key": "practice",
+        "value": "offline-first, architecture, mentoring"
+      }
     ],
     "marquee": [
-      "Flutter", "Dart", "Clean Architecture", "Offline-first Sync", "Payment Terminals",
-      "Thermal Printers", "Bluetooth Devices", "YOLO", "Metric Learning", "Code Review", "Mentoring"
+      "Flutter",
+      "Dart",
+      "Clean Architecture",
+      "Offline-first Sync",
+      "Payment Terminals",
+      "Thermal Printers",
+      "Bluetooth Devices",
+      "YOLO",
+      "Metric Learning",
+      "Code Review",
+      "Mentoring"
     ]
   }
 }
