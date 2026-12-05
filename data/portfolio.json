@@ -191,7 +191,7 @@
       "status": "in progress",
       "glyph": "EN",
       "color": "#5046E2",
-      "description": "",
+      "description": "Built room and parking booking with Bluetooth unlocking (Salto, Seam) and license plate access, cutting booking errors by 30% and lifting adoption by 25%.",
       "tags": [
         "Salto KS",
         "Avior",
@@ -209,7 +209,7 @@
       "status": "in production",
       "glyph": "DIM",
       "color": "#025F59",
-      "description": "",
+      "description": "Built an offline-first inventory app with Zebra and Urovo barcode scanning and ERP integration, improving inventory accuracy by 40%.\n",
       "tags": [
         "Zebra",
         "Urovo",
