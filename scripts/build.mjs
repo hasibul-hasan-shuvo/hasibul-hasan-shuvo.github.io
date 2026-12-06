@@ -54,6 +54,7 @@ const talks = on(data.talks);
 const ventures = on(data.ventures);
 const investor = data.investor && data.investor.enabled !== false ? data.investor : null;
 const education = on(data.education);
+const certifications = on(data.certifications);
 const stack = ((data.skills && data.skills.stack) || []).filter((r) => r && r.key);
 const marquee = ((data.skills && data.skills.marquee) || []).filter(Boolean);
 const stats = on(data.stats);
@@ -62,7 +63,7 @@ const show = {
   whatIDo: S.whatIDo !== false,
   work: S.work !== false && projects.length > 0,
   experience: S.experience !== false && jobs.length > 0,
-  stack: S.stack !== false && (stack.length > 0 || education.length > 0),
+  stack: S.stack !== false && (stack.length > 0 || education.length > 0 || certifications.length > 0),
   talks: S.talks !== false && talks.length > 0,
   beyond: S.beyond !== false && (ventures.length > 0 || !!investor),
 };
@@ -252,10 +253,16 @@ const stackEdu = !show.stack ? '' : `
     <div class="prompt">$ cat stack.yaml</div>
     <div class="yaml">${stack.map((r, i) => `<div><span class="k">${esc(r.key)}:</span> <span class="v">${esc(r.value)}</span>${i === stack.length - 1 ? '<span class="blink acc" aria-hidden="true">▌</span>' : ''}</div>`).join('')}</div>
   </div>` : ''}
+  ${education.length || certifications.length ? `<div class="side-col">` : ''}
   ${education.length ? `<div class="card term" data-reveal>
     <div class="prompt">$ cat education.md</div>
     ${education.map((e) => `<div class="edu"><h3 class="h">${esc(e.degree)}</h3><p>${esc(e.institution)}${e.start || e.end ? `<br>${esc(e.start)}${e.start && e.end ? ' — ' : ''}${esc(e.end)}` : ''}</p></div>`).join('')}
   </div>` : ''}
+  ${certifications.length ? `<div class="card term" data-reveal>
+    <div class="prompt">$ cat certifications.md</div>
+    ${certifications.map((c) => `<div class="edu"><h3 class="h">${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)} ↗</a>` : esc(c.name)}</h3><p>${esc(c.issuer || '')}${c.year ? `${c.issuer ? ' · ' : ''}${esc(c.year)}` : ''}</p></div>`).join('')}
+  </div>` : ''}
+  ${education.length || certifications.length ? `</div>` : ''}
 </section>`;
 
 const talksHtml = !show.talks ? '' : `

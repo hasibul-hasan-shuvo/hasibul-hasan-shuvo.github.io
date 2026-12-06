@@ -223,3 +223,5 @@ img { max-width: 100%; }
   .ln { opacity: 1; }
   .js [data-reveal] { opacity: 1; transform: none; }
 }
+.edu h3 a { color: inherit; text-decoration: none; } .edu h3 a:hover { color: var(--accent); }
+.side-col { display: flex; flex-direction: column; gap: 20px; } .side-col > .card { flex: 0 0 auto; }

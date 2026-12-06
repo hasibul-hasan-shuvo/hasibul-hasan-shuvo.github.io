@@ -2,7 +2,7 @@
   "version": 1,
   "meta": {
     "siteTitle": "Hasibul Hasan — Senior Software Engineer",
-    "description": "Senior Flutter engineer with 7+ years across mobile apps, payments, hardware integration and AI computer vision. Founder of Aromus Signature and long-term investor.",
+    "description": "Senior Flutter engineer and Certified Scrum Product Owner (CSPO) with 7+ years across mobile apps, payments, hardware integration, AI computer vision and agentic, AI-driven development. Founder of Aromus Signature and long-term investor.",
     "siteUrl": "https://hasibul-hasan-shuvo.github.io"
   },
   "settings": {
@@ -25,15 +25,17 @@
     "experienceYears": 7,
     "headline": "Engineering mobile software for the",
     "headlineHighlight": "real world.",
-    "intro": "I'm Hasibul, a Flutter engineer with {years}+ years across consumer apps, payments, hardware integration and AI computer vision. I architect systems, lead teams and ship software people use every day. Beyond code, I'm an investor and the founder of Aromus Signature.",
+    "intro": "I'm Hasibul, a Flutter engineer with {years}+ years across consumer apps, payments, hardware integration and AI computer vision. I work across the full SDLC and AI-driven development (AI-DLC), build with agentic workflows, and as a Certified Scrum Product Owner I can own the product side as well as the code. Beyond code, I'm an investor and the founder of Aromus Signature.",
     "rotatingWords": [
       "Flutter apps",
       "hardware integrations",
       "AI vision systems",
       "offline-first sync",
-      "team architecture"
+      "team architecture",
+      "agentic workflows",
+      "AI-driven delivery"
     ],
-    "availability": "Open to senior Flutter, mobile architecture, hardware and AI-vision work. My inbox is always open.",
+    "availability": "Open to senior Flutter, mobile architecture, AI-vision and product-minded tech lead roles. My inbox is always open.",
     "contactButton": "Get in touch"
   },
   "links": {
@@ -229,7 +231,7 @@
       "start": "Apr 2025",
       "end": "",
       "current": true,
-      "description": "Flutter POS for US stadium concessions (15,000+ transactions per game day). Integrated printers and Bluetooth scales, maintain the card-terminal integration, and contributed to Visual Cart Checkout, a camera-based AI checkout."
+      "description": "Flutter POS for US stadium concessions (15,000+ transactions per game day). Integrated printers and Bluetooth scales, maintain the card-terminal integration, and contributed to Visual Cart Checkout, a camera-based AI checkout. Delivered POS features using agentic development and an AI-driven development lifecycle (AI-DLC)."
     },
     {
       "id": "ex-bs23",
@@ -320,6 +322,14 @@
       {
         "key": "practice",
         "value": "offline-first, architecture, mentoring"
+      },
+      {
+        "key": "delivery",
+        "value": "SDLC, AI-DLC, Scrum (CSPO)"
+      },
+      {
+        "key": "agentic",
+        "value": "AI agents, agentic dev workflows"
       }
     ],
     "marquee": [
@@ -333,7 +343,21 @@
       "YOLO",
       "Metric Learning",
       "Code Review",
-      "Mentoring"
+      "Mentoring",
+      "Agentic Development",
+      "AI-DLC",
+      "Scrum",
+      "Product Ownership"
     ]
-  }
+  },
+  "certifications": [
+    {
+      "id": "ce-cspo",
+      "enabled": true,
+      "name": "Certified Scrum Product Owner (CSPO)",
+      "issuer": "Scrum Alliance",
+      "year": "",
+      "url": ""
+    }
+  ]
 }
