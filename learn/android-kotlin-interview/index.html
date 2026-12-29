@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Kotlin interview prep · Free guide by Hasibul Hasan</title>
+<meta name="description" content="A free, topic-by-topic study guide for Android and Kotlin interviews: coroutines, Flow, Jetpack Compose, architecture, Hilt and testing, with code, model answers and quizzes.">
+<meta property="og:description" content="A free, topic-by-topic study guide for Android and Kotlin interviews: coroutines, Flow, Jetpack Compose, architecture, Hilt and testing, with code, model answers and quizzes.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141a);--panel:light-dark(#f3f5f8,#171e27);--line:light-dark(#dde2e8,#2a3440);--ink:light-dark(#121820,#e8edf2);--soft:light-dark(#4a5562,#a7b2bf);--ok:light-dark(#137a3a,#5fd38a);--bad:light-dark(#b42318,#ff8a7a);--codebg:light-dark(#f6f8fa,#0b1016);}
+:root{--brand:light-dark(#5b35d5,#22174a);--onbrand:#ffffff;--brand2:light-dark(#5b35d5,#a68bff);--onbrand2:light-dark(#ffffff,#1a1033);--accent:#3ddc84;--tint:light-dark(#efeaff,#2a1f55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+html{scroll-padding-top:72px}
+header{background:var(--brand);color:var(--onbrand);padding:28px 20px 22px}
+header .in{max-width:1240px;margin:0 auto;display:grid;gap:10px}
+header h1{font:700 clamp(30px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+header p{margin:0;max-width:68ch;opacity:.92}
+.bar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--onbrand) 25%,transparent);overflow:hidden;max-width:520px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.count{font-weight:600;font-size:15px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px;padding:24px 20px 60px}
+nav.side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px}
+nav.side .grp{margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--soft)}
+nav.side a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+nav.side a:hover{background:var(--panel)}
+nav.side a.on{background:var(--tint);font-weight:600}
+.dot{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;border:2px solid var(--line)}
+a.learned .dot{background:var(--ok);border-color:var(--ok)}
+.mob{display:none;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.mob select{width:100%;font:16px Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+main{max-width:820px}
+article h2{font:700 clamp(28px,4vw,40px)/1.1 "Inter Tight",Inter,sans-serif;margin:4px 0 10px}
+article h3{font:700 21px/1.25 "Inter Tight",Inter,sans-serif;margin:30px 0 10px}
+.meta{margin:0;color:var(--soft);font-size:14px}
+.goal{font-size:18px;color:var(--soft);margin-top:0}
+section.learn{border-top:1px solid var(--line);padding-top:6px}
+p code,li code,td code,summary code{background:var(--panel);padding:1px 5px;border-radius:4px}
+figure.code{position:relative;margin:16px 0;border:1px solid var(--line);border-radius:10px;background:var(--codebg);overflow:hidden}
+figure.code figcaption{font-size:13px;color:var(--soft);padding:8px 14px;border-bottom:1px solid var(--line);padding-right:80px}
+figure.code pre{margin:0;padding:14px;font-size:14px;line-height:1.55}
+figure.code pre code{font-size:inherit;overflow-wrap:normal;white-space:pre}
+.copy{position:absolute;top:6px;right:6px;font:600 13px Inter,sans-serif;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:32px}
+.tip{background:var(--tint);border-radius:10px;padding:4px 16px;margin:16px 0}
+section.pit{background:var(--panel);border-radius:12px;padding:2px 18px 6px;margin-top:28px}
+section.pit li{margin:6px 0}
+details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--bg)}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;list-style-position:outside;margin-left:14px}
+details>div,details>p,details>figure,details>ul,details>h3{margin-left:14px;margin-right:14px}
+details>div{padding-bottom:6px}
+.hint{color:var(--soft);font-size:14px;margin-top:-4px}
+.task{margin:12px 0}
+.q{margin:18px 0}.q>p{font-weight:600;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font:15.5px/1.4 Inter,sans-serif;padding:11px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opts button:hover{border-color:var(--brand2)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.why{font-size:15px;color:var(--soft);margin:8px 2px}
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.end button{font:600 15.5px Inter,sans-serif;padding:11px 18px;border-radius:9px;cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.end .next,.end .done.is{background:var(--brand2);color:var(--onbrand2);border-color:var(--brand2)}
+.pn{display:flex;gap:10px}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.hljs-keyword,.hljs-built_in,.hljs-meta{color:light-dark(#8a2be2,#c792ea)}.hljs-string{color:light-dark(#0a7a32,#9ad27b)}.hljs-number,.hljs-literal{color:light-dark(#b35900,#f7a35c)}
+.hljs-comment{color:light-dark(#6b7684,#7f8b99);font-style:italic}.hljs-title,.hljs-title.function_{color:light-dark(#0057b8,#82aaff)}.hljs-type,.hljs-title.class_{color:light-dark(#9a3412,#ffcb6b)}.hljs-subst{color:inherit}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding-top:12px}nav.side{display:none}.mob{display:block}}
+@media(max-width:600px){header{padding:20px 16px 18px}.wrap{padding:12px 16px 48px}figure.code pre{font-size:13px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div style="background:#0B1118;color:#C7D2DD;font:13px/1.4 'JetBrains Mono',ui-monospace,monospace;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;border-bottom:1px solid #1F2B38"><a href="../" style="color:#6EE7B7;text-decoration:none">&larr; all free guides</a><span>by <a href="../../" style="color:#6EE7B7;text-decoration:none">Hasibul Hasan</a> &middot; free to learn and share</span></div>
+<header><div class="in">
+<h1>Android Kotlin interview prep</h1>
+<p>Learn one topic at a time, from Kotlin basics to coroutines, Jetpack Compose and Android architecture. Each topic has a plain explanation, runnable examples, common pitfalls, interview questions with model answers and a short self-check.</p>
+<div class="bar" aria-hidden="true"><i id="fill"></i></div>
+<p class="count" id="count">0 of 19 topics learned</p>
+</div></header>
+<div class="mob"><label for="pick" style="position:absolute;left:-9999px">Choose a topic</label><select id="pick"><option value="start">1. Start here: how to use this guide</option><option value="kotlin-basics">2. Kotlin basics: variables, types and null safety</option><option value="functions">3. Functions, lambdas, extensions and scope functions</option><option value="oop">4. Classes: data, sealed, object, enum and interfaces</option><option value="collections">5. Collections and generics</option><option value="coroutines">6. Coroutines: suspend, scopes, dispatchers and cancellation</option><option value="flow">7. Flow, StateFlow and SharedFlow</option><option value="components">8. Android building blocks: components, intents and the manifest</option><option value="lifecycle">9. Activity and Fragment lifecycle, configuration changes and process death</option><option value="compose-basics">10. Jetpack Compose basics: composables, state and recomposition</option><option value="compose-advanced">11. Compose side effects, stability and performance</option><option value="architecture">12. App architecture: MVVM, UDF, UI state and clean layers</option><option value="hilt">13. Dependency injection with Hilt</option><option value="data">14. Data: Room, Retrofit and DataStore</option><option value="background">15. Background work: WorkManager, services and threading rules</option><option value="navigation">16. Navigation in Compose</option><option value="performance">17. Performance, memory leaks and app quality</option><option value="testing">18. Testing: unit, coroutines, Flow and Compose UI</option><option value="drills">19. Interview drills, system design and coding rounds</option></select></div>
+<div class="wrap">
+<nav class="side" aria-label="Topics"><p class="grp">Getting started</p><a href="#start" data-id="start"><span class="dot"></span><span>1. Start here: how to use this guide</span></a><p class="grp">Kotlin language</p><a href="#kotlin-basics" data-id="kotlin-basics"><span class="dot"></span><span>2. Kotlin basics: variables, types and null safety</span></a><a href="#functions" data-id="functions"><span class="dot"></span><span>3. Functions, lambdas, extensions and scope functions</span></a><a href="#oop" data-id="oop"><span class="dot"></span><span>4. Classes: data, sealed, object, enum and interfaces</span></a><a href="#collections" data-id="collections"><span class="dot"></span><span>5. Collections and generics</span></a><p class="grp">Concurrency</p><a href="#coroutines" data-id="coroutines"><span class="dot"></span><span>6. Coroutines: suspend, scopes, dispatchers and cancellation</span></a><a href="#flow" data-id="flow"><span class="dot"></span><span>7. Flow, StateFlow and SharedFlow</span></a><p class="grp">Android core</p><a href="#components" data-id="components"><span class="dot"></span><span>8. Android building blocks: components, intents and the manifest</span></a><a href="#lifecycle" data-id="lifecycle"><span class="dot"></span><span>9. Activity and Fragment lifecycle, configuration changes and process death</span></a><p class="grp">Jetpack Compose</p><a href="#compose-basics" data-id="compose-basics"><span class="dot"></span><span>10. Jetpack Compose basics: composables, state and recomposition</span></a><a href="#compose-advanced" data-id="compose-advanced"><span class="dot"></span><span>11. Compose side effects, stability and performance</span></a><p class="grp">Architecture</p><a href="#architecture" data-id="architecture"><span class="dot"></span><span>12. App architecture: MVVM, UDF, UI state and clean layers</span></a><a href="#hilt" data-id="hilt"><span class="dot"></span><span>13. Dependency injection with Hilt</span></a><a href="#data" data-id="data"><span class="dot"></span><span>14. Data: Room, Retrofit and DataStore</span></a><p class="grp">Android core</p><a href="#background" data-id="background"><span class="dot"></span><span>15. Background work: WorkManager, services and threading rules</span></a><p class="grp">Jetpack Compose</p><a href="#navigation" data-id="navigation"><span class="dot"></span><span>16. Navigation in Compose</span></a><p class="grp">Advanced</p><a href="#performance" data-id="performance"><span class="dot"></span><span>17. Performance, memory leaks and app quality</span></a><a href="#testing" data-id="testing"><span class="dot"></span><span>18. Testing: unit, coroutines, Flow and Compose UI</span></a><p class="grp">Interview practice</p><a href="#drills" data-id="drills"><span class="dot"></span><span>19. Interview drills, system design and coding rounds</span></a></nav>
+<main id="main"><article id="t-start" data-id="start" hidden><p class="meta">Topic 1 of 19 · Getting started · about 5 min</p><h2>Start here: how to use this guide</h2><p class="goal">How Android interviews usually run, and a study plan that fits around a job search.</p><section class="learn"><p>Android interviews usually have a <strong>screening call</strong>, a <strong>technical round</strong> on Kotlin and Android concepts, a <strong>coding round</strong> (often a small Compose screen or a Kotlin problem) and, for senior roles, a <strong>system design round</strong> where you design an app such as an offline POS, a chat app or an image feed.</p><p>Each topic here follows the same order: what it is, how it works, code you can run, common mistakes, interview questions with model answers, and a short self-check. Type the code yourself. Pure Kotlin examples run in the Kotlin Playground (play.kotlinlang.org); Android examples need a project in Android Studio.</p><h3>A two-week plan</h3><div class="scroll"><table class="stack"><thead><tr><th>Days</th><th>Topics</th><th>Goal</th></tr></thead><tbody><tr><td>1 to 3</td><td>Kotlin basics, functions, classes, collections and generics</td><td>Answer any Kotlin language question without notes</td></tr><tr><td>4 to 6</td><td>Coroutines and Flow</td><td>Explain structured concurrency, cancellation and StateFlow vs SharedFlow</td></tr><tr><td>7 to 8</td><td>Android components and lifecycle</td><td>Explain config changes and process death</td></tr><tr><td>9 to 10</td><td>Compose basics and advanced</td><td>Explain recomposition, state hoisting and side effects</td></tr><tr><td>11 to 12</td><td>Architecture, Hilt, data, background work, navigation</td><td>Draw an MVVM app with a repository and offline cache</td></tr><tr><td>13</td><td>Performance and testing</td><td>Talk through finding a leak or an ANR</td></tr><tr><td>14</td><td>Interview drills and system design</td><td>Answer each drill question in under two minutes</td></tr></tbody></table></div><aside class="tip"><p><strong>How to answer:</strong> a one-sentence definition, a small example, then a trade-off. "A <code>StateFlow</code> is a hot flow that always holds a current value. The ViewModel exposes the screen state with it. The trade-off is that it's conflated: if values arrive faster than you collect, you only see the latest, so it's wrong for one-time events."</p></aside><p>Your Flutter background helps here. Many ideas map directly: <code>setState</code> and Compose state, <code>Stream</code> and <code>Flow</code>, <code>Future</code> and <code>suspend</code>, Riverpod or Bloc and ViewModel with StateFlow, platform channels and the Android side of the same code. Interviewers like candidates who can compare the two.</p></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What makes a concept answer sound senior?</p><div class="opts"><button type="button" data-ok="0">Listing many API names</button><button type="button" data-ok="1">A short definition, an example and a trade-off</button><button type="button" data-ok="0">Speaking for five minutes</button></div><p class="why" hidden>Definition, example and trade-off shows you know when to use it.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-kotlin-basics" data-id="kotlin-basics" hidden><p class="meta">Topic 2 of 19 · Kotlin language · about 20 min</p><h2>Kotlin basics: variables, types and null safety</h2><p class="goal">Declare values the Kotlin way, use when and string templates, and handle nulls without crashes.</p><section class="learn"><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">fun main() {
+    val name = "Hasib"          // val: read-only reference (like final)
+    var stock = 12              // var: can be reassigned
+    val price: Double = 9.99    // explicit type
+    stock -= 1
+
+    println("$name has $stock left at ${price * 1.15}")
+
+    // when is an expression: it returns a value
+    val label = when {
+        stock == 0 -&gt; "Out of stock"
+        stock &lt; 5 -&gt; "Low stock"
+        else -&gt; "In stock"
+    }
+    println(label)
+
+    for (i in 1..3) print("$i ")       // 1 2 3
+    for (i in 10 downTo 0 step 5) print("$i ") // 10 5 0
+}</code></pre></figure><p><code>val</code> makes the reference read-only, not the object: a <code>val list = mutableListOf(1)</code> can still be changed with <code>list.add(2)</code>. <code>const val</code> is a compile-time constant and can only be used at the top level or inside an <code>object</code> or <code>companion object</code>, for primitive types and String.</p><h3>Null safety</h3><p>Types are non-null by default. <code>String</code> can never be null; <code>String?</code> can. The compiler won't let you call methods on a nullable value until you handle the null.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">fun findCustomer(id: Int): String? = if (id == 1) "Ayesha" else null
+
+fun main() {
+    val name = findCustomer(2)
+
+    // println(name.length)          // compile error
+    println(name?.length)            // safe call: prints null
+    println(name ?: "Walk-in")       // Elvis operator: default value
+    println(name?.uppercase() ?: "UNKNOWN")
+
+    name?.let { println("Found $it") } // runs only if not null
+
+    if (name != null) println(name.length) // smart cast to String
+
+    val sure = findCustomer(1)!!     // throws NullPointerException if null
+    println(sure)
+
+    val input: Any = "42"
+    val number = (input as? String)?.toIntOrNull() ?: 0  // safe cast
+    println(number)
+}</code></pre></figure><h3>lateinit and lazy</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">class ReceiptPrinter {
+    lateinit var deviceId: String          // var, non-null, set later; no primitives
+    val config: String by lazy {           // computed once on first access, thread-safe by default
+        println("Loading config")
+        "paper:80mm"
+    }
+
+    fun isConnected() = this::deviceId.isInitialized
+}
+
+fun main() {
+    val p = ReceiptPrinter()
+    println(p.isConnected())   // false
+    p.deviceId = "BT-01"
+    println(p.config)          // Loading config, then paper:80mm
+    println(p.config)          // paper:80mm (not loaded again)
+}</code></pre></figure><div class="scroll"><table class="stack"><thead><tr><th></th><th>lateinit</th><th>by lazy</th></tr></thead><tbody><tr><td>Works with</td><td><code>var</code> only, non-primitive types</td><td><code>val</code> only</td></tr><tr><td>Initialized</td><td>By you, any time before use</td><td>Automatically, on first read</td></tr><tr><td>If read too early</td><td>UninitializedPropertyAccessException</td><td>Never: it initializes itself</td></tr><tr><td>Typical use</td><td>Dependency injection fields, views set in onCreate</td><td>Expensive values you may not need</td></tr></tbody></table></div></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Using <code>!!</code> to silence the compiler. Each one is a possible crash; prefer <code>?.</code>, <code>?:</code> or an early return.</li><li>Smart casts don't work on <code>var</code> properties of a class, because another thread could change them. Copy into a local <code>val</code> first.</li><li>Values from Java code have platform types (<code>String!</code>): Kotlin can't know whether they can be null. Treat them as nullable at the boundary.</li><li>Using <code>==</code> vs <code>===</code> the wrong way: <code>==</code> calls <code>equals</code> (structural), <code>===</code> checks identity.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>How does Kotlin's null safety work?</summary><div><p>Nullability is part of the type: <code>String</code> vs <code>String?</code>. The compiler rejects unsafe calls on nullable types and makes you use a safe call <code>?.</code>, the Elvis operator <code>?:</code>, a null check that smart casts, or the <code>!!</code> operator, which throws if null. This turns most NullPointerExceptions into compile errors. The remaining risk is at Java boundaries and with <code>!!</code>.</p></div></details><details><summary>val vs var vs const val?</summary><div><p><code>val</code> is a read-only reference assigned once, possibly at runtime. <code>var</code> can be reassigned. <code>const val</code> is a compile-time constant inlined by the compiler, limited to primitives and String at the top level or in objects.</p></div></details><details><summary>lateinit vs lazy?</summary><div><p><code>lateinit</code> is for a non-null <code>var</code> you'll set before use, such as an injected field; reading it early throws. <code>lazy</code> is for a <code>val</code> computed on first access, once, and is thread-safe by default. <code>lateinit</code> doesn't work with primitive types.</p></div></details><details><summary>What does when give you over switch?</summary><div><p><code>when</code> is an expression, so it returns a value. It matches on values, ranges (<code>in 1..5</code>), types (<code>is String</code>) or arbitrary conditions, needs no <code>break</code>, and when used on a sealed type or enum as an expression, the compiler checks it's exhaustive.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What does <code>name ?: "Guest"</code> return when name is null?</p><div class="opts"><button type="button" data-ok="0">null</button><button type="button" data-ok="1">"Guest"</button><button type="button" data-ok="0">It throws</button></div><p class="why" hidden>The Elvis operator returns the right side when the left is null.</p></div><div class="q"><p>2. Which can't be lateinit?</p><div class="opts"><button type="button" data-ok="0">lateinit var name: String</button><button type="button" data-ok="1">lateinit var count: Int</button><button type="button" data-ok="0">lateinit var repo: Repository</button></div><p class="why" hidden>lateinit doesn't support primitive types like Int.</p></div><div class="q"><p>3. Is <code>val items = mutableListOf(1)</code> immutable?</p><div class="opts"><button type="button" data-ok="0">Yes, completely</button><button type="button" data-ok="1">No, only the reference is read-only; the list can change</button></div><p class="why" hidden>val stops reassignment, not mutation.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-functions" data-id="functions" hidden><p class="meta">Topic 3 of 19 · Kotlin language · about 30 min</p><h2>Functions, lambdas, extensions and scope functions</h2><p class="goal">Write idiomatic Kotlin functions and explain let, run, with, apply and also without mixing them up.</p><section class="learn"><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// Default and named arguments replace most overloads and builders
+fun total(subtotal: Double, discount: Double = 0.0, tax: Double = 0.15): Double =
+    (subtotal - discount) * (1 + tax)
+
+// Extension function: adds a method to an existing type
+fun Long.asTaka(): String = "৳%.2f".format(this / 100.0)
+
+// Higher-order function: takes a function as a parameter
+fun retry(times: Int, block: () -&gt; Boolean): Boolean {
+    repeat(times) { if (block()) return true }
+    return false
+}
+
+fun main() {
+    println(total(100.0, discount = 10.0))
+    println(12550L.asTaka())                 // ৳125.50
+
+    var attempts = 0
+    val ok = retry(3) { attempts++; attempts == 2 }  // trailing lambda syntax
+    println("ok=$ok after $attempts attempts")
+
+    val double: (Int) -&gt; Int = { it * 2 }     // lambda stored in a variable
+    println(listOf(1, 2, 3).map(double))       // [2, 4, 6]
+}</code></pre></figure><h3>Scope functions</h3><div class="scroll"><table class="stack"><thead><tr><th>Function</th><th>Object inside the block</th><th>Returns</th><th>Use it to</th></tr></thead><tbody><tr><td><code>let</code></td><td><code>it</code></td><td>Lambda result</td><td>Run code on a non-null value: <code>user?.let { show(it) }</code></td></tr><tr><td><code>run</code></td><td><code>this</code></td><td>Lambda result</td><td>Compute a result from an object's members</td></tr><tr><td><code>with(obj)</code></td><td><code>this</code></td><td>Lambda result</td><td>Call many methods on an object (not an extension)</td></tr><tr><td><code>apply</code></td><td><code>this</code></td><td>The object</td><td>Configure an object: <code>Intent().apply { putExtra(...) }</code></td></tr><tr><td><code>also</code></td><td><code>it</code></td><td>The object</td><td>Side effects such as logging, without changing the chain</td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">data class Receipt(var title: String = "", var lines: MutableList&lt;String&gt; = mutableListOf())
+
+fun main() {
+    val receipt = Receipt().apply {          // configure, returns the receipt
+        title = "Store #12"
+        lines += "Tea x2"
+    }.also { println("Built receipt: $it") }  // log, returns the receipt
+
+    val lineCount = receipt.run { lines.size } // compute, returns an Int
+    val summary = with(receipt) { "$title: ${lines.joinToString()}" }
+
+    val coupon: String? = "SAVE10"
+    val discount = coupon?.let { code -&gt; if (code.startsWith("SAVE")) 10 else 0 } ?: 0
+
+    println("$lineCount $summary $discount")
+}</code></pre></figure><h3>inline and reified</h3><figure class="code"><figcaption>The standard library already has filterIsInstance&lt;T&gt;(), built exactly this way.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// inline copies the function body and lambda into the call site:
+// no lambda object is created, and you can return from the caller inside the lambda.
+inline fun measure(label: String, block: () -&gt; Unit) {
+    val start = System.nanoTime()
+    block()
+    println("$label took ${(System.nanoTime() - start) / 1_000_000} ms")
+}
+
+// reified keeps the type argument at runtime, which normal generics erase
+inline fun &lt;reified T&gt; List&lt;Any&gt;.filterIsType(): List&lt;T&gt; = filter { it is T }.map { it as T }
+
+fun main() {
+    measure("sum") { (1..1_000_000).sum() }
+    val mixed: List&lt;Any&gt; = listOf(1, "two", 3, "four")
+    println(mixed.filterIsType&lt;String&gt;())   // [two, four]
+}</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Nesting <code>let</code> inside <code>let</code> with <code>it</code>. Name the parameters (<code>user -&gt; ...</code>) or use an <code>if</code> instead.</li><li>Using <code>apply</code> when you meant <code>also</code>, or the reverse. Both return the object; <code>apply</code> uses <code>this</code>, <code>also</code> uses <code>it</code>.</li><li>Marking large functions <code>inline</code>. It copies code to every call site and grows the binary; inline small higher-order functions only.</li><li>Extension functions are resolved statically, by the declared type, not the runtime type. They can't be overridden and can't access private members.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Explain the scope functions.</summary><div><p>They run a block with an object in scope. <code>let</code> and <code>also</code> expose it as <code>it</code>; <code>run</code>, <code>with</code> and <code>apply</code> as <code>this</code>. <code>let</code>, <code>run</code> and <code>with</code> return the block's result; <code>apply</code> and <code>also</code> return the object itself. Common uses: <code>?.let</code> for null checks, <code>apply</code> to configure an object, <code>also</code> for logging, <code>run</code> to compute a value.</p></div></details><details><summary>What is an extension function and how does it work under the hood?</summary><div><p>It lets you call a new function as if it were a member of an existing class, like <code>12550L.asTaka()</code>. It compiles to a static function that takes the receiver as its first parameter, so it doesn't modify the class, can't access private members, and is dispatched statically.</p></div></details><details><summary>What do inline and reified do?</summary><div><p><code>inline</code> copies a higher-order function and its lambda arguments into the call site, which removes the lambda allocation and allows non-local returns. <code>reified</code> is only allowed on inline functions and keeps the generic type available at runtime, so you can write <code>it is T</code> or <code>T::class.java</code>.</p></div></details><details><summary>What is a higher-order function?</summary><div><p>A function that takes a function as a parameter or returns one, such as <code>map</code>, <code>filter</code> or your own <code>retry(times) { ... }</code>. Kotlin's trailing lambda syntax makes them read like built-in language constructs.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which returns the object itself and uses <code>this</code>?</p><div class="opts"><button type="button" data-ok="0">let</button><button type="button" data-ok="1">apply</button><button type="button" data-ok="0">run</button></div><p class="why" hidden>apply configures the object and returns it.</p></div><div class="q"><p>2. Why must a function be inline to use reified?</p><div class="opts"><button type="button" data-ok="0">It's a style rule</button><button type="button" data-ok="1">The type is substituted at each call site, which only inlining allows</button><button type="button" data-ok="0">Reified needs coroutines</button></div><p class="why" hidden>Inlining copies the body with the real type in place, so it survives erasure.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-oop" data-id="oop" hidden><p class="meta">Topic 4 of 19 · Kotlin language · about 30 min</p><h2>Classes: data, sealed, object, enum and interfaces</h2><p class="goal">Model data with the right kind of class and explain what each one generates for you.</p><section class="learn"><p>Classes in Kotlin are <code>final</code> by default: you must mark a class and its members <code>open</code> to allow inheritance. Properties replace Java's fields plus getters and setters.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// Primary constructor with properties; init block for validation
+class Product(val id: String, val name: String, priceCents: Long) {
+    var priceCents: Long = priceCents
+        set(value) {
+            require(value &gt;= 0) { "Price can't be negative" }
+            field = value              // 'field' is the backing field
+        }
+
+    val isFree: Boolean get() = priceCents == 0L   // computed property
+
+    init {
+        require(name.isNotBlank()) { "Name is required" }
+    }
+}
+
+open class PaymentMethod(val label: String) {
+    open fun fee(amountCents: Long): Long = 0
+}
+
+class CardPayment : PaymentMethod("Card") {
+    override fun fee(amountCents: Long): Long = amountCents * 2 / 100   // 2%
+}</code></pre></figure><h3>Data classes</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">data class CartItem(val productId: String, val quantity: Int, val unitCents: Long) {
+    val lineTotal get() = quantity * unitCents   // not part of equals: it's not in the constructor
+}
+
+fun main() {
+    val tea = CartItem("tea", 1, 250)
+    val moreTea = tea.copy(quantity = 3)        // copy with changes
+    println(tea == CartItem("tea", 1, 250))     // true: structural equality
+    println(moreTea)                            // CartItem(productId=tea, quantity=3, unitCents=250)
+    val (id, qty) = moreTea                     // destructuring via component1(), component2()
+    println("$id x$qty = ${moreTea.lineTotal}")
+}</code></pre></figure><p>A data class generates <code>equals</code>, <code>hashCode</code>, <code>toString</code>, <code>copy</code> and <code>componentN</code> functions, based only on the properties declared in the primary constructor.</p><h3>Sealed types: the backbone of UI state</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">sealed interface PaymentResult {
+    data class Approved(val authCode: String) : PaymentResult
+    data class Declined(val reason: String) : PaymentResult
+    data object TerminalOffline : PaymentResult
+}
+
+fun message(result: PaymentResult): String = when (result) {
+    is PaymentResult.Approved -&gt; "Paid. Auth ${result.authCode}"   // smart cast
+    is PaymentResult.Declined -&gt; "Declined: ${result.reason}"
+    PaymentResult.TerminalOffline -&gt; "Card reader is offline"
+    // no else needed: the compiler knows every subtype
+}
+
+fun main() = println(message(PaymentResult.Declined("Insufficient funds")))</code></pre></figure><h3>object, companion object and enum</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">object ReceiptFormatter {                 // a singleton, created lazily and thread-safely
+    fun header(store: String) = "=== $store ==="
+}
+
+class Order private constructor(val id: String) {
+    companion object {                    // static-like members, can implement interfaces
+        const val MAX_LINES = 200
+        fun create(): Order = Order(java.util.UUID.randomUUID().toString())
+    }
+}
+
+enum class OrderStatus(val canEdit: Boolean) {
+    DRAFT(true), PAID(false), REFUNDED(false);
+    fun next(): OrderStatus? = entries.getOrNull(ordinal + 1)
+}
+
+fun main() {
+    println(ReceiptFormatter.header("Store #12"))
+    println(Order.create().id.length)          // 36
+    println(OrderStatus.DRAFT.next())          // PAID
+}</code></pre></figure><h3>Interfaces and delegation</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">interface Logger { fun log(msg: String) }
+class ConsoleLogger : Logger { override fun log(msg: String) = println("[log] $msg") }
+
+// Class delegation: PaymentService implements Logger by forwarding to 'logger'
+class PaymentService(logger: Logger) : Logger by logger {
+    fun pay(cents: Long) = log("Charging $cents")
+}
+
+fun main() = PaymentService(ConsoleLogger()).pay(500)</code></pre></figure><div class="scroll"><table class="stack"><thead><tr><th>Kind</th><th>Use for</th></tr></thead><tbody><tr><td><code>class</code></td><td>Things with behaviour and identity</td></tr><tr><td><code>data class</code></td><td>Values: models, DTOs, UI state</td></tr><tr><td><code>sealed interface</code> / <code>sealed class</code></td><td>A closed set of variants: UI states, results, events</td></tr><tr><td><code>enum class</code></td><td>A fixed set of constants with no per-case data</td></tr><tr><td><code>object</code></td><td>Singletons and stateless helpers</td></tr><tr><td><code>value class</code></td><td>A type-safe wrapper with no runtime cost: <code>@JvmInline value class OrderId(val raw: String)</code></td></tr></tbody></table></div></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Putting <code>var</code> properties in data classes used as state or map keys. Mutating them changes <code>hashCode</code> and breaks sets and state comparison.</li><li>Expecting properties declared in the class body to be part of <code>equals</code>. Only primary-constructor properties are.</li><li>Using an enum when variants need different data. That's a sealed type.</li><li>Forgetting that classes are final by default when mocking. MockK can mock final classes, but some other tools need <code>open</code> or the all-open plugin.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What does a data class give you?</summary><div><p><code>equals</code> and <code>hashCode</code> based on the primary constructor properties, a readable <code>toString</code>, <code>copy</code> for creating modified copies, and <code>componentN</code> functions for destructuring. It's meant for classes whose identity is their data, such as models and UI state.</p></div></details><details><summary>Sealed class vs enum?</summary><div><p>An enum has a fixed set of instances, each a single object with the same shape. A sealed type has a fixed set of subtypes, each of which can carry different data and have many instances. Both give exhaustive <code>when</code>. Use sealed types for results and UI states such as Loading, Success(data) and Error(message).</p></div></details><details><summary>What is a companion object?</summary><div><p>An object tied to a class, used for members that belong to the class rather than an instance: factory functions, constants, and implementations of interfaces like a <code>Parcelable.Creator</code>. It's a real object, so it can implement interfaces and have extension functions. Add <code>@JvmStatic</code> if Java callers need a true static.</p></div></details><details><summary>Why are Kotlin classes final by default?</summary><div><p>To make inheritance a deliberate choice: base classes that weren't designed for extension cause fragile code. You opt in with <code>open</code>. It also lets the compiler optimize calls.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which members count in a data class's equals?</p><div class="opts"><button type="button" data-ok="0">All properties</button><button type="button" data-ok="1">Only primary constructor properties</button><button type="button" data-ok="0">Only val properties</button></div><p class="why" hidden>Body properties are ignored by the generated equals and hashCode.</p></div><div class="q"><p>2. A <code>when</code> over a sealed interface as an expression needs an else branch when...</p><div class="opts"><button type="button" data-ok="0">Always</button><button type="button" data-ok="1">Never, if every subtype is covered</button><button type="button" data-ok="0">Only for data objects</button></div><p class="why" hidden>The compiler knows the full set of subtypes, so it's exhaustive.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-collections" data-id="collections" hidden><p class="meta">Topic 5 of 19 · Kotlin language · about 25 min</p><h2>Collections and generics</h2><p class="goal">Transform collections fluently, know when to use sequences, and explain variance with in and out.</p><section class="learn"><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">data class Sale(val product: String, val category: String, val cents: Long)
+
+fun main() {
+    val sales = listOf(
+        Sale("Tea", "Drinks", 250), Sale("Cake", "Food", 400),
+        Sale("Coffee", "Drinks", 350), Sale("Tea", "Drinks", 250),
+    )
+
+    val total = sales.sumOf { it.cents }                          // 1250
+    val byCategory = sales.groupBy { it.category }                // Map&lt;String, List&lt;Sale&gt;&gt;
+    val totals = byCategory.mapValues { (_, list) -&gt; list.sumOf { it.cents } }
+    val top = sales.maxBy { it.cents }                            // Cake
+    val names = sales.map { it.product }.distinct()               // [Tea, Cake, Coffee]
+    val (drinks, other) = sales.partition { it.category == "Drinks" }
+    val counts = sales.groupingBy { it.product }.eachCount()      // {Tea=2, Cake=1, Coffee=1}
+    val receipt = sales.joinToString(separator = "\n") { "${it.product}: ${it.cents}" }
+
+    println("$total $totals $top $names ${drinks.size}/${other.size} $counts")
+    println(receipt)
+}</code></pre></figure><p><code>List</code>, <code>Set</code> and <code>Map</code> are read-only interfaces. <code>MutableList</code> and friends add <code>add</code>, <code>remove</code> and so on. Expose read-only types from your classes and keep the mutable version private.</p><h3>Sequences: lazy evaluation</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">fun main() {
+    // List operations are eager: each step creates a whole new list.
+    // Sequence operations are lazy: each element flows through all steps, and stops early.
+    val firstBig = (1..1_000_000).asSequence()
+        .map { it * 3 }
+        .filter { it % 7 == 0 }
+        .take(3)
+        .toList()
+    println(firstBig)   // [21, 42, 63]: only about 21 elements were processed
+}</code></pre></figure><h3>Generics and variance</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// out = producer only (covariant): a Box&lt;Cat&gt; can be used as a Box&lt;Animal&gt;
+interface Source&lt;out T&gt; { fun next(): T }
+
+// in = consumer only (contravariant): a Printer&lt;Any&gt; can be used as a Printer&lt;String&gt;
+interface Printer&lt;in T&gt; { fun print(item: T) }
+
+// Upper bound: T must be Comparable
+fun &lt;T : Comparable&lt;T&gt;&gt; maxOf3(a: T, b: T, c: T): T = maxOf(a, maxOf(b, c))
+
+fun main() {
+    val strings: List&lt;String&gt; = listOf("a", "b")
+    val anys: List&lt;Any&gt; = strings      // OK: List&lt;out E&gt; is covariant
+    val anyPrinter = object : Printer&lt;Any&gt; { override fun print(item: Any) = println(item) }
+    val stringPrinter: Printer&lt;String&gt; = anyPrinter   // OK: contravariant
+    stringPrinter.print("receipt")
+    println(maxOf3(3, 9, 4))
+    println(anys)
+}</code></pre></figure><aside class="tip"><p>Memory aid: <strong>out</strong> for things that come <strong>out</strong> (return types, producers), <strong>in</strong> for things that go <strong>in</strong> (parameters, consumers). This is the same idea as Java's <code>? extends T</code> and <code>? super T</code>.</p></aside></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Using sequences for small collections. They have overhead; they pay off for large data or long chains with early termination.</li><li>Exposing a <code>MutableList</code> from a ViewModel. Other code can change it behind your back.</li><li>Thinking <code>List</code> is immutable. It's read-only through that reference; the underlying list may still be a mutable one.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>List vs Sequence?</summary><div><p>List operations are eager: each step processes the whole collection and creates a new list. Sequences are lazy: elements pass through the chain one at a time, and terminal operations like <code>first</code> or <code>take</code> stop early. Use sequences for large collections or long chains; lists are faster for small ones.</p></div></details><details><summary>Explain in and out in Kotlin generics.</summary><div><p><code>out T</code> means the type only produces T, so it's covariant: <code>List&lt;String&gt;</code> is a subtype of <code>List&lt;Any&gt;</code>. <code>in T</code> means it only consumes T, so it's contravariant: <code>Comparator&lt;Any&gt;</code> can be used as <code>Comparator&lt;String&gt;</code>. Without a modifier the type is invariant. You can also use them at the use site, such as <code>Array&lt;out Any&gt;</code>.</p></div></details><details><summary>What is type erasure, and how does Kotlin work around it?</summary><div><p>Generic type arguments don't exist at runtime on the JVM, so you can't check <code>x is List&lt;String&gt;</code>. Kotlin's <code>inline</code> functions with <code>reified</code> type parameters substitute the real type at each call site, which makes <code>is T</code> and <code>T::class</code> possible.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which declaration lets Box&lt;String&gt; be used where Box&lt;Any&gt; is expected?</p><div class="opts"><button type="button" data-ok="0">class Box&lt;T&gt;</button><button type="button" data-ok="0">class Box&lt;in T&gt;</button><button type="button" data-ok="1">class Box&lt;out T&gt;</button></div><p class="why" hidden>out makes it covariant.</p></div><div class="q"><p>2. Which is lazy?</p><div class="opts"><button type="button" data-ok="0">list.map { }</button><button type="button" data-ok="1">list.asSequence().map { }</button><button type="button" data-ok="0">Both</button></div><p class="why" hidden>Sequence operations are lazy until a terminal operation.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-coroutines" data-id="coroutines" hidden><p class="meta">Topic 6 of 19 · Concurrency · about 40 min</p><h2>Coroutines: suspend, scopes, dispatchers and cancellation</h2><p class="goal">Explain structured concurrency, pick the right dispatcher, and handle cancellation and exceptions correctly.</p><section class="learn"><p>A coroutine is a lightweight, suspendable computation. When a coroutine waits (for the network, a delay or a database), it <strong>suspends</strong>: it frees its thread for other work and resumes later, possibly on another thread. You can run thousands of coroutines on a few threads. A <code>suspend</code> function is one that can suspend; it can only be called from a coroutine or another suspend function.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">import kotlinx.coroutines.*
+
+suspend fun fetchSales(): Int { delay(1000); return 120 }     // delay suspends, it doesn't block
+suspend fun fetchRefunds(): Int { delay(1000); return 5 }
+
+fun main() = runBlocking {          // runBlocking: bridge for main() and tests only
+    // Sequential: about 2 seconds
+    val a = fetchSales()
+    val b = fetchRefunds()
+
+    // Parallel: about 1 second. async starts both, await waits for results.
+    val (sales, refunds) = coroutineScope {
+        val s = async { fetchSales() }
+        val r = async { fetchRefunds() }
+        s.await() to r.await()
+    }
+
+    // launch: fire a job that returns no result
+    val job = launch {
+        repeat(5) { i -&gt; println("Syncing $i"); delay(300) }
+    }
+    delay(700)
+    job.cancel()                     // cooperative cancellation at the next suspension point
+    println("$a $b $sales $refunds")
+}</code></pre></figure><h3>Dispatchers</h3><div class="scroll"><table class="stack"><thead><tr><th>Dispatcher</th><th>Threads</th><th>Use for</th></tr></thead><tbody><tr><td><code>Dispatchers.Main</code></td><td>The Android main thread</td><td>Updating UI, calling suspend functions that are main-safe</td></tr><tr><td><code>Dispatchers.IO</code></td><td>Large shared pool (64 or more threads)</td><td>Blocking I/O: files, legacy blocking SDKs, JDBC</td></tr><tr><td><code>Dispatchers.Default</code></td><td>One per CPU core</td><td>CPU work: sorting, parsing, image processing</td></tr><tr><td><code>Dispatchers.Unconfined</code></td><td>Whatever thread resumes it</td><td>Rarely; some tests</td></tr></tbody></table></div><figure class="code"><figcaption>Inject the dispatcher so tests can replace it with a test dispatcher.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">class ReceiptRepository(private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    // Main-safe: callers can call this from the main thread without blocking it
+    suspend fun saveToFile(text: String) = withContext(ioDispatcher) {
+        java.io.File("receipt.txt").writeText(text)   // blocking call, now off the main thread
+    }
+}</code></pre></figure><h3>Structured concurrency and scopes</h3><p>Every coroutine runs in a <code>CoroutineScope</code>, and child coroutines are tied to their parent's <code>Job</code>. That gives three guarantees: a parent waits for all its children; cancelling a parent cancels all children; and a failing child cancels its parent and siblings (unless you use a supervisor). On Android, use the scopes the libraries give you: <code>viewModelScope</code> (cancelled when the ViewModel is cleared) and <code>lifecycleScope</code> (cancelled when the lifecycle is destroyed).</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">class CheckoutViewModel(private val payments: PaymentRepository) : ViewModel() {
+    private val _state = MutableStateFlow&lt;CheckoutState&gt;(CheckoutState.Idle)
+    val state: StateFlow&lt;CheckoutState&gt; = _state.asStateFlow()
+
+    fun pay(amount: Long) {
+        viewModelScope.launch {                 // runs on Dispatchers.Main.immediate
+            try {
+                val result = payments.charge(amount)  // suspend, main-safe
+                _state.value = CheckoutState.Done(result)
+            } catch (e: CancellationException) {
+                throw e                          // never swallow cancellation
+            } catch (e: IOException) {
+                _state.value = CheckoutState.Error("Network problem, please retry")
+            }
+        }
+    }
+}</code></pre></figure><h3>Cancellation is cooperative</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">import kotlinx.coroutines.*
+
+fun main() = runBlocking {
+    val job = launch(Dispatchers.Default) {
+        var i = 0
+        while (isActive) {                 // check for cancellation in CPU loops
+            i++                            // no suspension point here, so we must check
+        }
+        println("Stopped after $i iterations")
+    }
+    delay(50)
+    job.cancelAndJoin()
+
+    val withCleanup = launch {
+        try {
+            delay(10_000)
+        } finally {
+            withContext(NonCancellable) {   // suspend work inside finally after cancellation
+                println("Closing printer connection")
+            }
+        }
+    }
+    delay(100)
+    withCleanup.cancelAndJoin()
+}</code></pre></figure><h3>Exceptions</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">import kotlinx.coroutines.*
+
+fun main() = runBlocking {
+    // supervisorScope: one child failing doesn't cancel the others
+    supervisorScope {
+        launch { delay(100); throw IllegalStateException("Printer jammed") }
+        launch { delay(300); println("Sync finished anyway") }
+    }
+
+    // Inside a supervisorScope, async keeps its exception until await()
+    supervisorScope {
+        val deferred = async&lt;Int&gt; { throw IllegalArgumentException("bad data") }
+        try { deferred.await() } catch (e: IllegalArgumentException) { println("Caught: ${e.message}") }
+    }
+}
+// launch failures go to the CoroutineExceptionHandler (printed here by default);
+// a handler only works when installed on the root coroutine or a supervisor's direct child.</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Using <code>GlobalScope</code>. Its coroutines are tied to nothing, so they leak and can't be cancelled with the screen.</li><li>Catching <code>Exception</code> (or using <code>runCatching</code>) around suspend calls and swallowing <code>CancellationException</code>. The coroutine keeps running after it should have stopped. Rethrow it.</li><li>Calling blocking code such as <code>Thread.sleep</code> or a blocking SDK on <code>Dispatchers.Main</code>. Wrap it in <code>withContext(Dispatchers.IO)</code>.</li><li>Using <code>runBlocking</code> in app code. It blocks the thread; it's for <code>main</code> functions and some tests.</li><li>Wrapping <code>launch</code> in try/catch. The exception happens inside the coroutine, later; put the try/catch inside the coroutine.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What is a coroutine, and how is it different from a thread?</summary><div><p>A coroutine is a suspendable unit of work managed by the Kotlin runtime. Suspending frees the underlying thread, so many coroutines share a small thread pool, and they're cheap to create (thousands are fine), unlike threads which each cost a stack and OS scheduling. Coroutines also come with structured concurrency: lifetimes, cancellation and error propagation follow the scope tree.</p></div></details><details><summary>launch vs async?</summary><div><p><code>launch</code> starts a coroutine that returns a <code>Job</code> and no result; uncaught exceptions propagate to the parent immediately. <code>async</code> returns a <code>Deferred&lt;T&gt;</code>; you get the result or the exception with <code>await()</code>. Use <code>async</code> for parallel work whose results you combine, inside a <code>coroutineScope</code>.</p></div></details><details><summary>What is structured concurrency?</summary><div><p>Coroutines are launched in a scope and form a parent-child tree. A parent completes only when its children complete, cancelling a parent cancels its children, and a child's failure cancels the parent. That prevents leaks and lost errors. On Android, <code>viewModelScope</code> and <code>lifecycleScope</code> connect that tree to component lifetimes.</p></div></details><details><summary>withContext vs launch(Dispatchers.IO)?</summary><div><p><code>withContext</code> switches the dispatcher for a block, suspends until it finishes and returns its result, so it's how you make a function main-safe. <code>launch(Dispatchers.IO)</code> starts a separate concurrent coroutine and returns immediately. Use <code>withContext</code> inside suspend functions.</p></div></details><details><summary>How does cancellation work?</summary><div><p>Cancelling a Job sets it to cancelling and throws <code>CancellationException</code> at the next suspension point, such as <code>delay</code> or <code>withContext</code>. CPU loops without suspension must check <code>isActive</code> or call <code>ensureActive()</code> or <code>yield()</code>. Cleanup goes in <code>finally</code>, and suspend calls there need <code>withContext(NonCancellable)</code>.</p></div></details><details><summary>SupervisorJob vs Job?</summary><div><p>With a regular Job, one child's failure cancels the parent and all siblings. With a SupervisorJob or <code>supervisorScope</code>, children fail independently. <code>viewModelScope</code> uses a SupervisorJob so one failed request doesn't cancel everything else in the ViewModel.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which dispatcher suits parsing a large JSON string?</p><div class="opts"><button type="button" data-ok="0">Main</button><button type="button" data-ok="0">IO</button><button type="button" data-ok="1">Default</button></div><p class="why" hidden>Parsing is CPU-bound work, which belongs on Default.</p></div><div class="q"><p>2. A <code>while(true) { i++ }</code> loop inside launch is cancelled. What happens?</p><div class="opts"><button type="button" data-ok="0">It stops at once</button><button type="button" data-ok="1">It keeps running, because it never checks for cancellation</button><button type="button" data-ok="0">It throws an error</button></div><p class="why" hidden>Cancellation is cooperative; check isActive in such loops.</p></div><div class="q"><p>3. Where should try/catch go to handle an exception from a network call in launch?</p><div class="opts"><button type="button" data-ok="0">Around the launch call</button><button type="button" data-ok="1">Inside the coroutine, around the suspend call</button><button type="button" data-ok="0">Exceptions can't be caught in coroutines</button></div><p class="why" hidden>The exception is thrown inside the coroutine, so catch it there.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-flow" data-id="flow" hidden><p class="meta">Topic 7 of 19 · Concurrency · about 35 min</p><h2>Flow, StateFlow and SharedFlow</h2><p class="goal">Build reactive data streams, convert them to UI state, and handle one-off events safely.</p><section class="learn"><p>A <code>Flow</code> is an asynchronous stream of values, built on coroutines. A plain <code>flow { }</code> is <strong>cold</strong>: nothing runs until someone collects it, and each collector gets its own run. <code>StateFlow</code> and <code>SharedFlow</code> are <strong>hot</strong>: they exist and hold or emit values whether or not anyone is collecting.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+
+fun scaleReadings(): Flow&lt;Double&gt; = flow {
+    repeat(6) { i -&gt;
+        delay(200)
+        emit(i * 0.25)                 // kg
+    }
+}
+
+fun main() = runBlocking {
+    scaleReadings()
+        .filter { it &gt; 0.0 }
+        .map { "%.2f kg".format(it) }
+        .onEach { println("Show $it") }
+        .catch { e -&gt; println("Scale error: $e") }   // catches upstream errors
+        .collect()                                   // terminal: starts the flow
+}</code></pre></figure><h3>Useful operators</h3><div class="scroll"><table class="stack"><thead><tr><th>Operator</th><th>What it does</th><th>Example use</th></tr></thead><tbody><tr><td><code>map</code>, <code>filter</code></td><td>Transform and filter values</td><td>Format prices</td></tr><tr><td><code>debounce(300)</code></td><td>Waits for a pause before emitting</td><td>Search as you type</td></tr><tr><td><code>distinctUntilChanged()</code></td><td>Skips repeated equal values</td><td>Ignore identical scale readings</td></tr><tr><td><code>flatMapLatest</code></td><td>Switches to a new inner flow and cancels the old one</td><td>New search query cancels the old search</td></tr><tr><td><code>combine</code></td><td>Latest values of several flows together</td><td>Cart items plus discounts give the total</td></tr><tr><td><code>flowOn(Dispatchers.IO)</code></td><td>Runs upstream on another dispatcher</td><td>Read a file or database off the main thread</td></tr><tr><td><code>stateIn</code>, <code>shareIn</code></td><td>Turn a cold flow into a hot one</td><td>Expose UI state from a ViewModel</td></tr></tbody></table></div><h3>StateFlow in a ViewModel</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">data class SearchUiState(val query: String = "", val results: List&lt;Product&gt; = emptyList(), val loading: Boolean = false)
+
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+class SearchViewModel(private val repo: ProductRepository) : ViewModel() {
+    private val query = MutableStateFlow("")
+
+    val uiState: StateFlow&lt;SearchUiState&gt; = query
+        .debounce(300)
+        .distinctUntilChanged()
+        .flatMapLatest { q -&gt;
+            repo.search(q)                                        // Flow&lt;List&lt;Product&gt;&gt;
+                .map { SearchUiState(query = q, results = it) }
+                .onStart { emit(SearchUiState(query = q, loading = true)) }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),      // stop 5 s after the UI leaves
+            initialValue = SearchUiState(),
+        )
+
+    fun onQueryChange(q: String) { query.value = q }
+}</code></pre></figure><p><code>WhileSubscribed(5_000)</code> keeps the upstream running for five seconds after the last collector leaves. That survives a configuration change such as rotation (the UI resubscribes within a second) but stops work when the user really leaves the screen.</p><h3>Collecting safely on Android</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// Compose (lifecycle-runtime-compose): stops collecting when the app goes to the background
+@Composable
+fun SearchScreen(viewModel: SearchViewModel) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    SearchContent(state = state, onQueryChange = viewModel::onQueryChange)
+}
+
+// Views / Fragments
+viewLifecycleOwner.lifecycleScope.launch {
+    viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewModel.uiState.collect { render(it) }   // restarts each time the screen starts
+    }
+}</code></pre></figure><h3>StateFlow vs SharedFlow vs Channel</h3><div class="scroll"><table class="stack"><thead><tr><th></th><th>StateFlow</th><th>SharedFlow</th><th>Channel</th></tr></thead><tbody><tr><td>Holds a current value</td><td>Yes, always</td><td>Only if replay is set</td><td>No</td></tr><tr><td>Repeated equal values</td><td>Ignored (conflated, distinct)</td><td>Delivered</td><td>Delivered</td></tr><tr><td>Many collectors</td><td>Yes, all see the latest</td><td>Yes, all get each emission</td><td>Each value goes to one collector</td></tr><tr><td>Use for</td><td>Screen state</td><td>Broadcast events to many listeners</td><td>One-off events to one UI: navigate, show a snackbar</td></tr></tbody></table></div><figure class="code"><figcaption>Many teams avoid events entirely and model them as state that the UI clears after handling. Both are accepted; be ready to discuss the trade-off.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">class CheckoutViewModel : ViewModel() {
+    private val _events = Channel&lt;CheckoutEvent&gt;(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()       // each event delivered once
+
+    fun onPaid() = viewModelScope.launch { _events.send(CheckoutEvent.ShowReceipt) }
+}
+
+// In Compose:
+LaunchedEffect(Unit) {
+    viewModel.events.collect { event -&gt;
+        when (event) { CheckoutEvent.ShowReceipt -&gt; navController.navigate(Receipt) }
+    }
+}</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Collecting a flow in <code>lifecycleScope.launch</code> without <code>repeatOnLifecycle</code>. It keeps collecting in the background and can update a destroyed view.</li><li>Using StateFlow for one-time events. It's conflated and replays the latest value, so a snackbar shows again after rotation.</li><li>Calling <code>stateIn</code> inside a function, creating a new hot flow on every call. Assign it once to a property.</li><li>Using <code>catch</code> and expecting it to catch errors thrown in <code>collect</code>. It only catches errors from upstream operators.</li><li>Exposing <code>MutableStateFlow</code> publicly. Expose <code>StateFlow</code> with <code>asStateFlow()</code> and keep the mutable one private.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Cold vs hot flows?</summary><div><p>A cold flow runs its producer code for each collector, starting when collection starts, like a function call. A hot flow (StateFlow, SharedFlow) is active independently of collectors and shares emissions between them. Room queries and Retrofit calls wrapped in flows are cold; UI state in a ViewModel is usually hot via <code>stateIn</code>.</p></div></details><details><summary>StateFlow vs LiveData?</summary><div><p>Both hold state and notify observers. StateFlow is pure Kotlin, so it's testable without Android, needs an initial value, has all Flow operators, and integrates with coroutines. LiveData is lifecycle-aware on its own; with StateFlow you get that from <code>collectAsStateWithLifecycle</code> or <code>repeatOnLifecycle</code>. New code generally uses StateFlow.</p></div></details><details><summary>How do you handle one-time UI events like navigation?</summary><div><p>Options: a <code>Channel</code> exposed with <code>receiveAsFlow()</code> and collected in a lifecycle-aware way, so each event is consumed once; or model the event as part of UI state and have the UI report back that it handled it. I avoid StateFlow and replaying SharedFlow for events because they redeliver after configuration changes.</p></div></details><details><summary>What does flatMapLatest do, and when do you use it?</summary><div><p>For each upstream value it starts a new inner flow and cancels the previous one. It's ideal for search: when the query changes, the old search is cancelled so stale results never overwrite new ones.</p></div></details><details><summary>What is SharingStarted.WhileSubscribed(5000) for?</summary><div><p>It controls when <code>stateIn</code> or <code>shareIn</code> runs the upstream. Upstream starts with the first subscriber and stops 5 seconds after the last one leaves. The delay rides out configuration changes without restarting work, while still stopping work when the screen is gone.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. You emit the same value twice into a StateFlow. How many times do collectors see it?</p><div class="opts"><button type="button" data-ok="0">Twice</button><button type="button" data-ok="1">Once</button><button type="button" data-ok="0">Zero</button></div><p class="why" hidden>StateFlow skips values equal to the current one.</p></div><div class="q"><p>2. Best tool to cancel an old search when a new query arrives?</p><div class="opts"><button type="button" data-ok="0">combine</button><button type="button" data-ok="1">flatMapLatest</button><button type="button" data-ok="0">debounce</button></div><p class="why" hidden>flatMapLatest cancels the previous inner flow.</p></div><div class="q"><p>3. In Compose, how should you collect a StateFlow from a ViewModel?</p><div class="opts"><button type="button" data-ok="1">collectAsStateWithLifecycle()</button><button type="button" data-ok="0">runBlocking { collect }</button><button type="button" data-ok="0">GlobalScope.launch</button></div><p class="why" hidden>It stops collecting when the lifecycle drops below STARTED.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-components" data-id="components" hidden><p class="meta">Topic 8 of 19 · Android core · about 25 min</p><h2>Android building blocks: components, intents and the manifest</h2><p class="goal">Name the four app components, explain intents and permissions, and know what the manifest declares.</p><section class="learn"><div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>What it is</th><th>Example</th></tr></thead><tbody><tr><td>Activity</td><td>A screen the user interacts with; the entry point for UI</td><td>MainActivity hosting a Compose UI</td></tr><tr><td>Service</td><td>Work without UI. A foreground service shows a notification and keeps running</td><td>Printing a long report, playing audio</td></tr><tr><td>BroadcastReceiver</td><td>Responds to system or app-wide broadcasts</td><td>Device boot, USB device attached, battery low</td></tr><tr><td>ContentProvider</td><td>Shares structured data with other apps through a URI</td><td>Contacts, a FileProvider for sharing receipts as PDF</td></tr></tbody></table></div><p>Every component is declared in <code>AndroidManifest.xml</code>, along with permissions, the app's theme and which activity launches first. The system starts components for you; you never call <code>new Activity()</code>.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-xml">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /&gt;
+
+    &lt;application android:name=".PosApp" android:theme="@style/Theme.Pos"&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</code></pre></figure><h3>Intents</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// Explicit intent: start a specific component in your app
+val open = Intent(context, ReceiptActivity::class.java).apply {
+    putExtra("order_id", orderId)
+}
+context.startActivity(open)
+
+// Implicit intent: ask the system for any app that can handle an action
+val share = Intent(Intent.ACTION_SEND).apply {
+    type = "text/plain"
+    putExtra(Intent.EXTRA_TEXT, "Your receipt total is ৳350")
+}
+context.startActivity(Intent.createChooser(share, "Send receipt"))
+
+// Getting a result back: the Activity Result API (replaces onActivityResult)
+val pickImage = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -&gt;
+    if (uri != null) viewModel.onLogoPicked(uri)
+}
+// pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))</code></pre></figure><h3>Runtime permissions</h3><figure class="code"><figcaption>Dangerous permissions (camera, location, Bluetooth on Android 12+) must be requested at runtime as well as declared.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@Composable
+fun CameraButton(onGranted: () -&gt; Unit) {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -&gt;
+        if (granted) onGranted()
+    }
+    Button(onClick = { launcher.launch(Manifest.permission.CAMERA) }) { Text("Scan barcode") }
+}</code></pre></figure><p>A <code>PendingIntent</code> wraps an intent so another app or the system can fire it later on your behalf, for example when the user taps a notification. Since Android 12 you must say whether it's <code>FLAG_IMMUTABLE</code> (the default choice) or <code>FLAG_MUTABLE</code>.</p><h3>The Application class and Context</h3><p><code>Application</code> is created once per process, before any activity, and is the place for app-wide setup such as Hilt (<code>@HiltAndroidApp</code>), crash reporting and WorkManager configuration. <code>Context</code> gives access to resources, system services and the file system. The Application context lives as long as the process; an Activity context lives as long as the screen and is needed for UI work such as inflating themed views or showing dialogs.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Holding an Activity context in a singleton or a ViewModel. The activity can't be garbage collected after rotation: a memory leak. Use the Application context for long-lived objects.</li><li>Forgetting <code>android:exported</code> on components with intent filters. It's required since Android 12.</li><li>Doing long work in a BroadcastReceiver's <code>onReceive</code>. It runs on the main thread with a short time limit; hand off to WorkManager.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What are the four Android app components?</summary><div><p>Activities for screens, Services for work without UI, BroadcastReceivers for system and app events, and ContentProviders for sharing data across apps. Each is declared in the manifest and started by the system, which is why each has its own lifecycle.</p></div></details><details><summary>Explicit vs implicit intents?</summary><div><p>An explicit intent names the exact component to start, usually within your app. An implicit intent declares an action and data, and the system finds apps whose intent filters match, such as sharing text or opening a URL.</p></div></details><details><summary>Application context vs Activity context?</summary><div><p>The Application context lives as long as the process and is safe to keep in long-lived objects. The Activity context is tied to one screen and carries its theme; use it for UI. Storing an Activity context in a long-lived object leaks the activity.</p></div></details><details><summary>What is a PendingIntent?</summary><div><p>A token that lets another process, such as the notification system or AlarmManager, perform an intent later with your app's identity and permissions. Mark it immutable unless the receiver needs to fill in extras.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which component would handle 'USB scanner attached' system events?</p><div class="opts"><button type="button" data-ok="0">Activity</button><button type="button" data-ok="1">BroadcastReceiver</button><button type="button" data-ok="0">ContentProvider</button></div><p class="why" hidden>BroadcastReceivers respond to system broadcasts.</p></div><div class="q"><p>2. What's safe to store in a singleton?</p><div class="opts"><button type="button" data-ok="0">An Activity context</button><button type="button" data-ok="1">The Application context</button><button type="button" data-ok="0">A View</button></div><p class="why" hidden>The Application context lives as long as the process.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-lifecycle" data-id="lifecycle" hidden><p class="meta">Topic 9 of 19 · Android core · about 30 min</p><h2>Activity and Fragment lifecycle, configuration changes and process death</h2><p class="goal">Explain each lifecycle callback, what survives rotation, and what survives the system killing your app.</p><section class="learn"><div class="scroll"><table class="stack"><thead><tr><th>Callback</th><th>State after it</th><th>Typical work</th></tr></thead><tbody><tr><td><code>onCreate</code></td><td>Created</td><td>Set content, restore saved state, set up ViewModel observers</td></tr><tr><td><code>onStart</code></td><td>Visible</td><td>Start things needed while visible</td></tr><tr><td><code>onResume</code></td><td>In foreground, interactive</td><td>Start camera preview, resume a scanner</td></tr><tr><td><code>onPause</code></td><td>Partly hidden or losing focus</td><td>Pause camera, commit quick changes. Keep it fast</td></tr><tr><td><code>onStop</code></td><td>Not visible</td><td>Release heavy resources, stop location updates</td></tr><tr><td><code>onDestroy</code></td><td>Destroyed</td><td>Final cleanup. It may not be called if the process is killed</td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-text">Launch:            onCreate -&gt; onStart -&gt; onResume
+Home button:       onPause -&gt; onStop
+Back to the app:   onRestart -&gt; onStart -&gt; onResume
+Rotate the screen: onPause -&gt; onStop -&gt; onDestroy -&gt; onCreate -&gt; onStart -&gt; onResume  (new instance)
+Back button:       onPause -&gt; onStop -&gt; onDestroy</code></pre></figure><h3>What survives what</h3><div class="scroll"><table class="stack"><thead><tr><th>Mechanism</th><th>Rotation / config change</th><th>Process death</th><th>Good for</th></tr></thead><tbody><tr><td>Local variables in the Activity</td><td>No</td><td>No</td><td>Nothing long-lived</td></tr><tr><td><code>ViewModel</code></td><td>Yes</td><td>No</td><td>Screen state, in-flight requests</td></tr><tr><td><code>SavedStateHandle</code> / <code>rememberSaveable</code> / <code>onSaveInstanceState</code></td><td>Yes</td><td>Yes</td><td>Small UI state: ids, query text, selected tab</td></tr><tr><td>Database, DataStore, files</td><td>Yes</td><td>Yes</td><td>Real data: orders, settings</td></tr></tbody></table></div><p><strong>Process death</strong> happens when your app is in the background and the system needs memory. When the user returns, Android recreates the activity and passes back the saved instance state. The ViewModel is gone. Test it with "Don't keep activities" in developer options, or <code>adb shell am kill your.package</code> while the app is in the background.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@HiltViewModel
+class OrderViewModel @Inject constructor(
+    private val savedState: SavedStateHandle,
+    private val repo: OrderRepository,
+) : ViewModel() {
+    // Survives process death: restored from the saved instance state
+    val orderId: String = checkNotNull(savedState.get&lt;String&gt;("orderId"))
+
+    // A draft note the cashier is typing, also restored after process death
+    val note: StateFlow&lt;String&gt; = savedState.getStateFlow("note", "")
+    fun onNoteChange(text: String) { savedState["note"] = text }
+
+    // Real data comes from the database, which always survives
+    val order: StateFlow&lt;Order?&gt; = repo.observe(orderId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+}</code></pre></figure><h3>Fragments</h3><p>A Fragment has its own lifecycle plus a separate <strong>view lifecycle</strong>: <code>onCreateView</code> to <code>onDestroyView</code>. The fragment can outlive its view, for example on the back stack. So observe UI data with <code>viewLifecycleOwner</code>, not the fragment itself, and clear view binding references in <code>onDestroyView</code>.</p><h3>Launch modes</h3><div class="scroll"><table class="stack"><thead><tr><th>Mode</th><th>Behaviour</th></tr></thead><tbody><tr><td><code>standard</code></td><td>A new instance every time (default)</td></tr><tr><td><code>singleTop</code></td><td>Reuse the instance if it's already on top; it gets <code>onNewIntent</code></td></tr><tr><td><code>singleTask</code></td><td>One instance in its task; intents bring it forward and clear activities above it</td></tr><tr><td><code>singleInstance</code></td><td>Like singleTask, alone in its own task</td></tr></tbody></table></div></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Keeping state only in the ViewModel and assuming it's safe. It's lost on process death; save small UI state in SavedStateHandle and data in storage.</li><li>Putting large objects (bitmaps, lists of thousands of items) in saved state. The bundle has a size limit, and exceeding it throws TransactionTooLargeException.</li><li>Observing LiveData or flows in a Fragment with <code>this</code> instead of <code>viewLifecycleOwner</code>, causing duplicate observers after the view is recreated.</li><li>Doing slow work in <code>onPause</code>. The next activity can't resume until it returns.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What happens to an Activity on rotation?</summary><div><p>By default it's destroyed and recreated with the new configuration so resources such as layouts and strings for the new orientation load. The ViewModel survives because it's kept in the ViewModelStore across the change, and saved instance state is passed to the new instance. Compose screens restore <code>rememberSaveable</code> values.</p></div></details><details><summary>Configuration change vs process death?</summary><div><p>A configuration change destroys and recreates the activity inside the same process, so ViewModels survive. Process death kills the whole process while in the background; on return, activities are recreated from saved instance state, but ViewModels and in-memory singletons start fresh. You need SavedStateHandle plus persistent storage to handle both.</p></div></details><details><summary>How does a ViewModel survive rotation?</summary><div><p>The ViewModel is stored in a <code>ViewModelStore</code> owned by the Activity or navigation entry. On a configuration change, the store is retained and handed to the new instance, so <code>by viewModels()</code> returns the same object. It's cleared, and <code>onCleared</code> runs, only when the owner is finishing for good.</p></div></details><details><summary>Why use viewLifecycleOwner in Fragments?</summary><div><p>A fragment's view can be destroyed and recreated while the fragment lives on the back stack. Observing with the fragment's lifecycle would leave observers attached to a dead view and add new ones each time. <code>viewLifecycleOwner</code> ties observation to the current view.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which survives process death?</p><div class="opts"><button type="button" data-ok="0">A ViewModel's fields</button><button type="button" data-ok="1">Values in SavedStateHandle</button><button type="button" data-ok="0">A companion object's fields</button></div><p class="why" hidden>SavedStateHandle is backed by saved instance state, which the system keeps.</p></div><div class="q"><p>2. You rotate the device. Which object is the same instance afterwards?</p><div class="opts"><button type="button" data-ok="0">The Activity</button><button type="button" data-ok="1">The ViewModel</button><button type="button" data-ok="0">Neither</button></div><p class="why" hidden>The Activity is recreated; the ViewModel is retained.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-compose-basics" data-id="compose-basics" hidden><p class="meta">Topic 10 of 19 · Jetpack Compose · about 35 min</p><h2>Jetpack Compose basics: composables, state and recomposition</h2><p class="goal">Build UI with composables, hold state with remember, hoist state, and explain recomposition.</p><section class="learn"><p>Compose is Android's declarative UI toolkit. You write <code>@Composable</code> functions that describe the UI for the current state. When state changes, Compose calls the affected functions again, which is called <strong>recomposition</strong>, and updates only what changed. If you know Flutter: a composable is like a widget's <code>build</code> method, and <code>mutableStateOf</code> plus <code>remember</code> is like <code>setState</code>.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun QuantityPicker(modifier: Modifier = Modifier) {
+    // remember keeps the value across recompositions.
+    // rememberSaveable also keeps it across rotation and process death.
+    var qty by rememberSaveable { mutableIntStateOf(1) }
+
+    Row(modifier = modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(onClick = { if (qty &gt; 1) qty-- }) { Text("-") }
+        Text("$qty", modifier = Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.titleLarge)
+        OutlinedButton(onClick = { qty++ }) { Text("+") }
+    }
+}</code></pre></figure><h3>State hoisting</h3><p>A composable that owns its state is hard to reuse and test. <strong>State hoisting</strong> moves the state up to the caller: the composable receives the value and an event callback. This gives you unidirectional data flow: state goes down, events go up.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// Stateless: easy to preview, test and reuse
+@Composable
+fun QuantityPicker(qty: Int, onQtyChange: (Int) -&gt; Unit, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(onClick = { onQtyChange(qty - 1) }, enabled = qty &gt; 1) { Text("-") }
+        Text("$qty", Modifier.padding(horizontal = 16.dp))
+        OutlinedButton(onClick = { onQtyChange(qty + 1) }) { Text("+") }
+    }
+}
+
+// Stateful caller
+@Composable
+fun CartLine(item: CartItem, onQuantityChanged: (String, Int) -&gt; Unit) {
+    ListItem(
+        headlineContent = { Text(item.name) },
+        trailingContent = {
+            QuantityPicker(qty = item.quantity, onQtyChange = { onQuantityChanged(item.id, it) })
+        },
+    )
+}</code></pre></figure><h3>Modifiers</h3><figure class="code"><figcaption>Modifiers apply in order, from outside to inside. Always accept a modifier parameter in reusable composables.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">Text(
+    "Pay ৳350",
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(16.dp)              // order matters: padding before background = margin
+        .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
+        .clickable { onPay() }
+        .padding(16.dp),             // padding after background = inner padding
+)</code></pre></figure><h3>Lists</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@Composable
+fun ProductList(products: List&lt;Product&gt;, onClick: (Product) -&gt; Unit) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(products, key = { it.id }) { product -&gt;        // stable keys keep state with items
+            ProductCard(product, onClick = { onClick(product) })
+        }
+    }
+}</code></pre></figure><h3>How recomposition works</h3><p>Compose tracks which composables read which state objects. When a <code>MutableState</code> changes, only the composables that read it are scheduled to recompose. Composables can run in any order, can run often (every frame during an animation), and can be skipped when their parameters haven't changed. So a composable must be fast and free of side effects: no network calls, no writing to databases, no changing state directly in the body.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li><code>val count = mutableStateOf(0)</code> without <code>remember</code>. The state is recreated on every recomposition and changes are lost.</li><li>Using <code>remember</code> when the value must survive rotation. Use <code>rememberSaveable</code> for small UI state, or keep it in a ViewModel.</li><li>Mutating a list inside state (<code>items.add(x)</code>). Compose doesn't see the change. Use a new list (<code>items = items + x</code>) or <code>mutableStateListOf</code>.</li><li>Doing work in the body of a composable, such as starting a request. Use effects (next topic) or a ViewModel.</li><li>Forgetting the <code>key</code> in <code>LazyColumn</code> items, so state and animations attach to the wrong rows when the list changes.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What is recomposition?</summary><div><p>Re-running composable functions when the state they read changes, so the UI reflects the new state. Compose is smart about it: it recomposes only the composables that read the changed state, skips those whose inputs are unchanged, and can run them in parallel or out of order. That's why composables must be idempotent and free of side effects.</p></div></details><details><summary>remember vs rememberSaveable?</summary><div><p><code>remember</code> keeps a value across recompositions but loses it when the composable leaves the composition or the activity is recreated. <code>rememberSaveable</code> also saves it into the saved instance state, so it survives rotation and process death. It only works for types that can go in a Bundle, or with a custom Saver.</p></div></details><details><summary>What is state hoisting and why do it?</summary><div><p>Moving state out of a composable into its caller, passing down the value and an <code>onValueChange</code> callback. The composable becomes stateless, so it's reusable, previewable and easy to test, and there's a single source of truth. It's the Compose form of unidirectional data flow.</p></div></details><details><summary>Compose vs the View system?</summary><div><p>Views are imperative objects you mutate (<code>textView.text = ...</code>) and define mostly in XML. Compose is declarative Kotlin: you describe the UI for a state and the framework updates it. Compose needs less code, makes state handling explicit and is the recommended toolkit. Views still matter for older codebases, and the two interoperate with <code>ComposeView</code> and <code>AndroidView</code>.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What happens to <code>var x by mutableStateOf(0)</code> declared without remember?</p><div class="opts"><button type="button" data-ok="0">It works normally</button><button type="button" data-ok="1">It resets on every recomposition</button><button type="button" data-ok="0">It won't compile</button></div><p class="why" hidden>Without remember, the state object is created again each time.</p></div><div class="q"><p>2. Which value survives screen rotation?</p><div class="opts"><button type="button" data-ok="0">remember { mutableStateOf(0) }</button><button type="button" data-ok="1">rememberSaveable { mutableStateOf(0) }</button></div><p class="why" hidden>rememberSaveable writes to saved instance state.</p></div><div class="q"><p>3. In <code>Modifier.padding(16.dp).background(Color.Red)</code>, where is the red?</p><div class="opts"><button type="button" data-ok="0">Including the padding area</button><button type="button" data-ok="1">Inside the padding only</button></div><p class="why" hidden>Padding is applied first, so the background is drawn inside it.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-compose-advanced" data-id="compose-advanced" hidden><p class="meta">Topic 11 of 19 · Jetpack Compose · about 35 min</p><h2>Compose side effects, stability and performance</h2><p class="goal">Run side effects safely from composables, and keep recomposition cheap.</p><section class="learn"><p>A <strong>side effect</strong> is anything that escapes the composable: starting a coroutine, registering a listener, logging an analytics event, navigating. Because composables can run many times, side effects must go through effect APIs that control when they run and when they're cleaned up.</p><div class="scroll"><table class="stack"><thead><tr><th>API</th><th>Runs</th><th>Use for</th></tr></thead><tbody><tr><td><code>LaunchedEffect(key)</code></td><td>A coroutine when it enters composition; restarts when <code>key</code> changes; cancelled when it leaves</td><td>Load data for an id, collect one-off events, show a snackbar</td></tr><tr><td><code>DisposableEffect(key)</code></td><td>Setup on enter, <code>onDispose</code> on leave or key change</td><td>Register and unregister listeners, observers, sensors</td></tr><tr><td><code>rememberCoroutineScope()</code></td><td>Gives a scope tied to the composable for use in callbacks</td><td>Scroll a list or open a drawer when a button is clicked</td></tr><tr><td><code>rememberUpdatedState(value)</code></td><td>Keeps the latest value inside a long-running effect without restarting it</td><td>A timeout effect that calls the latest <code>onTimeout</code></td></tr><tr><td><code>derivedStateOf</code></td><td>Recomputes a value only when its inputs change, and notifies only when the result changes</td><td>Show a 'scroll to top' button when the first visible item &gt; 0</td></tr><tr><td><code>SideEffect</code></td><td>After every successful recomposition</td><td>Push Compose state to non-Compose code</td></tr><tr><td><code>produceState</code></td><td>Turns non-Compose async data into State</td><td>Load an image or value in a coroutine</td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@Composable
+fun OrderScreen(orderId: String, viewModel: OrderViewModel, snackbar: SnackbarHostState) {
+    // Load when the screen opens, and again only if orderId changes
+    LaunchedEffect(orderId) { viewModel.load(orderId) }
+
+    // Collect one-off messages for as long as this screen is shown
+    LaunchedEffect(Unit) {
+        viewModel.messages.collect { snackbar.showSnackbar(it) }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event -&gt;
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.reconnectScanner()
+            if (event == Lifecycle.Event.ON_PAUSE) viewModel.pauseScanner()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+}</code></pre></figure><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@Composable
+fun ProductFeed(products: List&lt;Product&gt;) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+
+    // Without derivedStateOf this would recompose on every scroll pixel
+    val showToTop by remember { derivedStateOf { listState.firstVisibleItemIndex &gt; 0 } }
+
+    Box {
+        LazyColumn(state = listState) {
+            items(products, key = { it.id }) { ProductCard(it) }
+        }
+        if (showToTop) {
+            FloatingActionButton(onClick = { scope.launch { listState.animateScrollToItem(0) } }) {
+                Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Scroll to top")
+            }
+        }
+    }
+}</code></pre></figure><h3>Stability and skipping</h3><p>Compose can skip a composable when its parameters are equal to last time. To trust that, the compiler needs parameter types to be <strong>stable</strong>: immutable types (primitives, String, data classes of <code>val</code> stable fields) or types that notify Compose when they change (<code>MutableState</code>). With <strong>strong skipping mode</strong>, which is on by default in current Compose compiler versions, composables with unstable parameters can also be skipped, compared by instance identity. Lambdas are remembered automatically under strong skipping.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// Unstable: List is an interface, so Compose can't know it won't change
+data class CartState(val items: List&lt;CartItem&gt;)
+
+// Options to make intent clear:
+@Immutable
+data class CartUiState(val items: List&lt;CartItem&gt;, val totalCents: Long)
+
+// or use kotlinx.collections.immutable: val items: ImmutableList&lt;CartItem&gt;</code></pre></figure><h3>Performance checklist</h3><ul><li>Measure in a <strong>release</strong> build with R8 on; debug Compose is much slower.</li><li>Defer state reads: <code>Modifier.offset { IntOffset(0, scroll.value) }</code> reads during layout instead of recomposition.</li><li>Use <code>derivedStateOf</code> for values that change less often than their inputs.</li><li>Give <code>LazyColumn</code> items stable <code>key</code>s and a <code>contentType</code> when there are several row types.</li><li>Hoist expensive calculations out of composables, or <code>remember(input) { expensive(input) }</code>.</li><li>Check recomposition counts with the Layout Inspector.</li><li>Add a Baseline Profile to speed up startup and first scrolls.</li></ul></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Using <code>LaunchedEffect(true)</code> or <code>LaunchedEffect(Unit)</code> when the effect depends on a value. Pass that value as the key so the effect restarts when it changes.</li><li>Launching coroutines directly in the composable body (<code>scope.launch {}</code> outside a callback). It runs on every recomposition.</li><li>Forgetting <code>onDispose</code> cleanup, leaking listeners.</li><li>Reading a fast-changing state high in the tree (such as scroll offset), causing the whole screen to recompose.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>LaunchedEffect vs rememberCoroutineScope?</summary><div><p><code>LaunchedEffect</code> launches a coroutine as a result of entering composition or a key changing, and cancels it when leaving or restarting. <code>rememberCoroutineScope</code> gives you a scope to launch coroutines from event callbacks such as <code>onClick</code>, cancelled when the composable leaves. Use the first for effects driven by composition and the second for effects driven by user events.</p></div></details><details><summary>What does derivedStateOf do?</summary><div><p>It creates a State whose value is computed from other states and only notifies readers when the computed result changes. It's for when inputs change much more often than the output, like scroll position changing every frame while 'is the first item hidden' changes rarely.</p></div></details><details><summary>What makes a type stable in Compose?</summary><div><p>Its public properties are immutable or observable by Compose, and <code>equals</code> gives consistent results. Primitives, String, function types and data classes of stable <code>val</code>s qualify. Interfaces like <code>List</code> are treated as unstable because an implementation could be mutable. You can promise stability with <code>@Immutable</code> or <code>@Stable</code>, or use immutable collections. Strong skipping mode reduces the impact, but stable types still compare by value rather than identity.</p></div></details><details><summary>How would you find and fix excessive recomposition?</summary><div><p>Use Layout Inspector's recomposition counts or Compose compiler reports to find hot composables. Typical fixes: read fast-changing state later (lambda modifiers), use derivedStateOf, split big composables so state reads are local, make parameters stable, and remember expensive computations.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which effect registers a listener and removes it later?</p><div class="opts"><button type="button" data-ok="0">LaunchedEffect</button><button type="button" data-ok="1">DisposableEffect</button><button type="button" data-ok="0">SideEffect</button></div><p class="why" hidden>DisposableEffect has an onDispose block for cleanup.</p></div><div class="q"><p>2. You need to scroll a list when a button is clicked. Which do you use?</p><div class="opts"><button type="button" data-ok="0">LaunchedEffect</button><button type="button" data-ok="1">rememberCoroutineScope</button><button type="button" data-ok="0">GlobalScope</button></div><p class="why" hidden>Click handlers need a scope; LaunchedEffect is for composition-driven effects.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-architecture" data-id="architecture" hidden><p class="meta">Topic 12 of 19 · Architecture · about 35 min</p><h2>App architecture: MVVM, UDF, UI state and clean layers</h2><p class="goal">Structure an Android app the way Google's architecture guide recommends, and defend your choices.</p><section class="learn"><p>Google's recommended architecture has a <strong>UI layer</strong> (composables or views plus ViewModels), a <strong>data layer</strong> (repositories plus data sources) and an optional <strong>domain layer</strong> (use cases). Data flows one way: the ViewModel exposes immutable UI state, the UI renders it and sends events back. This is <strong>unidirectional data flow</strong> (UDF).</p><figure class="code"><figcaption>The Route composable connects to the ViewModel; the Screen composable is stateless and easy to preview and test.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// UI state: everything the screen needs to draw, in one immutable object
+sealed interface ProductsUiState {
+    data object Loading : ProductsUiState
+    data class Success(val products: List&lt;Product&gt;, val isRefreshing: Boolean = false) : ProductsUiState
+    data class Error(val message: String) : ProductsUiState
+}
+
+@HiltViewModel
+class ProductsViewModel @Inject constructor(
+    private val repo: ProductRepository,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow&lt;ProductsUiState&gt;(ProductsUiState.Loading)
+    val uiState: StateFlow&lt;ProductsUiState&gt; = _uiState.asStateFlow()
+
+    init { refresh() }
+
+    fun refresh() {
+        viewModelScope.launch {
+            _uiState.update { current -&gt;
+                if (current is ProductsUiState.Success) current.copy(isRefreshing = true) else ProductsUiState.Loading
+            }
+            _uiState.value = try {
+                ProductsUiState.Success(repo.getProducts())
+            } catch (e: IOException) {
+                ProductsUiState.Error("Can't reach the server. Check the connection and try again.")
+            } catch (e: HttpException) {
+                ProductsUiState.Error("The server returned an error (${e.code()}).")
+            }
+        }
+    }
+}
+
+@Composable
+fun ProductsRoute(viewModel: ProductsViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ProductsScreen(state = state, onRetry = viewModel::refresh)
+}
+
+@Composable
+fun ProductsScreen(state: ProductsUiState, onRetry: () -&gt; Unit) {
+    when (state) {
+        ProductsUiState.Loading -&gt; Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        is ProductsUiState.Error -&gt; ErrorView(state.message, onRetry)
+        is ProductsUiState.Success -&gt; ProductList(state.products, onClick = {})
+    }
+}</code></pre></figure><h3>Repository with an offline cache</h3><figure class="code"><figcaption>toDomain() and toEntity() are small mapping functions between the network, database and domain models. @IoDispatcher is a custom qualifier.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">class OfflineFirstProductRepository @Inject constructor(
+    private val dao: ProductDao,
+    private val api: ProductApi,
+    @IoDispatcher private val io: CoroutineDispatcher,
+) : ProductRepository {
+
+    // The UI observes the database: one source of truth, works offline
+    override fun observeProducts(): Flow&lt;List&lt;Product&gt;&gt; =
+        dao.observeAll().map { rows -&gt; rows.map { it.toDomain() } }
+
+    // Refresh writes network data into the database; observers update automatically
+    override suspend fun refresh() = withContext(io) {
+        val remote = api.getProducts()
+        dao.upsertAll(remote.map { it.toEntity() })
+    }
+
+    override suspend fun getProducts(): List&lt;Product&gt; = withContext(io) {
+        try {
+            refresh()
+        } catch (e: IOException) {
+            // offline: fall back to the cached copy below
+        }
+        dao.getAll().map { it.toDomain() }
+    }
+}</code></pre></figure><h3>MVVM vs MVI</h3><div class="scroll"><table class="stack"><thead><tr><th></th><th>MVVM</th><th>MVI</th></tr></thead><tbody><tr><td>UI talks to the ViewModel by</td><td>Calling functions: <code>viewModel.refresh()</code></td><td>Sending intents: <code>viewModel.onEvent(Refresh)</code></td></tr><tr><td>State</td><td>One or several StateFlows</td><td>Exactly one state, produced by a reducer</td></tr><tr><td>Strength</td><td>Simple, familiar, less code</td><td>Very predictable, every change is traceable</td></tr><tr><td>Cost</td><td>Easy to grow many loosely related flows</td><td>More boilerplate</td></tr></tbody></table></div><aside class="tip"><p>In practice most Compose apps use MVVM with a single UI state object per screen, which borrows the best part of MVI. Say that in interviews: it shows you know both.</p></aside><h3>Modularization</h3><p>Large apps split into Gradle modules: <code>:app</code>, feature modules such as <code>:feature:checkout</code>, and core modules such as <code>:core:data</code>, <code>:core:database</code>, <code>:core:network</code> and <code>:core:designsystem</code>. Benefits: faster incremental builds, enforced boundaries (a feature can't reach into another's internals), and clear ownership. Shared build settings go into convention plugins in a <code>build-logic</code> folder, and versions into a <code>libs.versions.toml</code> version catalog.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Passing a <code>Context</code>, a <code>View</code> or a <code>NavController</code> into a ViewModel. It outlives them and leaks. Expose state and events instead.</li><li>Many separate <code>StateFlow</code>s for one screen that can contradict each other (loading = true and error != null). Prefer one UI state object.</li><li>Business logic in composables. Composables render state and forward events; logic belongs in the ViewModel or domain layer.</li><li>Catching <code>Exception</code> or using <code>runCatching</code> around suspend calls. That also swallows <code>CancellationException</code>. Catch the specific exceptions you expect, such as <code>IOException</code>, as in the examples.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Explain MVVM on Android.</summary><div><p>The View (composables or fragments) renders state and forwards user events. The ViewModel holds UI state as a StateFlow, handles events, calls repositories or use cases in <code>viewModelScope</code>, and survives configuration changes. The Model is the data layer: repositories that hide network and database sources. The View observes the ViewModel; the ViewModel never references the View.</p></div></details><details><summary>What is unidirectional data flow?</summary><div><p>State flows down from the ViewModel to the UI, and events flow up from the UI to the ViewModel. The UI never modifies state directly. With one source of truth per piece of data, the UI is a predictable function of state, which makes it easy to debug and test.</p></div></details><details><summary>When do you add a domain layer with use cases?</summary><div><p>When business logic is complex or reused across ViewModels, for example 'calculate cart total with discounts and tax' used by checkout and receipt screens. Use cases are small classes with one public <code>operator fun invoke</code>. For simple screens that only display repository data, I skip them to avoid boilerplate.</p></div></details><details><summary>How do you design an offline-first repository?</summary><div><p>The database is the single source of truth and the UI observes it as a Flow. Network results are written to the database, not passed straight to the UI. Local writes go into the database with a pending flag and are pushed by a sync worker (WorkManager) with retries and an idempotency key. Conflicts follow clear rules, and the UI shows sync status.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What should a ViewModel never hold?</p><div class="opts"><button type="button" data-ok="0">A repository</button><button type="button" data-ok="1">An Activity context or View</button><button type="button" data-ok="0">A StateFlow</button></div><p class="why" hidden>They have shorter lifetimes than the ViewModel, so holding them leaks memory.</p></div><div class="q"><p>2. In an offline-first app, the UI observes...</p><div class="opts"><button type="button" data-ok="0">The API response</button><button type="button" data-ok="1">The local database</button><button type="button" data-ok="0">SharedPreferences</button></div><p class="why" hidden>The database is the single source of truth.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-hilt" data-id="hilt" hidden><p class="meta">Topic 13 of 19 · Architecture · about 25 min</p><h2>Dependency injection with Hilt</h2><p class="goal">Set up Hilt, provide and bind dependencies, choose scopes, and explain why DI matters.</p><section class="learn"><p>Dependency injection means classes receive their dependencies instead of creating them, which makes them testable and configurable. <strong>Hilt</strong> is Android's recommended DI library, built on Dagger. It generates the wiring at compile time and knows Android lifecycles.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@HiltAndroidApp
+class PosApp : Application()
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { PosTheme { PosNavHost() } }
+    }
+}
+
+// Constructor injection: Hilt knows how to build this class by itself
+class CartCalculator @Inject constructor(private val taxRules: TaxRules) {
+    fun total(items: List&lt;CartItem&gt;): Long = items.sumOf { it.quantity * it.unitCents }.let(taxRules::addTax)
+}
+
+// @Binds: tell Hilt which implementation to use for an interface
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataModule {
+    @Binds
+    @Singleton
+    abstract fun bindProductRepository(impl: OfflineFirstProductRepository): ProductRepository
+}
+
+// @Provides: build things you can't annotate, such as Retrofit or Room
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+    @Provides
+    @Singleton
+    fun provideRetrofit(): Retrofit = Retrofit.Builder()
+        .baseUrl("https://api.example.com/")
+        .addConverterFactory(Json.asConverterFactory("application/json".toMediaType()))
+        .build()
+
+    @Provides
+    @Singleton
+    fun provideProductApi(retrofit: Retrofit): ProductApi = retrofit.create(ProductApi::class.java)
+}
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class IoDispatcher
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DispatchersModule {
+    @Provides
+    @IoDispatcher
+    fun provideIoDispatcher(): CoroutineDispatcher = Dispatchers.IO
+}</code></pre></figure><h3>Components and scopes</h3><div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Scope annotation</th><th>Lives as long as</th></tr></thead><tbody><tr><td><code>SingletonComponent</code></td><td><code>@Singleton</code></td><td>The application</td></tr><tr><td><code>ActivityRetainedComponent</code></td><td><code>@ActivityRetainedScoped</code></td><td>The activity, across configuration changes</td></tr><tr><td><code>ViewModelComponent</code></td><td><code>@ViewModelScoped</code></td><td>One ViewModel</td></tr><tr><td><code>ActivityComponent</code></td><td><code>@ActivityScoped</code></td><td>One activity instance</td></tr><tr><td><code>FragmentComponent</code></td><td><code>@FragmentScoped</code></td><td>One fragment</td></tr></tbody></table></div><p>Without a scope annotation, Hilt creates a new instance every time something asks for one. Scope only what must be shared, such as an OkHttp client, a database, or a cache, because scoped objects live as long as their component.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Scoping everything as <code>@Singleton</code>. It keeps objects alive forever and hides lifecycle bugs.</li><li>Forgetting <code>@AndroidEntryPoint</code> on the activity or fragment that hosts an injected ViewModel or fields.</li><li>Injecting an Activity context into a singleton. Use <code>@ApplicationContext</code> for long-lived objects.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Why use dependency injection?</summary><div><p>It separates creating objects from using them. Classes declare what they need in their constructor, so you can pass fakes in tests, swap implementations (a real card terminal vs a simulator), and control lifetimes in one place. Hilt removes the boilerplate and checks the graph at compile time, so missing bindings fail the build rather than crash at runtime.</p></div></details><details><summary>@Provides vs @Binds?</summary><div><p><code>@Binds</code> is an abstract function that maps an interface to an implementation Hilt can already construct; it generates less code. <code>@Provides</code> is a function with a body that builds the object, for classes you don't own or that need configuration, like Retrofit or Room.</p></div></details><details><summary>Hilt vs Koin?</summary><div><p>Hilt (Dagger) generates and validates the graph at compile time, which gives early errors and fast runtime, at the cost of annotation processing and build time. Koin is a runtime service locator with a Kotlin DSL: simpler, multiplatform-friendly, but errors appear at runtime. For large Android-only apps I'd choose Hilt; Koin is popular in Kotlin Multiplatform projects.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. An object is needed by one ViewModel only, shared between its dependencies. Which scope?</p><div class="opts"><button type="button" data-ok="0">@Singleton</button><button type="button" data-ok="1">@ViewModelScoped</button><button type="button" data-ok="0">@ActivityScoped</button></div><p class="why" hidden>ViewModelScoped lives exactly as long as that ViewModel.</p></div><div class="q"><p>2. Which annotation goes on the Application class?</p><div class="opts"><button type="button" data-ok="0">@AndroidEntryPoint</button><button type="button" data-ok="1">@HiltAndroidApp</button><button type="button" data-ok="0">@Module</button></div><p class="why" hidden>@HiltAndroidApp triggers Hilt's code generation for the app.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-data" data-id="data" hidden><p class="meta">Topic 14 of 19 · Architecture · about 30 min</p><h2>Data: Room, Retrofit and DataStore</h2><p class="goal">Persist data with Room, call APIs with Retrofit and kotlinx.serialization, and store settings with DataStore.</p><section class="learn"><h3>Room</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@Entity(tableName = "products")
+data class ProductEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val priceCents: Long,
+    val updatedAt: Long,
+)
+
+@Dao
+interface ProductDao {
+    @Query("SELECT * FROM products ORDER BY name")
+    fun observeAll(): Flow&lt;List&lt;ProductEntity&gt;&gt;       // emits again whenever the table changes
+
+    @Query("SELECT * FROM products ORDER BY name")
+    suspend fun getAll(): List&lt;ProductEntity&gt;
+
+    @Query("SELECT * FROM products WHERE name LIKE '%' || :query || '%'")
+    suspend fun search(query: String): List&lt;ProductEntity&gt;
+
+    @Upsert
+    suspend fun upsertAll(items: List&lt;ProductEntity&gt;)
+
+    @Query("DELETE FROM products WHERE id = :id")
+    suspend fun delete(id: String)
+}
+
+@Database(entities = [ProductEntity::class], version = 2)
+abstract class PosDatabase : RoomDatabase() {
+    abstract fun productDao(): ProductDao
+}
+
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE products ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+// Room.databaseBuilder(context, PosDatabase::class.java, "pos.db").addMigrations(MIGRATION_1_2).build()</code></pre></figure><p>Room checks your SQL at compile time, maps rows to Kotlin classes, and supports <code>suspend</code> functions and <code>Flow</code> returns. Suspend DAO functions are main-safe because Room runs them on its own executor. For multi-step writes use <code>@Transaction</code> or <code>db.withTransaction { }</code>.</p><h3>Retrofit with kotlinx.serialization</h3><figure class="code"><figcaption>Retrofit suspend functions throw HttpException for non-2xx codes and IOException for network failures. Return Response&lt;T&gt; instead if you want to read error codes yourself.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@Serializable
+data class ProductDto(
+    val id: String,
+    val name: String,
+    @SerialName("price_cents") val priceCents: Long,
+)
+
+interface ProductApi {
+    @GET("products")
+    suspend fun getProducts(@Query("updated_since") since: Long? = null): List&lt;ProductDto&gt;
+
+    @POST("orders")
+    suspend fun createOrder(
+        @Header("Idempotency-Key") key: String,
+        @Body order: OrderDto,
+    ): OrderDto
+}
+
+val json = Json { ignoreUnknownKeys = true }   // don't crash when the server adds fields
+
+val client = OkHttpClient.Builder()
+    .addInterceptor { chain -&gt;
+        val request = chain.request().newBuilder().header("Authorization", "Bearer ${tokenStore.current()}").build()
+        chain.proceed(request)
+    }
+    .build()
+
+val retrofit = Retrofit.Builder()
+    .baseUrl("https://api.example.com/")
+    .client(client)
+    .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+    .build()</code></pre></figure><h3>DataStore for settings</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">val Context.settingsStore by preferencesDataStore(name = "settings")
+
+class SettingsRepository @Inject constructor(@ApplicationContext private val context: Context) {
+    private val LAST_PRINTER = stringPreferencesKey("last_printer")
+
+    val lastPrinter: Flow&lt;String?&gt; = context.settingsStore.data.map { it[LAST_PRINTER] }
+
+    suspend fun setLastPrinter(mac: String) {
+        context.settingsStore.edit { it[LAST_PRINTER] = mac }
+    }
+}</code></pre></figure><p>DataStore replaces SharedPreferences: it's asynchronous (Flow and suspend), transactional, and doesn't block the main thread. Use Preferences DataStore for key-value settings, Proto DataStore for typed objects, and Room for anything relational or large. Keep tokens encrypted, for example with a key held in the Android Keystore.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Running Room queries on the main thread with blocking (non-suspend) DAO methods. Room throws by default.</li><li>Shipping a schema change without a migration. Users' apps crash on update, or lose data with <code>fallbackToDestructiveMigration</code>.</li><li>Not setting <code>ignoreUnknownKeys = true</code>, so a new server field crashes old app versions.</li><li>Creating several DataStore instances for the same file. Use the single <code>preferencesDataStore</code> delegate at the top level.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Why Room over raw SQLite?</summary><div><p>Compile-time checked SQL, generated mapping to Kotlin classes, Flow and suspend support, migration helpers and testing tools. It removes boilerplate and catches query mistakes at build time.</p></div></details><details><summary>How do you handle network errors with Retrofit and coroutines?</summary><div><p>Suspend functions throw <code>IOException</code> for connectivity problems and <code>HttpException</code> for error status codes. The repository catches these and maps them to domain errors or a Result type, rethrowing <code>CancellationException</code>. OkHttp interceptors handle auth headers, token refresh through an Authenticator, and logging in debug builds.</p></div></details><details><summary>SharedPreferences vs DataStore?</summary><div><p>SharedPreferences has a synchronous API that can block the main thread and has no error signalling or transactions. DataStore is fully asynchronous with Flow, handles errors and is transactionally safe. New code should use DataStore.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What does a Room DAO function returning Flow&lt;List&lt;T&gt;&gt; do?</p><div class="opts"><button type="button" data-ok="0">Runs the query once</button><button type="button" data-ok="1">Emits a new list whenever the table changes</button><button type="button" data-ok="0">Blocks until data arrives</button></div><p class="why" hidden>Room re-queries and emits when the observed tables change.</p></div><div class="q"><p>2. The server adds a new JSON field and old app versions crash. Fix?</p><div class="opts"><button type="button" data-ok="1">Json { ignoreUnknownKeys = true }</button><button type="button" data-ok="0">Use Gson</button><button type="button" data-ok="0">Make every field nullable</button></div><p class="why" hidden>ignoreUnknownKeys tells kotlinx.serialization to skip unknown fields.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-background" data-id="background" hidden><p class="meta">Topic 15 of 19 · Android core · about 25 min</p><h2>Background work: WorkManager, services and threading rules</h2><p class="goal">Choose the right tool for work that must run outside the screen, and know the platform limits.</p><section class="learn"><div class="scroll"><table class="stack"><thead><tr><th>Need</th><th>Tool</th></tr></thead><tbody><tr><td>Work tied to the screen, such as loading data</td><td>Coroutines in <code>viewModelScope</code></td></tr><tr><td>Deferrable, guaranteed work that must survive app restarts: sync orders, upload logs</td><td>WorkManager</td></tr><tr><td>Long-running work the user is aware of right now: active navigation, a long print job, a call</td><td>Foreground service with a notification</td></tr><tr><td>Exact-time alarms</td><td>AlarmManager (needs the exact-alarm permission on recent Android versions)</td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@HiltWorker
+class OrderSyncWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val repo: OrderRepository,
+) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result = try {
+        repo.pushPendingOrders()          // idempotent: safe to run twice
+        Result.success()
+    } catch (e: IOException) {
+        if (runAttemptCount &lt; 5) Result.retry() else Result.failure()
+    }
+}
+
+fun scheduleSync(context: Context) {
+    val constraints = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .build()
+
+    val periodic = PeriodicWorkRequestBuilder&lt;OrderSyncWorker&gt;(15, TimeUnit.MINUTES)  // 15 min is the minimum
+        .setConstraints(constraints)
+        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+        .build()
+
+    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        "order-sync",
+        ExistingPeriodicWorkPolicy.KEEP,        // don't schedule a duplicate
+        periodic,
+    )
+}
+
+// Sync right after a sale, once, when there's network:
+// WorkManager.getInstance(context).enqueueUniqueWork("order-sync-now", ExistingWorkPolicy.REPLACE,
+//     OneTimeWorkRequestBuilder&lt;OrderSyncWorker&gt;().setConstraints(constraints).build())</code></pre></figure><p>WorkManager persists requests in its own database, respects Doze and battery optimizations, and retries with backoff, so work survives app restarts and reboots. It's not exact: the system decides the precise time within the constraints.</p><h3>Foreground services</h3><p>A foreground service must show a notification while it runs. Since Android 14 you must declare a <code>foregroundServiceType</code> (such as <code>dataSync</code>, <code>connectedDevice</code>, <code>location</code> or <code>mediaPlayback</code>) in the manifest and hold the matching permission, and you generally can't start one from the background. For most deferrable work, WorkManager is the better choice; it can also run expedited or long-running work with a foreground notification for you.</p><h3>Main thread rules</h3><p>The main thread draws the UI and handles input. If it's blocked for about 5 seconds while handling input, the system shows an <strong>ANR</strong> (Application Not Responding) dialog. Network calls on the main thread throw <code>NetworkOnMainThreadException</code>. Keep disk, network and heavy CPU work on background dispatchers.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Using WorkManager for work that must run at an exact time. It's for guaranteed but flexible timing.</li><li>Enqueuing periodic work without a unique name, creating duplicates every app launch.</li><li>Doing non-idempotent work in a worker. Workers can run more than once; make retries safe.</li><li>Starting a foreground service from the background on Android 12 and later. It throws <code>ForegroundServiceStartNotAllowedException</code> in most cases.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>When would you use WorkManager vs a coroutine vs a foreground service?</summary><div><p>A coroutine in viewModelScope for work tied to a screen that can stop when the user leaves. WorkManager for deferrable work that must eventually complete even if the app is closed or the device restarts, like syncing offline orders. A foreground service for long, user-visible, ongoing work that must run now, like an active Bluetooth session with a scale, with a notification.</p></div></details><details><summary>What is an ANR and how do you prevent it?</summary><div><p>Application Not Responding: the main thread was blocked too long, typically 5 seconds for an input event or a broadcast receiver taking too long. Prevent it by keeping I/O and heavy computation off the main thread with coroutines and the right dispatchers, avoiding synchronous binder calls and locks on the main thread, and monitoring ANRs in Play Console vitals.</p></div></details><details><summary>How does WorkManager guarantee execution?</summary><div><p>It stores work requests in a local database and schedules them through JobScheduler on modern devices. After a reboot or app restart, it reschedules pending work. Constraints such as network and charging, plus retry with backoff, decide when it actually runs.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Minimum interval for periodic WorkManager work?</p><div class="opts"><button type="button" data-ok="0">1 minute</button><button type="button" data-ok="1">15 minutes</button><button type="button" data-ok="0">1 hour</button></div><p class="why" hidden>Periodic work can't repeat more often than every 15 minutes.</p></div><div class="q"><p>2. Which tool syncs offline orders reliably after a reboot?</p><div class="opts"><button type="button" data-ok="0">viewModelScope.launch</button><button type="button" data-ok="1">WorkManager</button><button type="button" data-ok="0">Thread { }</button></div><p class="why" hidden>WorkManager persists and reschedules work.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-navigation" data-id="navigation" hidden><p class="meta">Topic 16 of 19 · Jetpack Compose · about 20 min</p><h2>Navigation in Compose</h2><p class="goal">Set up type-safe navigation, pass arguments, and manage the back stack.</p><section class="learn"><p>Navigation Compose (2.8 and later) uses type-safe routes defined as <code>@Serializable</code> classes and objects. Pass only ids between screens; load the full object in the destination's ViewModel. Google has also released <strong>Navigation 3</strong>, a newer library where you own the back stack as a list of keys. Many codebases still use Navigation Compose, so know it well and mention Navigation 3.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">import kotlinx.serialization.Serializable
+
+@Serializable object Home
+@Serializable data class OrderDetail(val orderId: String)
+@Serializable object Settings
+
+@Composable
+fun PosNavHost(navController: NavHostController = rememberNavController()) {
+    NavHost(navController = navController, startDestination = Home) {
+        composable&lt;Home&gt; {
+            HomeScreen(
+                onOpenOrder = { id -&gt; navController.navigate(OrderDetail(id)) },
+                onOpenSettings = { navController.navigate(Settings) { launchSingleTop = true } },
+            )
+        }
+        composable&lt;OrderDetail&gt; { backStackEntry -&gt;
+            val route: OrderDetail = backStackEntry.toRoute()
+            OrderDetailScreen(orderId = route.orderId, onBack = { navController.popBackStack() })
+        }
+        composable&lt;Settings&gt; { SettingsScreen() }
+    }
+}</code></pre></figure><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// In the destination's ViewModel, the same arguments are available from SavedStateHandle:
+@HiltViewModel
+class OrderDetailViewModel @Inject constructor(savedStateHandle: SavedStateHandle, repo: OrderRepository) : ViewModel() {
+    private val route = savedStateHandle.toRoute&lt;OrderDetail&gt;()
+    val order = repo.observe(route.orderId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+}
+
+// After checkout, go home and clear the checkout screens from the back stack:
+navController.navigate(Home) {
+    popUpTo&lt;Home&gt; { inclusive = false }
+    launchSingleTop = true
+}</code></pre></figure><p>Deep links attach to a destination with <code>deepLinks = listOf(navDeepLink&lt;OrderDetail&gt;(basePath = "https://pos.example.com/orders"))</code> plus an intent filter in the manifest. Each back stack entry is its own <code>ViewModelStoreOwner</code>, so <code>hiltViewModel()</code> inside a destination gives a ViewModel scoped to that screen.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Passing whole objects as navigation arguments. Arguments are saved in the back stack's state; large objects bloat it and go stale. Pass ids.</li><li>Passing the <code>NavController</code> deep into composables or into ViewModels. Pass lambdas like <code>onOpenOrder</code> instead, so screens stay testable.</li><li>Navigating repeatedly on recomposition by calling <code>navigate</code> in the composable body instead of in a callback or effect.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>How do you pass data between screens in Compose?</summary><div><p>Pass a small key such as an id in a type-safe route (<code>OrderDetail(orderId)</code>), and let the destination's ViewModel read it from SavedStateHandle and load the data from the repository. For results going back, use a shared ViewModel scoped to a parent graph or <code>previousBackStackEntry?.savedStateHandle</code>.</p></div></details><details><summary>What does popUpTo do?</summary><div><p>It pops destinations off the back stack up to a given destination before navigating, optionally including it with <code>inclusive = true</code>. You use it to stop users going back into a finished flow, like returning to Home after checkout or clearing login from the stack.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. How should a screen receive the order it shows?</p><div class="opts"><button type="button" data-ok="0">As the whole Order object in the route</button><button type="button" data-ok="1">As an orderId, loading the order in its ViewModel</button><button type="button" data-ok="0">Through a global variable</button></div><p class="why" hidden>Ids keep the back stack small and survive process death.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-performance" data-id="performance" hidden><p class="meta">Topic 17 of 19 · Advanced · about 30 min</p><h2>Performance, memory leaks and app quality</h2><p class="goal">Find leaks, fix jank and slow startup, and talk about the tools interviewers expect you to know.</p><section class="learn"><h3>Memory leaks</h3><p>A leak happens when something long-lived keeps a reference to something that should have been freed, usually an Activity, Fragment view or Context. Common causes:</p><ul><li>A singleton or <code>companion object</code> holding an Activity context or a View.</li><li>A listener or callback registered with a system service and never unregistered.</li><li>A coroutine or thread started in a scope that outlives the screen, such as <code>GlobalScope</code>.</li><li>A Fragment keeping its view binding after <code>onDestroyView</code>.</li><li>A non-static inner class (such as an old-style Handler or AsyncTask) holding the outer Activity.</li></ul><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// Leak: the singleton outlives the activity
+object PrinterManager {
+    var context: Context? = null          // set to an Activity: leaked after rotation
+}
+
+// Fix: keep the Application context only
+class PrinterManager @Inject constructor(@ApplicationContext private val context: Context)
+
+// Fragment view binding done right
+class ReceiptFragment : Fragment(R.layout.fragment_receipt) {
+    private var _binding: FragmentReceiptBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        _binding = FragmentReceiptBinding.bind(view)
+    }
+
+    override fun onDestroyView() {
+        _binding = null                   // the fragment may live on without its view
+        super.onDestroyView()
+    }
+}</code></pre></figure><h3>Tools</h3><div class="scroll"><table class="stack"><thead><tr><th>Tool</th><th>Finds</th></tr></thead><tbody><tr><td>LeakCanary</td><td>Leaked activities and fragments in debug builds, with the reference chain</td></tr><tr><td>Android Studio Profiler</td><td>CPU, memory, allocations and energy; heap dumps</td></tr><tr><td>StrictMode</td><td>Disk and network access on the main thread during development</td></tr><tr><td>Layout Inspector</td><td>Compose recomposition counts and view hierarchy</td></tr><tr><td>Perfetto / system traces</td><td>Frame timing, jank, thread scheduling</td></tr><tr><td>Macrobenchmark</td><td>Startup time and scrolling performance measured like a user</td></tr><tr><td>Play Console vitals</td><td>Real-world crashes, ANRs, slow frames and startup</td></tr></tbody></table></div><h3>Startup and release builds</h3><ul><li>Keep <code>Application.onCreate</code> light: initialize libraries lazily or with App Startup.</li><li>Ship a <strong>Baseline Profile</strong>, which tells the runtime which code to compile ahead of time; it typically speeds up startup and first interactions noticeably.</li><li>Enable <strong>R8</strong> (<code>isMinifyEnabled = true</code>) to shrink, optimize and obfuscate, and keep rules for reflection-based code.</li><li>Measure startup as time to initial display and time to full display, with Macrobenchmark on a real device.</li></ul></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Measuring Compose performance in debug builds.</li><li>Loading full-size bitmaps into small views. Use an image library such as Coil, which downsamples and caches.</li><li>Ignoring overdraw and large nested layouts in older View-based screens.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>How would you find and fix a memory leak?</summary><div><p>Reproduce it (rotate, open and close the screen), let LeakCanary report the leaking object and its reference chain, or take a heap dump in the Memory Profiler and look for multiple instances of an Activity. Then break the chain: unregister listeners in the matching lifecycle callback, use the Application context in long-lived objects, cancel coroutines with lifecycle-aware scopes, and clear view references in onDestroyView.</p></div></details><details><summary>How do you improve app startup time?</summary><div><p>Measure first with Macrobenchmark. Then defer non-critical initialization out of Application.onCreate, avoid disk and network work before the first frame, add a Baseline Profile, enable R8, show content progressively, and keep the first screen's layout simple.</p></div></details><details><summary>What is R8?</summary><div><p>The Android compiler step that shrinks unused code and resources, optimizes bytecode and obfuscates names for release builds. It reduces APK size and improves speed. Reflection-based code, such as some serialization libraries, may need keep rules.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which tool reports leaked Activities automatically in debug builds?</p><div class="opts"><button type="button" data-ok="0">R8</button><button type="button" data-ok="1">LeakCanary</button><button type="button" data-ok="0">WorkManager</button></div><p class="why" hidden>LeakCanary watches destroyed objects and reports those that aren't garbage collected.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-testing" data-id="testing" hidden><p class="meta">Topic 18 of 19 · Advanced · about 30 min</p><h2>Testing: unit, coroutines, Flow and Compose UI</h2><p class="goal">Test ViewModels with coroutines and flows, mock with MockK, and write Compose UI tests.</p><section class="learn"><figure class="code"><figcaption>runTest skips delays using virtual time. coEvery and coVerify are MockK's versions for suspend functions.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// A JUnit rule that swaps Dispatchers.Main for a test dispatcher
+class MainDispatcherRule(
+    val dispatcher: TestDispatcher = UnconfinedTestDispatcher(),
+) : TestWatcher() {
+    override fun starting(description: Description) = Dispatchers.setMain(dispatcher)
+    override fun finished(description: Description) = Dispatchers.resetMain()
+}
+
+class ProductsViewModelTest {
+    @get:Rule val mainRule = MainDispatcherRule()
+
+    private val repo = mockk&lt;ProductRepository&gt;()
+
+    @Test
+    fun `shows products when the repository succeeds`() = runTest {
+        coEvery { repo.getProducts() } returns listOf(Product("t1", "Tea", 250))
+
+        val vm = ProductsViewModel(repo)
+
+        assertEquals(
+            ProductsUiState.Success(listOf(Product("t1", "Tea", 250))),
+            vm.uiState.value,
+        )
+        coVerify(exactly = 1) { repo.getProducts() }
+    }
+
+    @Test
+    fun `shows an error when offline`() = runTest {
+        coEvery { repo.getProducts() } throws IOException("offline")
+        val vm = ProductsViewModel(repo)
+        assertTrue(vm.uiState.value is ProductsUiState.Error)
+    }
+}</code></pre></figure><h3>Testing flows with Turbine</h3><figure class="code"><figcaption>Fakes like FakeProductRepository often make flow tests simpler than mocks.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">@Test
+fun `search emits loading then results`() = runTest {
+    val repo = FakeProductRepository(products = listOf(Product("t1", "Tea", 250)))
+    val vm = SearchViewModel(repo)
+
+    vm.uiState.test {                                  // Turbine
+        assertEquals(SearchUiState(), awaitItem())     // initial value
+        vm.onQueryChange("te")
+        advanceTimeBy(301)                             // pass the debounce
+        assertTrue(awaitItem().loading)
+        assertEquals(listOf("Tea"), awaitItem().results.map { it.name })
+        cancelAndIgnoreRemainingEvents()
+    }
+}</code></pre></figure><h3>Compose UI tests</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">class QuantityPickerTest {
+    @get:Rule val composeRule = createComposeRule()
+
+    @Test
+    fun plusButtonIncreasesQuantity() {
+        var qty by mutableIntStateOf(1)
+        composeRule.setContent {
+            QuantityPicker(qty = qty, onQtyChange = { qty = it })
+        }
+
+        composeRule.onNodeWithText("1").assertIsDisplayed()
+        composeRule.onNodeWithText("+").performClick()
+        composeRule.onNodeWithText("2").assertIsDisplayed()
+    }
+}</code></pre></figure><p>Test layers from cheapest to most expensive: many unit tests on ViewModels, use cases and repositories; Room DAO tests with an in-memory database; Compose UI tests for screens with fake state; and a few end-to-end tests for critical flows. Robolectric runs Android framework code on the JVM for faster tests; screenshot testing (such as Paparazzi or Roborazzi) catches visual regressions.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Forgetting to replace <code>Dispatchers.Main</code> in unit tests, so <code>viewModelScope</code> crashes with 'Module with the Main dispatcher is missing'.</li><li>Hard-coding <code>Dispatchers.IO</code> inside classes, so tests can't control timing. Inject dispatchers.</li><li>Using <code>Thread.sleep</code> in tests. Use <code>runTest</code> with virtual time and <code>advanceTimeBy</code> or <code>advanceUntilIdle</code>.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>How do you test a ViewModel that uses viewModelScope?</summary><div><p>Replace <code>Dispatchers.Main</code> with a test dispatcher through a JUnit rule, run the test in <code>runTest</code>, give the ViewModel fake or mocked dependencies, trigger actions, and assert on the state flow's value or collect it with Turbine. Inject other dispatchers so they share the test scheduler.</p></div></details><details><summary>StandardTestDispatcher vs UnconfinedTestDispatcher?</summary><div><p><code>StandardTestDispatcher</code> queues coroutines and runs them only when you advance the scheduler, which gives precise control over ordering. <code>UnconfinedTestDispatcher</code> starts coroutines eagerly, which makes simple tests shorter. Both use virtual time.</p></div></details><details><summary>Mock vs fake?</summary><div><p>A mock is scripted per test (<code>coEvery { ... } returns ...</code>) and lets you verify calls. A fake is a small working implementation, like an in-memory repository. I prefer fakes for repositories because tests read naturally and don't break when internals change, and use mocks to verify interactions such as 'the printer was called once'.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What does runTest do with delay(10_000)?</p><div class="opts"><button type="button" data-ok="0">Waits 10 real seconds</button><button type="button" data-ok="1">Skips ahead using virtual time</button><button type="button" data-ok="0">Throws</button></div><p class="why" hidden>runTest uses a virtual clock, so delays complete instantly.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-drills" data-id="drills" hidden><p class="meta">Topic 19 of 19 · Interview practice · about 45 min</p><h2>Interview drills, system design and coding rounds</h2><p class="goal">Rehearse the questions that come up most, a full system design answer, and three live-coding tasks.</p><section class="learn"><p>Treat this topic as a mock interview. Answer each question out loud in under two minutes, then compare with the model answer.</p><h3>System design: an offline-capable POS app on Android</h3><ol><li><strong>Clarify.</strong> Device types (phones, tablets, dedicated POS hardware), offline expectations, hardware (printer, scanner, card terminal, cash drawer), catalogue size, sales volume, multi-store, roles.</li><li><strong>High-level design.</strong> Single-activity Compose app; MVVM with one UI state per screen; Hilt; Room as source of truth; Retrofit for the API; WorkManager for sync; hardware behind interfaces in <code>:core:hardware</code>.</li><li><strong>Deep dive on sync.</strong> Each sale gets a client UUID and goes into Room with status PENDING. A unique WorkManager job pushes pending sales with an Idempotency-Key header, exponential backoff and a network constraint. Catalogue updates are pulled incrementally with <code>updated_since</code>. Conflict rules: server wins for prices and stock levels, offline sales are always accepted and reconciled.</li><li><strong>Hardware.</strong> Printer and terminal SDK calls run on <code>Dispatchers.IO</code>, exposed as <code>Flow&lt;PaymentState&gt;</code> with sealed states (WaitingForCard, Processing, Approved, Declined, Error) and timeouts with <code>withTimeout</code>. A foreground service or a connected-device foreground service type keeps long sessions alive.</li><li><strong>Reliability and observability.</strong> Crash and ANR monitoring, structured local logs, database migrations tested with <code>MigrationTestHelper</code>, feature flags, staged rollouts.</li><li><strong>Security.</strong> Card data never touches the app (the certified terminal handles it), tokens encrypted with a Keystore key, certificate pinning if required, manager PIN for refunds, R8 obfuscation.</li><li><strong>Testing.</strong> Unit tests for sync and pricing, fakes for hardware, Compose UI tests for checkout, Macrobenchmark for startup.</li></ol><h3>Coding round tips</h3><ul><li>Restate the problem and ask about edge cases before coding.</li><li>Write the simple version first, then improve it.</li><li>Use idiomatic Kotlin: data classes, <code>when</code>, collection functions, null safety.</li><li>For UI tasks, handle loading, empty and error states.</li><li>Say how you'd test it.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What's new or important in recent Kotlin versions?</summary><div><p>Kotlin 2.0 shipped the new K2 compiler, which is faster and makes smart casts smarter. The Compose compiler now lives in the Kotlin repository and ships with Kotlin, enabled with a Gradle plugin. Other features you may be asked about: <code>data object</code>, <code>entries</code> on enums replacing <code>values()</code>, value classes, and context parameters in newer releases.</p></div></details><details><summary>Java vs Kotlin: why Kotlin for Android?</summary><div><p>Kotlin has null safety in the type system, concise syntax (data classes, properties, lambdas), coroutines for async code, extension functions and first-class Compose support, while staying fully interoperable with Java. Google has made Android Kotlin-first, so new Jetpack APIs are designed for Kotlin.</p></div></details><details><summary>How does Compose interop with Views?</summary><div><p><code>ComposeView</code> puts composables inside a View hierarchy or a Fragment, so you can migrate screen by screen. <code>AndroidView</code> embeds a classic View, such as a MapView or a camera preview, inside Compose, with <code>update</code> called on recomposition.</p></div></details><details><summary>How do you make an app work well offline?</summary><div><p>Make the local database the single source of truth and have the UI observe it. Queue local writes with a pending state and push them with WorkManager with network constraints, retries and idempotency keys. Pull server changes incrementally. Show sync status and stale-data indicators so users trust what they see.</p></div></details><details><summary>How do you secure an Android app?</summary><div><p>Use HTTPS with optional certificate pinning, keep secrets out of the APK, store tokens encrypted with a key in the Android Keystore, enable R8, validate deep link and intent inputs, set <code>exported</code> carefully on components, and use the Play Integrity API if the server needs to trust the device.</p></div></details><details><summary>Tell me about a hard bug you fixed.</summary><div><p>Use STAR with numbers. For example: "Receipts sometimes printed twice after a network drop. Logs showed the payment callback fired, the upload timed out, and our retry created a second sale. I added a client UUID as an idempotency key, made the printer job check the sale's printed flag in a Room transaction, and added a test for the timeout path. Duplicate receipts went to zero." Swap in your own real story.</p></div></details><details><summary>What is the difference between Serializable and Parcelable?</summary><div><p>Both let objects go into a Bundle or Intent. <code>Serializable</code> is Java's reflection-based mechanism, simple but slower. <code>Parcelable</code> is Android's explicit, faster mechanism; with the <code>kotlin-parcelize</code> plugin you just add <code>@Parcelize</code> to a class. Prefer passing ids over large objects anyway.</p></div></details><details><summary>How do you handle different screen sizes?</summary><div><p>Use window size classes to choose layouts: a single pane on compact widths, list and detail panes on expanded widths with the adaptive layouts library. Avoid fixed sizes, support both orientations on tablets, and test with large font sizes.</p></div></details></section><section class="practice"><h3>Practice</h3><div class="task"><p class="task-q"><strong>Coding task 1:</strong> Implement an LRU cache with get and put in O(1), holding at most <code>capacity</code> items.</p><details><summary>Show a solution</summary><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">class LruCache&lt;K, V&gt;(private val capacity: Int) {
+    init { require(capacity &gt; 0) }
+
+    // accessOrder = true: iteration order is least recently used first
+    private val map = object : LinkedHashMap&lt;K, V&gt;(capacity, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry&lt;K, V&gt;?): Boolean = size &gt; capacity
+    }
+
+    @Synchronized fun get(key: K): V? = map[key]
+    @Synchronized fun put(key: K, value: V) { map[key] = value }
+    override fun toString() = map.toString()
+}
+
+fun main() {
+    val cache = LruCache&lt;String, Int&gt;(2)
+    cache.put("tea", 250)
+    cache.put("cake", 400)
+    cache.get("tea")          // tea is now most recently used
+    cache.put("coffee", 350)  // evicts cake
+    println(cache)            // {tea=250, coffee=350}
+}</code></pre></figure><p>Be ready to build it by hand too: a HashMap from key to node plus a doubly linked list, moving a node to the head on access and removing the tail on overflow. Android also ships <code>android.util.LruCache</code>.</p></details></div><div class="task"><p class="task-q"><strong>Coding task 2:</strong> Write a suspend function that retries a network call with exponential backoff, up to a maximum number of attempts.</p><details><summary>Show a solution</summary><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">import kotlinx.coroutines.delay
+import java.io.IOException
+
+suspend fun &lt;T&gt; retryWithBackoff(
+    times: Int = 3,
+    initialDelayMs: Long = 500,
+    maxDelayMs: Long = 8_000,
+    factor: Double = 2.0,
+    block: suspend () -&gt; T,
+): T {
+    var currentDelay = initialDelayMs
+    repeat(times - 1) {
+        try {
+            return block()
+        } catch (e: IOException) {
+            // only retry errors that can succeed later; CancellationException is not caught
+        }
+        delay(currentDelay)
+        currentDelay = (currentDelay * factor).toLong().coerceAtMost(maxDelayMs)
+    }
+    return block()   // last attempt: let the exception reach the caller
+}
+
+// val products = retryWithBackoff { api.getProducts() }</code></pre></figure></details></div><div class="task"><p class="task-q"><strong>Coding task 3:</strong> Create a Flow that counts down from n seconds to 0, and show it in a composable with a Start button.</p><details><summary>Show a solution</summary><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">fun countdown(seconds: Int): Flow&lt;Int&gt; = flow {
+    for (s in seconds downTo 0) {
+        emit(s)
+        if (s &gt; 0) delay(1_000)
+    }
+}
+
+class TimerViewModel : ViewModel() {
+    private val _remaining = MutableStateFlow&lt;Int?&gt;(null)
+    val remaining: StateFlow&lt;Int?&gt; = _remaining.asStateFlow()
+    private var job: Job? = null
+
+    fun start(seconds: Int) {
+        job?.cancel()                                   // restart cleanly
+        job = viewModelScope.launch { countdown(seconds).collect { _remaining.value = it } }
+    }
+}
+
+@Composable
+fun TimerScreen(viewModel: TimerViewModel = viewModel()) {
+    val remaining by viewModel.remaining.collectAsStateWithLifecycle()
+    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = when (remaining) { null -&gt; "Ready"; 0 -&gt; "Done"; else -&gt; "$remaining s" },
+            style = MaterialTheme.typography.displaySmall,
+        )
+        Button(onClick = { viewModel.start(10) }) { Text("Start 10 s") }
+    }
+}</code></pre></figure></details></div></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Where should card numbers live in an Android POS app?</p><div class="opts"><button type="button" data-ok="0">In Room, encrypted</button><button type="button" data-ok="0">In DataStore</button><button type="button" data-ok="1">Nowhere in the app; the certified terminal handles them</button></div><p class="why" hidden>Keeping card data in the terminal keeps the app out of most PCI scope.</p></div><div class="q"><p>2. Which plugin generates Parcelable code for you?</p><div class="opts"><button type="button" data-ok="1">kotlin-parcelize</button><button type="button" data-ok="0">kapt</button><button type="button" data-ok="0">R8</button></div><p class="why" hidden>Add @Parcelize to a class with the kotlin-parcelize plugin.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+<script>
+{
+const ids=["start", "kotlin-basics", "functions", "oop", "collections", "coroutines", "flow", "components", "lifecycle", "compose-basics", "compose-advanced", "architecture", "hilt", "data", "background", "navigation", "performance", "testing", "drills"], KEY='kotlin-prep-progress-v1';
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const pick=document.getElementById('pick');
+const paint=()=>{
+  const n=ids.filter(i=>done[i]).length;
+  document.getElementById('fill').style.width=(n/ids.length*100)+'%';
+  document.getElementById('count').textContent=n+' of '+ids.length+' topics learned';
+  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('learned',!!done[a.dataset.id]));
+  document.querySelectorAll('article').forEach(a=>{const b=a.querySelector('.done');const d=!!done[a.dataset.id];b.classList.toggle('is',d);b.textContent=d?'Learned ✓ (tap to undo)':'Mark as learned'});
+};
+const highlighted={};
+const show=(id,scroll)=>{
+  if(!ids.includes(id))id=ids[0];
+  document.querySelectorAll('article').forEach(a=>a.hidden=a.dataset.id!==id);
+  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  pick.value=id;
+  const art=document.getElementById('t-'+id);
+  const i=ids.indexOf(id);
+  art.querySelector('.prev').disabled=i===0;
+  art.querySelector('.next').textContent=i===ids.length-1?'Back to start':'Next topic';
+  if(!highlighted[id]&&window.hljs){art.querySelectorAll('pre code').forEach(c=>{try{hljs.highlightElement(c)}catch(e){}});highlighted[id]=1}
+  if(scroll)window.scrollTo({top:document.querySelector('.wrap').offsetTop-8,behavior:'auto'});
+};
+const go=id=>{if(location.hash!=='#'+id)location.hash=id;else show(id,true)};
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+pick.addEventListener('change',()=>go(pick.value));
+document.getElementById('main').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const art=b.closest('article');const id=art?.dataset.id;const i=ids.indexOf(id);
+  if(b.classList.contains('next'))go(ids[(i+1)%ids.length]);
+  else if(b.classList.contains('prev')&&i>0)go(ids[i-1]);
+  else if(b.classList.contains('done')){if(done[id])delete done[id];else done[id]=1;save();paint()}
+  else if(b.classList.contains('copy')){const t=b.parentElement.querySelector('code').textContent;navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy';setTimeout(()=>b.textContent='Copy',2000)})}
+  else if(b.parentElement.classList.contains('opts')){
+    const q=b.closest('.q');q.querySelectorAll('.opts button').forEach(x=>x.classList.remove('right','wrong'));
+    b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+    const w=q.querySelector('.why');w.hidden=false;w.innerHTML=(b.dataset.ok==='1'?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> ')+w.dataset.why;
+  }
+});
+document.querySelectorAll('.why').forEach(w=>w.dataset.why=w.innerHTML);
+paint();show(location.hash.slice(1),false);
+}
+</script>
+</body>
+</html>

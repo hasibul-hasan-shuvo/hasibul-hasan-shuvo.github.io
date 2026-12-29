@@ -225,3 +225,14 @@ img { max-width: 100%; }
 }
 .edu h3 a { color: inherit; text-decoration: none; } .edu h3 a:hover { color: var(--accent); }
 .side-col { display: flex; flex-direction: column; gap: 20px; } .side-col > .card { flex: 0 0 auto; }
+
+/* free guides link + section */
+.nav-links a.learn-link { color: var(--accent); position: relative; }
+.new-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: 2px; animation: pulse 1.8s infinite; }
+.learn-card { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; padding: 32px; color: inherit; align-items: center; }
+.learn-card:hover { filter: none; }
+.learn-copy { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.learn-copy p { font-size: 17px; }
+.learn-list { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 13px; }
+.learn-list span { border: 1px solid var(--line-2); border-radius: 999px; padding: 6px 12px; color: var(--ink-2); background: var(--card-2); }
+@media (max-width: 860px) { .learn-card { grid-template-columns: 1fr; padding: 24px; } }

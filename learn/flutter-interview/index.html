@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flutter interview prep · Free guide by Hasibul Hasan</title>
+<meta name="description" content="A free, topic-by-topic study guide for Flutter and Dart interviews: Dart 3, async, widgets, state management, architecture, performance and system design, with code, model answers and quizzes.">
+<meta property="og:description" content="A free, topic-by-topic study guide for Flutter and Dart interviews: Dart 3, async, widgets, state management, architecture, performance and system design, with code, model answers and quizzes.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141a);--panel:light-dark(#f3f5f8,#171e27);--line:light-dark(#dde2e8,#2a3440);--ink:light-dark(#121820,#e8edf2);--soft:light-dark(#4a5562,#a7b2bf);--ok:light-dark(#137a3a,#5fd38a);--bad:light-dark(#b42318,#ff8a7a);--codebg:light-dark(#f6f8fa,#0b1016);}
+:root{--brand:light-dark(#0553b1,#0b2a4a);--onbrand:#ffffff;--brand2:light-dark(#0553b1,#4fb4ff);--onbrand2:light-dark(#ffffff,#06213a);--accent:#3fd0ff;--tint:light-dark(#e3f1ff,#12304d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+html{scroll-padding-top:72px}
+header{background:var(--brand);color:var(--onbrand);padding:28px 20px 22px}
+header .in{max-width:1240px;margin:0 auto;display:grid;gap:10px}
+header h1{font:700 clamp(30px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+header p{margin:0;max-width:68ch;opacity:.92}
+.bar{height:10px;border-radius:6px;background:color-mix(in srgb,var(--onbrand) 25%,transparent);overflow:hidden;max-width:520px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.count{font-weight:600;font-size:15px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:36px;padding:24px 20px 60px}
+nav.side{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:6px}
+nav.side .grp{margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--soft)}
+nav.side a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+nav.side a:hover{background:var(--panel)}
+nav.side a.on{background:var(--tint);font-weight:600}
+.dot{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;border:2px solid var(--line)}
+a.learned .dot{background:var(--ok);border-color:var(--ok)}
+.mob{display:none;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.mob select{width:100%;font:16px Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+main{max-width:820px}
+article h2{font:700 clamp(28px,4vw,40px)/1.1 "Inter Tight",Inter,sans-serif;margin:4px 0 10px}
+article h3{font:700 21px/1.25 "Inter Tight",Inter,sans-serif;margin:30px 0 10px}
+.meta{margin:0;color:var(--soft);font-size:14px}
+.goal{font-size:18px;color:var(--soft);margin-top:0}
+section.learn{border-top:1px solid var(--line);padding-top:6px}
+p code,li code,td code,summary code{background:var(--panel);padding:1px 5px;border-radius:4px}
+figure.code{position:relative;margin:16px 0;border:1px solid var(--line);border-radius:10px;background:var(--codebg);overflow:hidden}
+figure.code figcaption{font-size:13px;color:var(--soft);padding:8px 14px;border-bottom:1px solid var(--line);padding-right:80px}
+figure.code pre{margin:0;padding:14px;font-size:14px;line-height:1.55}
+figure.code pre code{font-size:inherit;overflow-wrap:normal;white-space:pre}
+.copy{position:absolute;top:6px;right:6px;font:600 13px Inter,sans-serif;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:32px}
+.tip{background:var(--tint);border-radius:10px;padding:4px 16px;margin:16px 0}
+section.pit{background:var(--panel);border-radius:12px;padding:2px 18px 6px;margin-top:28px}
+section.pit li{margin:6px 0}
+details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--bg)}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;list-style-position:outside;margin-left:14px}
+details>div,details>p,details>figure,details>ul,details>h3{margin-left:14px;margin-right:14px}
+details>div{padding-bottom:6px}
+.hint{color:var(--soft);font-size:14px;margin-top:-4px}
+.task{margin:12px 0}
+.q{margin:18px 0}.q>p{font-weight:600;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font:15.5px/1.4 Inter,sans-serif;padding:11px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opts button:hover{border-color:var(--brand2)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.why{font-size:15px;color:var(--soft);margin:8px 2px}
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.end button{font:600 15.5px Inter,sans-serif;padding:11px 18px;border-radius:9px;cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.end .next,.end .done.is{background:var(--brand2);color:var(--onbrand2);border-color:var(--brand2)}
+.pn{display:flex;gap:10px}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.hljs-keyword,.hljs-built_in,.hljs-meta{color:light-dark(#8a2be2,#c792ea)}.hljs-string{color:light-dark(#0a7a32,#9ad27b)}.hljs-number,.hljs-literal{color:light-dark(#b35900,#f7a35c)}
+.hljs-comment{color:light-dark(#6b7684,#7f8b99);font-style:italic}.hljs-title,.hljs-title.function_{color:light-dark(#0057b8,#82aaff)}.hljs-type,.hljs-title.class_{color:light-dark(#9a3412,#ffcb6b)}.hljs-subst{color:inherit}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding-top:12px}nav.side{display:none}.mob{display:block}}
+@media(max-width:600px){header{padding:20px 16px 18px}.wrap{padding:12px 16px 48px}figure.code pre{font-size:13px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div style="background:#0B1118;color:#C7D2DD;font:13px/1.4 'JetBrains Mono',ui-monospace,monospace;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;border-bottom:1px solid #1F2B38"><a href="../" style="color:#6EE7B7;text-decoration:none">&larr; all free guides</a><span>by <a href="../../" style="color:#6EE7B7;text-decoration:none">Hasibul Hasan</a> &middot; free to learn and share</span></div>
+<header><div class="in">
+<h1>Flutter interview prep</h1>
+<p>Learn one topic at a time, from Dart basics to senior-level Flutter architecture. Each topic has a plain explanation, runnable examples, common pitfalls, interview questions with model answers and a short self-check.</p>
+<div class="bar" aria-hidden="true"><i id="fill"></i></div>
+<p class="count" id="count">0 of 19 topics learned</p>
+</div></header>
+<div class="mob"><label for="pick" style="position:absolute;left:-9999px">Choose a topic</label><select id="pick"><option value="start">1. Start here: how to use this guide</option><option value="dart-basics">2. Dart basics: variables, types and null safety</option><option value="dart-functions">3. Functions and collections</option><option value="dart-oop">4. Classes, constructors, mixins and extensions</option><option value="dart3">5. Dart 3: records, patterns and sealed classes</option><option value="async">6. Async Dart: Future, async/await and the event loop</option><option value="streams-isolates">7. Streams and isolates</option><option value="widgets-trees">8. How Flutter works: widgets, elements and render objects</option><option value="lifecycle-keys">9. StatefulWidget lifecycle and keys</option><option value="layout">10. Layout: constraints go down, sizes go up</option><option value="navigation">11. Navigation and routing</option><option value="state">12. State management: setState, Provider, Riverpod and Bloc</option><option value="architecture">13. App architecture: layers, repositories and dependency injection</option><option value="data">14. Networking, JSON and local storage</option><option value="performance">15. Performance: rebuilds, lists, jank and DevTools</option><option value="platform">16. Platform channels, plugins and native code</option><option value="animations">17. Animations</option><option value="testing">18. Testing: unit, widget and integration tests</option><option value="drills">19. Interview drills, system design and coding rounds</option></select></div>
+<div class="wrap">
+<nav class="side" aria-label="Topics"><p class="grp">Getting started</p><a href="#start" data-id="start"><span class="dot"></span><span>1. Start here: how to use this guide</span></a><p class="grp">Dart language</p><a href="#dart-basics" data-id="dart-basics"><span class="dot"></span><span>2. Dart basics: variables, types and null safety</span></a><a href="#dart-functions" data-id="dart-functions"><span class="dot"></span><span>3. Functions and collections</span></a><a href="#dart-oop" data-id="dart-oop"><span class="dot"></span><span>4. Classes, constructors, mixins and extensions</span></a><a href="#dart3" data-id="dart3"><span class="dot"></span><span>5. Dart 3: records, patterns and sealed classes</span></a><p class="grp">Async and concurrency</p><a href="#async" data-id="async"><span class="dot"></span><span>6. Async Dart: Future, async/await and the event loop</span></a><a href="#streams-isolates" data-id="streams-isolates"><span class="dot"></span><span>7. Streams and isolates</span></a><p class="grp">Flutter core</p><a href="#widgets-trees" data-id="widgets-trees"><span class="dot"></span><span>8. How Flutter works: widgets, elements and render objects</span></a><a href="#lifecycle-keys" data-id="lifecycle-keys"><span class="dot"></span><span>9. StatefulWidget lifecycle and keys</span></a><a href="#layout" data-id="layout"><span class="dot"></span><span>10. Layout: constraints go down, sizes go up</span></a><a href="#navigation" data-id="navigation"><span class="dot"></span><span>11. Navigation and routing</span></a><p class="grp">Architecture</p><a href="#state" data-id="state"><span class="dot"></span><span>12. State management: setState, Provider, Riverpod and Bloc</span></a><a href="#architecture" data-id="architecture"><span class="dot"></span><span>13. App architecture: layers, repositories and dependency injection</span></a><a href="#data" data-id="data"><span class="dot"></span><span>14. Networking, JSON and local storage</span></a><p class="grp">Advanced</p><a href="#performance" data-id="performance"><span class="dot"></span><span>15. Performance: rebuilds, lists, jank and DevTools</span></a><a href="#platform" data-id="platform"><span class="dot"></span><span>16. Platform channels, plugins and native code</span></a><a href="#animations" data-id="animations"><span class="dot"></span><span>17. Animations</span></a><a href="#testing" data-id="testing"><span class="dot"></span><span>18. Testing: unit, widget and integration tests</span></a><p class="grp">Interview practice</p><a href="#drills" data-id="drills"><span class="dot"></span><span>19. Interview drills, system design and coding rounds</span></a></nav>
+<main id="main"><article id="t-start" data-id="start" hidden><p class="meta">Topic 1 of 19 · Getting started · about 5 min</p><h2>Start here: how to use this guide</h2><p class="goal">How Flutter interviews usually run, and a study plan that fits around a job search.</p><section class="learn"><p>Most Flutter interviews have four parts. A <strong>screening call</strong> checks your background. A <strong>technical round</strong> asks about Dart and Flutter concepts, the same ones in this guide. A <strong>coding round</strong> asks you to build a small widget or solve a Dart problem. A <strong>system design round</strong>, for senior roles, asks you to design a whole app, such as an offline-first POS or a chat app.</p><p>Each topic here follows the same order: what it is, how it works, a code example you can run, the mistakes people make, the questions interviewers ask, and a short self-check. Do one topic per sitting. Type the code yourself in DartPad or a scratch project rather than only reading it.</p><h3>A two-week plan</h3><div class="scroll"><table class="stack"><thead><tr><th>Days</th><th>Topics</th><th>Goal</th></tr></thead><tbody><tr><td>1 to 3</td><td>Dart basics, functions, OOP, Dart 3 features</td><td>Answer any Dart language question without notes</td></tr><tr><td>4 to 5</td><td>Async, streams, isolates</td><td>Explain the event loop and predict print order</td></tr><tr><td>6 to 8</td><td>Widgets, lifecycle, keys, layout, navigation</td><td>Explain the three trees and constraints</td></tr><tr><td>9 to 11</td><td>State management, architecture, data and networking</td><td>Defend a choice of Riverpod or Bloc with reasons</td></tr><tr><td>12 to 13</td><td>Performance, platform channels, testing, animations</td><td>Talk through a real performance fix you made</td></tr><tr><td>14</td><td>Interview drills and system design</td><td>Answer each drill question in under two minutes</td></tr></tbody></table></div><aside class="tip"><p><strong>How to answer:</strong> start with a one-sentence definition, give a small example, then name a trade-off. For example: "A <code>const</code> constructor creates a compile-time constant. <code>const Text('Hi')</code> is created once and reused. The trade-off is that every field must also be constant." Interviewers remember answers that end with a trade-off.</p></aside><p>For experience questions, use the STAR shape: Situation, Task, Action, Result. Prepare three stories in advance: a hard bug you fixed, a design decision you led, and a performance or reliability win with a number attached.</p></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What makes a concept answer sound senior?</p><div class="opts"><button type="button" data-ok="0">Listing every API name you know</button><button type="button" data-ok="1">A short definition, an example and a trade-off</button><button type="button" data-ok="0">Talking about it for five minutes</button></div><p class="why" hidden>Definition, example and trade-off shows you understand when to use it, not only what it is.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-dart-basics" data-id="dart-basics" hidden><p class="meta">Topic 2 of 19 · Dart language · about 20 min</p><h2>Dart basics: variables, types and null safety</h2><p class="goal">Declare variables the right way, know the difference between var, final and const, and use null safety confidently.</p><section class="learn"><p>Dart is a statically typed language: every variable has a type known at compile time. You can write the type yourself or let Dart infer it with <code>var</code>. Once inferred, the type is fixed.</p><figure class="code"><figcaption>Run this in DartPad (dartpad.dev). String interpolation uses $name or ${expression}.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">void main() {
+  var name = 'Hasib';        // inferred as String
+  int age = 30;              // explicit type
+  double price = 9.99;
+  bool isPaid = false;
+  final createdAt = DateTime.now(); // set once, at runtime
+  const taxRate = 0.15;      // known at compile time
+
+  // name = 42;  // compile error: a String variable can't hold an int
+  print('$name is $age, total ${price * (1 + taxRate)}');
+}</code></pre></figure><h3>var, final, const and late</h3><div class="scroll"><table class="stack"><thead><tr><th>Keyword</th><th>Can change?</th><th>When is the value known?</th><th>Use it for</th></tr></thead><tbody><tr><td><code>var</code></td><td>Yes</td><td>Runtime</td><td>Local values that change, like a loop counter</td></tr><tr><td><code>final</code></td><td>No, set once</td><td>Runtime</td><td>Most fields and locals: a fetched user, <code>DateTime.now()</code></td></tr><tr><td><code>const</code></td><td>No, deeply immutable</td><td>Compile time</td><td>Fixed values and widgets: <code>const EdgeInsets.all(8)</code></td></tr><tr><td><code>late</code></td><td>Set once later</td><td>First use</td><td>Non-nullable fields you set in <code>initState</code>, or lazy values</td></tr></tbody></table></div><p><code>const</code> objects are canonicalized: two <code>const</code> expressions with the same values are the same object in memory. That is why <code>const</code> widgets help Flutter skip work.</p><h3>Null safety</h3><p>Since Dart 2.12, and fully in Dart 3, types are non-nullable by default. <code>String</code> can never be null. <code>String?</code> can be a string or null. The compiler forces you to handle the null case before you use the value. This is called sound null safety, because the compiler can trust it completely.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">String? findCustomerName(int id) =&gt; id == 1 ? 'Ayesha' : null;
+
+void main() {
+  final name = findCustomerName(2);
+
+  // print(name.length);       // compile error: name might be null
+  print(name?.length);         // null-aware access: prints null
+  print(name ?? 'Walk-in');    // if-null: prints Walk-in
+
+  String? note;
+  note ??= 'No note';          // assign only if null
+  print(note);
+
+  if (name != null) {
+    print(name.length);        // type promotion: name is String here
+  }
+
+  final forced = findCustomerName(1)!; // "I promise it's not null"
+  print(forced);               // throws at runtime if it was null
+}</code></pre></figure><figure class="code"><figcaption>late: reading deviceId before connect() throws LateInitializationError.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">class ReceiptPrinter {
+  late final String deviceId;         // assigned later, exactly once
+  late final config = _loadConfig();  // lazy: runs on first access
+
+  void connect(String id) =&gt; deviceId = id;
+  String _loadConfig() =&gt; 'paper:80mm';
+}</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Using <code>!</code> to silence the compiler. Every <code>!</code> is a possible crash. Prefer <code>??</code>, an early return, or a null check that promotes the type.</li><li>Type promotion does not work on class fields, only on local variables, because another piece of code could change the field. Copy the field into a local first: <code>final user = this.user; if (user != null) {...}</code>. Dart 3.2 added promotion for private final fields, but the local copy works everywhere.</li><li>Using <code>late</code> to dodge a design problem. If a value can genuinely be missing, make it nullable instead.</li><li>Confusing <code>final</code> and <code>const</code>. A <code>final</code> list can still be modified with <code>add</code>; a <code>const</code> list cannot.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What is the difference between final and const?</summary><div><p><code>final</code> means the variable is assigned once, and the value can be computed at runtime, such as <code>DateTime.now()</code>. <code>const</code> means the value is a compile-time constant and is deeply immutable. <code>const</code> instances are canonicalized, so identical <code>const</code> values share one object. In Flutter that lets the framework skip rebuilding <code>const</code> widgets.</p></div></details><details><summary>What is sound null safety?</summary><div><p>Types are non-nullable unless marked with <code>?</code>, and the compiler guarantees that a non-nullable variable never holds null. Because the guarantee is sound, the compiler can also optimize, for example by removing null checks. The escape hatch is the <code>!</code> operator, which moves the check to runtime.</p></div></details><details><summary>When would you use late?</summary><div><p>For a non-nullable field that can't be set in the constructor but will be set before use, such as an <code>AnimationController</code> created in <code>initState</code>. Also for lazy initialization: <code>late final x = expensive();</code> runs only on first read. The risk is a <code>LateInitializationError</code> if it's read too early.</p></div></details><details><summary>What is the difference between dynamic and Object?</summary><div><p>Both can hold any value. With <code>Object?</code> the compiler still checks calls, so you must cast before calling methods. With <code>dynamic</code> the compiler turns off checking and calls are resolved at runtime, so typos become runtime errors. Prefer <code>Object?</code> and avoid <code>dynamic</code> except at JSON boundaries.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which declaration fails to compile?</p><div class="opts"><button type="button" data-ok="0"><code>final now = DateTime.now();</code></button><button type="button" data-ok="1"><code>const now = DateTime.now();</code></button><button type="button" data-ok="0"><code>var now = DateTime.now();</code></button></div><p class="why" hidden><code>DateTime.now()</code> is only known at runtime, so it can't be <code>const</code>.</p></div><div class="q"><p>2. What does <code>name ?? 'Guest'</code> return when name is null?</p><div class="opts"><button type="button" data-ok="0">null</button><button type="button" data-ok="1">'Guest'</button><button type="button" data-ok="0">It throws</button></div><p class="why" hidden><code>??</code> returns the right side when the left side is null.</p></div><div class="q"><p>3. You read a <code>late</code> field before it was assigned. What happens?</p><div class="opts"><button type="button" data-ok="0">It returns null</button><button type="button" data-ok="1">A LateInitializationError is thrown</button><button type="button" data-ok="0">It returns a default value</button></div><p class="why" hidden><code>late</code> defers the check to runtime, and an early read throws.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-dart-functions" data-id="dart-functions" hidden><p class="meta">Topic 3 of 19 · Dart language · about 20 min</p><h2>Functions and collections</h2><p class="goal">Write functions with named and optional parameters, use closures, and transform lists and maps fluently.</p><section class="learn"><p>Functions in Dart are objects: you can store them in variables, pass them to other functions, and return them. That is what makes callbacks like <code>onPressed</code> work.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// Positional parameters
+int add(int a, int b) =&gt; a + b;   // arrow syntax for a single expression
+
+// Named parameters: clearer at the call site. `required` forces the caller to pass it.
+double total({required double subtotal, double discount = 0, double tax = 0.15}) {
+  return (subtotal - discount) * (1 + tax);
+}
+
+// Optional positional parameter in square brackets
+String greet(String name, [String? title]) =&gt;
+    title == null ? 'Hi $name' : 'Hi $title $name';
+
+void main() {
+  print(add(2, 3));
+  print(total(subtotal: 100, discount: 10));
+  print(greet('Rahim', 'Mr.'));
+
+  // Functions as values, and closures that capture variables
+  int count = 0;
+  final increment = () =&gt; ++count;
+  increment();
+  increment();
+  print(count); // 2
+}</code></pre></figure><h3>Collections: List, Set and Map</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">void main() {
+  final prices = [120, 45, 300, 45];          // List&lt;int&gt;
+  final unique = {...prices};                 // Set&lt;int&gt;: {120, 45, 300}
+  final stock = {'tea': 12, 'coffee': 0};     // Map&lt;String, int&gt;
+
+  final expensive = prices.where((p) =&gt; p &gt; 100).toList();      // [120, 300]
+  final withVat = prices.map((p) =&gt; p * 1.15).toList();
+  final sum = prices.fold&lt;int&gt;(0, (acc, p) =&gt; acc + p);         // 510
+  final inStock = stock.entries.where((e) =&gt; e.value &gt; 0).map((e) =&gt; e.key);
+
+  // Collection if and for: build lists declaratively (used all the time in widget trees)
+  const isAdmin = true;
+  final menu = [
+    'Sales',
+    'Products',
+    if (isAdmin) 'Reports',
+    for (final item in inStock) 'Buy $item',
+  ];
+  print(menu); // [Sales, Products, Reports, Buy tea]
+  print('$expensive $withVat $sum $unique');
+}</code></pre></figure><p><code>where</code>, <code>map</code> and similar methods return a lazy <code>Iterable</code>. Nothing runs until you iterate it or call <code>toList()</code>. If you iterate a lazy iterable twice, the work runs twice.</p><h3>Cascades and typedefs</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">typedef OnScan = void Function(String barcode);
+
+class Cart {
+  final items = &lt;String&gt;[];
+  void add(String item) =&gt; items.add(item);
+}
+
+void main() {
+  // The cascade operator .. calls several members on the same object
+  final cart = Cart()
+    ..add('Milk')
+    ..add('Bread');
+  print(cart.items);
+
+  OnScan handler = (code) =&gt; print('Scanned $code');
+  handler('8901234567890');
+}</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Forgetting <code>.toList()</code> after <code>map</code>, then being surprised the callback runs again each time the iterable is read.</li><li>Making many parameters positional. More than two parameters should usually be named, so call sites stay readable.</li><li>Mutating a list while iterating it with <code>for-in</code>. That throws a ConcurrentModificationError. Build a new list or use <code>removeWhere</code>.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What is a closure?</summary><div><p>A function that captures variables from the scope where it was created and keeps them alive. In Dart, <code>final inc = () =&gt; ++count;</code> keeps a reference to <code>count</code>, so each call updates the same variable. Flutter callbacks are closures over widget state.</p></div></details><details><summary>Named vs positional parameters: when do you use which?</summary><div><p>Positional for one or two obvious arguments, like <code>add(a, b)</code>. Named for anything else, especially booleans and optional settings, because <code>total(subtotal: 100, discount: 10)</code> reads clearly. Use <code>required</code> for named parameters that must be passed.</p></div></details><details><summary>Is Iterable.map eager or lazy?</summary><div><p>Lazy. It returns an <code>Iterable</code> whose callback runs on iteration. Call <code>toList()</code> to run it once and keep the result.</p></div></details></section><section class="practice"><h3>Practice</h3><div class="task"><p class="task-q"><strong>Exercise:</strong> Given a list of order totals, return the average of orders above 100, or 0 if there are none.</p><details><summary>Show a solution</summary><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">double averageLarge(List&lt;double&gt; totals) {
+  final large = totals.where((t) =&gt; t &gt; 100).toList();
+  if (large.isEmpty) return 0;
+  return large.reduce((a, b) =&gt; a + b) / large.length;
+}
+
+void main() =&gt; print(averageLarge([50, 150, 250])); // 200.0</code></pre></figure></details></div></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What does <code>[1, if (false) 2, 3]</code> produce?</p><div class="opts"><button type="button" data-ok="0">[1, 2, 3]</button><button type="button" data-ok="1">[1, 3]</button><button type="button" data-ok="0">A compile error</button></div><p class="why" hidden>Collection if leaves the element out when the condition is false.</p></div><div class="q"><p>2. What does the cascade <code>..</code> return?</p><div class="opts"><button type="button" data-ok="0">The result of the last call</button><button type="button" data-ok="1">The original object</button><button type="button" data-ok="0">void</button></div><p class="why" hidden>Cascades return the receiver, which is why <code>Cart()..add('a')..add('b')</code> gives you the cart.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-dart-oop" data-id="dart-oop" hidden><p class="meta">Topic 4 of 19 · Dart language · about 30 min</p><h2>Classes, constructors, mixins and extensions</h2><p class="goal">Model data with classes, pick the right constructor style, and explain mixins, interfaces and extensions.</p><section class="learn"><p>Everything in Dart is an object, including numbers and functions. A class bundles data (fields) with behaviour (methods). Dart has single inheritance with <code>extends</code>, plus <code>implements</code> for interfaces and <code>with</code> for mixins.</p><h3>Constructors</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">class Product {
+  final String id;
+  final String name;
+  final int priceCents;
+
+  // Generative constructor with initializing formals
+  const Product({required this.id, required this.name, required this.priceCents})
+      : assert(priceCents &gt;= 0);   // initializer list runs before the body
+
+  // Named constructor
+  const Product.free({required this.id, required this.name}) : priceCents = 0;
+
+  // Factory constructor: can return a cached instance or a subtype, or parse input
+  factory Product.fromJson(Map&lt;String, dynamic&gt; json) =&gt; Product(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        priceCents: json['price_cents'] as int,
+      );
+
+  // copyWith: the standard way to "change" an immutable object
+  Product copyWith({String? name, int? priceCents}) =&gt; Product(
+        id: id,
+        name: name ?? this.name,
+        priceCents: priceCents ?? this.priceCents,
+      );
+
+  @override
+  bool operator ==(Object other) =&gt;
+      other is Product &amp;&amp; other.id == id &amp;&amp; other.name == name &amp;&amp; other.priceCents == priceCents;
+
+  @override
+  int get hashCode =&gt; Object.hash(id, name, priceCents);
+
+  @override
+  String toString() =&gt; 'Product($id, $name, $priceCents)';
+}
+
+void main() {
+  const tea = Product(id: 't1', name: 'Tea', priceCents: 250);
+  final discounted = tea.copyWith(priceCents: 200);
+  print(tea == discounted);           // false
+  print(tea == const Product(id: 't1', name: 'Tea', priceCents: 250)); // true
+}</code></pre></figure><p>By default <code>==</code> checks identity: two objects are equal only if they are the same instance. For value objects such as models and states, override <code>==</code> and <code>hashCode</code> together, or use the <code>equatable</code> or <code>freezed</code> packages to generate them. State management libraries rely on equality to decide whether to rebuild.</p><h3>Inheritance, interfaces and mixins</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">abstract class PaymentMethod {
+  String get label;
+  Future&lt;bool&gt; pay(int amountCents);   // abstract method: no body
+}
+
+class CashPayment extends PaymentMethod {
+  @override
+  String get label =&gt; 'Cash';
+  @override
+  Future&lt;bool&gt; pay(int amountCents) async =&gt; true;
+}
+
+// Every class is also an implicit interface. implements means:
+// "I promise to provide all members myself", nothing is inherited.
+class FakeCardPayment implements PaymentMethod {
+  @override
+  String get label =&gt; 'Card (test)';
+  @override
+  Future&lt;bool&gt; pay(int amountCents) async =&gt; amountCents &lt; 100000;
+}
+
+// A mixin adds reusable behaviour to any class, without inheritance chains
+mixin Loggable {
+  void log(String msg) =&gt; print('[${runtimeType}] $msg');
+}
+
+class CardTerminal extends PaymentMethod with Loggable {
+  @override
+  String get label =&gt; 'Card';
+  @override
+  Future&lt;bool&gt; pay(int amountCents) async {
+    log('Charging $amountCents');
+    return true;
+  }
+}</code></pre></figure><div class="scroll"><table class="stack"><thead><tr><th>Keyword</th><th>What you get</th><th>Typical use</th></tr></thead><tbody><tr><td><code>extends</code></td><td>Fields and method bodies of one parent</td><td>Real is-a relationships, <code>StatefulWidget</code></td></tr><tr><td><code>implements</code></td><td>Only the contract; you write every member</td><td>Fakes in tests, swapping implementations</td></tr><tr><td><code>with</code></td><td>Members copied in from one or more mixins</td><td>Shared behaviour such as <code>SingleTickerProviderStateMixin</code></td></tr></tbody></table></div><h3>Extension methods</h3><figure class="code"><figcaption>Extensions add methods to existing types, even ones you don't own, such as int or BuildContext.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">extension MoneyFormat on int {
+  String get asTaka =&gt; '৳${(this / 100).toStringAsFixed(2)}';
+}
+
+extension on String {
+  bool get isBarcode =&gt; RegExp(r'^\d{8,13}$').hasMatch(this);
+}
+
+void main() {
+  print(12550.asTaka);            // ৳125.50
+  print('8901234567890'.isBarcode); // true
+}</code></pre></figure><h3>Class modifiers in Dart 3</h3><p>Dart 3 added modifiers that control how a class can be used outside its library (file): <code>abstract</code> cannot be created directly; <code>interface</code> can be implemented but not extended; <code>base</code> can be extended but not implemented; <code>final</code> can be neither extended nor implemented outside its library; <code>sealed</code> is abstract and its subtypes must live in the same file, which lets <code>switch</code> check exhaustiveness; <code>mixin class</code> can be used both as a class and as a mixin.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Overriding <code>==</code> without <code>hashCode</code>. Objects that are equal must have the same hash code, or <code>Set</code> and <code>Map</code> lookups break.</li><li>Using inheritance for code reuse that isn't an is-a relationship. Prefer composition or a mixin.</li><li>Forgetting that extension methods are resolved statically. They don't work on a <code>dynamic</code> value.</li><li>Mutable model classes passed into state management. Mutating in place means old and new state are the same object, so nothing rebuilds.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What is a factory constructor and when do you use one?</summary><div><p>A constructor marked <code>factory</code> that doesn't have to create a new instance. It can return a cached object (a singleton), a subtype chosen at runtime, or an object parsed from input like <code>fromJson</code>. Unlike a generative constructor it can't use an initializer list or access <code>this</code>.</p></div></details><details><summary>What is the difference between extends, implements and with?</summary><div><p><code>extends</code> inherits the implementation of one superclass. <code>implements</code> treats a class as an interface: you must implement every member yourself and inherit nothing, which is great for test fakes. <code>with</code> mixes in the members of one or more mixins, so you can share behaviour across unrelated classes. A mixin can restrict where it's used with <code>on</code>, for example <code>mixin Scrollable on State</code>.</p></div></details><details><summary>Why are immutable models preferred in Flutter?</summary><div><p>Immutable objects are predictable: nobody can change them behind your back, so they are safe to share and cache. State management depends on comparing old and new state; with immutable objects and value equality, a new object means a real change. You update with <code>copyWith</code>, often generated by <code>freezed</code>.</p></div></details><details><summary>What does a sealed class give you?</summary><div><p>A closed set of subtypes known at compile time. The compiler can then check that a <code>switch</code> handles every subtype, so adding a new state forces you to update every place that handles it. It's the standard way to model UI states such as loading, success and error.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. You need a test double that shares no code with the real class. Which keyword?</p><div class="opts"><button type="button" data-ok="0">extends</button><button type="button" data-ok="1">implements</button><button type="button" data-ok="0">with</button></div><p class="why" hidden><code>implements</code> gives you only the contract, which is what a fake needs.</p></div><div class="q"><p>2. Which constructor can return an existing cached instance?</p><div class="opts"><button type="button" data-ok="0">A const constructor</button><button type="button" data-ok="0">A named generative constructor</button><button type="button" data-ok="1">A factory constructor</button></div><p class="why" hidden>Only a factory constructor may return something other than a brand-new instance of the class.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-dart3" data-id="dart3" hidden><p class="meta">Topic 5 of 19 · Dart language · about 25 min</p><h2>Dart 3: records, patterns and sealed classes</h2><p class="goal">Use records for multiple return values, destructure data with patterns, and write exhaustive switch expressions.</p><section class="learn"><p>Dart 3 (2023) added three features that interviewers love to ask about because they change how you model data: <strong>records</strong>, <strong>patterns</strong> and <strong>sealed classes</strong>. Together they give Dart something close to the algebraic data types of Kotlin and Swift.</p><h3>Records</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// A record groups values without writing a class
+(int, String) parseLine(String line) {
+  final parts = line.split(',');
+  return (int.parse(parts[0]), parts[1]);
+}
+
+// Named fields
+({int quantity, double total}) summarize(List&lt;double&gt; prices) =&gt;
+    (quantity: prices.length, total: prices.fold&lt;double&gt;(0, (a, b) =&gt; a + b));
+
+void main() {
+  final line = parseLine('3,Tea');
+  print(line.$1);        // 3   (positional fields are $1, $2, ...)
+  print(line.$2);        // Tea
+
+  final s = summarize([10, 20.5]);
+  print('${s.quantity} items, ${s.total}');
+
+  // Records have value equality built in
+  print((1, 'a') == (1, 'a')); // true
+}</code></pre></figure><h3>Patterns and destructuring</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">void main() {
+  final (qty, name) = (3, 'Tea');            // destructure a record
+  final [first, second, ...rest] = [1, 2, 3, 4];
+  print('$qty $name $first $second $rest');   // 3 Tea 1 2 [3, 4]
+
+  // Validate and extract JSON in one step with an if-case
+  final Object json = {'id': 7, 'name': 'Coffee', 'price': 350};
+  if (json case {'id': int id, 'name': String name, 'price': int price}) {
+    print('Product $id: $name costs $price');
+  } else {
+    print('Bad payload');
+  }
+}</code></pre></figure><h3>Sealed classes and switch expressions</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">sealed class PaymentResult {}
+
+class Approved extends PaymentResult {
+  Approved(this.authCode);
+  final String authCode;
+}
+
+class Declined extends PaymentResult {
+  Declined(this.reason);
+  final String reason;
+}
+
+class TerminalOffline extends PaymentResult {}
+
+String message(PaymentResult r) =&gt; switch (r) {
+      Approved(authCode: final code) =&gt; 'Paid. Auth $code',
+      Declined(:final reason) =&gt; 'Declined: $reason',
+      TerminalOffline() =&gt; 'Card reader is offline',
+    };
+// Remove one case and the compiler reports that the switch isn't exhaustive.
+
+String sizeLabel(int ml) =&gt; switch (ml) {
+      &lt; 250 =&gt; 'Small',
+      &gt;= 250 &amp;&amp; &lt; 500 =&gt; 'Medium',
+      _ =&gt; 'Large',
+    };
+
+void main() {
+  print(message(Declined('Insufficient funds')));
+  print(sizeLabel(300));
+}</code></pre></figure><aside class="tip"><p><code>Declined(:final reason)</code> is shorthand for <code>Declined(reason: final reason)</code>. It reads the getter called <code>reason</code> and binds it to a variable of the same name.</p></aside></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Using records for data that crosses many layers. A record has no name, so a class is clearer for domain models. Records shine for short-lived results such as returning two values.</li><li>Adding a default <code>_</code> case to a switch over a sealed type. It works, but you lose the compiler warning when a new subtype is added.</li><li>Forgetting that a <code>switch</code> statement (not expression) in Dart 3 no longer needs <code>break</code>, and cases don't fall through when they have a body.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What problem do records solve?</summary><div><p>Returning or passing several values without creating a one-off class or using a loosely typed list or map. Records are typed, immutable and have structural equality, so <code>(1, 'a') == (1, 'a')</code> is true.</p></div></details><details><summary>How would you model loading, success and error states in Dart 3?</summary><div><p>With a sealed class and one subclass per state, then a switch expression in the UI. The compiler checks exhaustiveness, so a new state like <code>Empty</code> can't be forgotten anywhere. Each subclass carries only the data that state needs, such as the item list in success or the message in error.</p></div></details><details><summary>What is an if-case statement?</summary><div><p><code>if (value case pattern)</code> matches a value against a pattern and binds variables if it matches. It's a compact way to validate and destructure JSON: the branch only runs when every key exists with the right type.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What does <code>final (a, b) = (1, 2);</code> do?</p><div class="opts"><button type="button" data-ok="0">Creates a list</button><button type="button" data-ok="1">Destructures a record into two variables</button><button type="button" data-ok="0">It's invalid syntax</button></div><p class="why" hidden>It's a pattern declaration that binds a to 1 and b to 2.</p></div><div class="q"><p>2. Why does the compiler know a switch over a sealed class is complete?</p><div class="opts"><button type="button" data-ok="0">Sealed classes can't have subclasses</button><button type="button" data-ok="1">All direct subtypes must be in the same library, so the full set is known</button><button type="button" data-ok="0">It doesn't check</button></div><p class="why" hidden>Because every subtype is declared in the same file, the set is closed and can be checked.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-async" data-id="async" hidden><p class="meta">Topic 6 of 19 · Async and concurrency · about 30 min</p><h2>Async Dart: Future, async/await and the event loop</h2><p class="goal">Explain how Dart runs asynchronous code on one thread, and predict the order of output.</p><section class="learn"><p>Dart code runs on a single thread inside an <strong>isolate</strong>. It never blocks waiting for a network reply. Instead, slow work returns a <code>Future</code>: a promise of a value that arrives later. While it waits, the thread keeps drawing frames and handling taps.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">Future&lt;String&gt; fetchReceipt(int id) async {
+  await Future.delayed(const Duration(seconds: 1)); // pretend network call
+  if (id &lt; 0) throw ArgumentError('Bad id');
+  return 'Receipt #$id';
+}
+
+Future&lt;void&gt; main() async {
+  print('Start');
+  try {
+    final r = await fetchReceipt(42);   // pauses this function, not the thread
+    print(r);
+    await fetchReceipt(-1);
+  } catch (e) {
+    print('Failed: $e');
+  } finally {
+    print('Done');
+  }
+}</code></pre></figure><h3>Running work in parallel</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:async'; // brings in the .wait extension for records
+
+Future&lt;int&gt; loadSales() async { await Future.delayed(const Duration(seconds: 2)); return 120; }
+Future&lt;int&gt; loadRefunds() async { await Future.delayed(const Duration(seconds: 2)); return 5; }
+
+Future&lt;void&gt; main() async {
+  final sw = Stopwatch()..start();
+
+  // Sequential: about 4 seconds
+  final a = await loadSales();
+  final b = await loadRefunds();
+
+  // Parallel: about 2 seconds. Both futures start before we wait.
+  final (sales, refunds) = await (loadSales(), loadRefunds()).wait;
+
+  print('$a $b $sales $refunds in ${sw.elapsed.inSeconds}s');
+  // Older style that you will still see: await Future.wait([loadSales(), loadRefunds()]);
+}</code></pre></figure><h3>The event loop: microtasks and events</h3><p>The event loop has two queues. The <strong>microtask queue</strong> holds short follow-ups, such as code after an <code>await</code> on a completed future. The <strong>event queue</strong> holds outside events: timers, I/O, taps. The loop always empties the microtask queue completely before taking the next event. Synchronous code always runs first.</p><figure class="code"><figcaption>A favourite interview puzzle. Sync first, then all microtasks, then events in order.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:async';
+
+void main() {
+  print('1 sync');
+  Future(() =&gt; print('2 event queue'));
+  scheduleMicrotask(() =&gt; print('3 microtask'));
+  Future.value().then((_) =&gt; print('4 microtask via then'));
+  Timer.run(() =&gt; print('5 event queue (timer)'));
+  print('6 sync');
+}
+// Output: 1, 6, 3, 4, 2, 5</code></pre></figure><aside class="tip"><p>Long synchronous work, like parsing a 5 MB JSON file or a big loop, blocks the event loop no matter how much <code>async</code> you add. <code>async</code> doesn't create a thread. For CPU-heavy work, use an isolate (next topic).</p></aside></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Forgetting <code>await</code>, so errors are lost and work finishes in the wrong order. Turn on the <code>unawaited_futures</code> lint and use <code>unawaited()</code> when you really mean fire and forget.</li><li>Calling <code>setState</code> or using <code>BuildContext</code> after an <code>await</code> when the widget may be gone. Check <code>if (!mounted) return;</code> (or <code>context.mounted</code>) after each await.</li><li>Awaiting in a loop when the calls are independent. Start them all, then wait once.</li><li>Wrapping a Future in try/catch without awaiting it. Without <code>await</code>, the error is thrown later, outside the try block.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Is Dart single-threaded? How does it stay responsive?</summary><div><p>Each isolate runs on one thread with its own memory and an event loop. Async APIs hand slow work like I/O to the platform and resume the Dart code through the event loop when the result is ready, so the thread is never blocked waiting. CPU-heavy work still blocks, which is why you move it to another isolate.</p></div></details><details><summary>What is the difference between the microtask queue and the event queue?</summary><div><p>The event queue holds external events: timers, I/O completions, user input, frame callbacks. The microtask queue holds internal follow-ups scheduled with <code>scheduleMicrotask</code> or by completing futures. After each event, the loop drains all microtasks before the next event. If you keep scheduling microtasks forever, you starve the event queue and the UI freezes.</p></div></details><details><summary>What does async actually do to a function?</summary><div><p>It makes the function return a <code>Future</code> and lets you use <code>await</code> inside it. The body runs synchronously until the first <code>await</code>; then the function suspends and the rest runs later as a continuation. It doesn't move any work to another thread.</p></div></details><details><summary>How do you run two requests at the same time and wait for both?</summary><div><p>Start both futures before awaiting, then await them together with <code>(f1, f2).wait</code> on a record, or <code>Future.wait([f1, f2])</code>. If either fails, the combined future fails, so handle errors around the wait.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What prints first: a scheduleMicrotask callback or a Future(() {}) callback?</p><div class="opts"><button type="button" data-ok="0">The Future callback</button><button type="button" data-ok="1">The microtask</button><button type="button" data-ok="0">It's random</button></div><p class="why" hidden>Microtasks are drained before the next event-queue item.</p></div><div class="q"><p>2. Does marking a function async run it on a background thread?</p><div class="opts"><button type="button" data-ok="0">Yes</button><button type="button" data-ok="1">No</button></div><p class="why" hidden>No. It still runs on the same isolate's thread; only the waiting is non-blocking.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-streams-isolates" data-id="streams-isolates" hidden><p class="meta">Topic 7 of 19 · Async and concurrency · about 30 min</p><h2>Streams and isolates</h2><p class="goal">Use streams for values over time, and move heavy CPU work off the UI thread with isolates.</p><section class="learn"><p>A <code>Future</code> gives you one value later. A <code>Stream</code> gives you many values over time: barcode scans, weight readings from a Bluetooth scale, chat messages, database changes.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:async';
+
+// async* + yield creates a stream from a generator function
+Stream&lt;double&gt; scaleReadings() async* {
+  for (var i = 1; i &lt;= 5; i++) {
+    await Future.delayed(const Duration(milliseconds: 300));
+    yield i * 0.25; // kg
+  }
+}
+
+Future&lt;void&gt; main() async {
+  // Option 1: await for (good inside async functions)
+  await for (final kg in scaleReadings()) {
+    print('Weight: $kg kg');
+  }
+
+  // Option 2: listen, and keep the subscription so you can cancel it
+  final sub = scaleReadings()
+      .where((kg) =&gt; kg &gt; 0.5)
+      .map((kg) =&gt; kg.toStringAsFixed(2))
+      .listen(print, onError: (e) =&gt; print('error $e'), onDone: () =&gt; print('done'));
+  await Future.delayed(const Duration(seconds: 1));
+  await sub.cancel(); // always cancel, for example in dispose()
+}</code></pre></figure><h3>StreamController, single and broadcast</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:async';
+
+class BarcodeScanner {
+  // broadcast: many listeners allowed. Default controllers allow only one.
+  final _controller = StreamController&lt;String&gt;.broadcast();
+  Stream&lt;String&gt; get scans =&gt; _controller.stream;
+
+  void onHardwareScan(String code) =&gt; _controller.add(code);
+  Future&lt;void&gt; dispose() =&gt; _controller.close();
+}
+
+void main() {
+  final scanner = BarcodeScanner();
+  scanner.scans.listen((c) =&gt; print('Cart got $c'));
+  scanner.scans.listen((c) =&gt; print('Logger got $c'));
+  scanner.onHardwareScan('8901234567890');
+}</code></pre></figure><div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Listeners</th><th>Missed events</th><th>Example</th></tr></thead><tbody><tr><td>Single subscription (default)</td><td>Exactly one</td><td>Buffered until someone listens</td><td>Reading a file, an HTTP response body</td></tr><tr><td>Broadcast</td><td>Any number</td><td>Dropped if nobody is listening</td><td>Button clicks, scanner events</td></tr></tbody></table></div><h3>Isolates for CPU-heavy work</h3><p>An isolate is a separate Dart worker with its own memory and event loop. Isolates don't share memory; they pass messages. That means no locks and no data races, but data is copied between them (some types, like <code>TransferableTypedData</code>, can be moved without copying).</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:convert';
+import 'dart:isolate';
+
+List&lt;Map&lt;String, dynamic&gt;&gt; parseProducts(String body) =&gt;
+    (jsonDecode(body) as List).cast&lt;Map&lt;String, dynamic&gt;&gt;();
+
+Future&lt;void&gt; main() async {
+  final hugeJson = jsonEncode(List.generate(200000, (i) =&gt; {'id': i, 'name': 'Item $i'}));
+
+  // Isolate.run spawns an isolate, runs the function, returns the result, and exits.
+  final products = await Isolate.run(() =&gt; parseProducts(hugeJson));
+  print(products.length);
+}
+// In Flutter you can also use compute(parseProducts, hugeJson) from package:flutter/foundation.dart.</code></pre></figure><p>Use a long-lived isolate with <code>Isolate.spawn</code> and <code>SendPort</code>/<code>ReceivePort</code> when you need a worker that stays alive, such as an image-processing pipeline for a camera feed. Since Flutter 3.7 a background isolate can also call platform plugins after <code>BackgroundIsolateBinaryMessenger.ensureInitialized(token)</code>.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Not cancelling a <code>StreamSubscription</code> in <code>dispose</code>. The listener keeps running and keeps the widget's state alive: a memory leak and often a 'setState called after dispose' error.</li><li>Listening twice to a single-subscription stream. It throws 'Stream has already been listened to'. Use a broadcast stream or <code>asBroadcastStream()</code>.</li><li>Spawning an isolate for tiny tasks. Spawning and copying data cost time; only move work that takes more than a frame (about 16 ms).</li><li>Passing objects that hold native resources (sockets, closures over UI state) to an isolate. Messages must be sendable.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Future vs Stream?</summary><div><p>A Future completes once with a value or an error. A Stream delivers zero or more values, then optionally completes. Use a Stream for anything that changes over time, like sensor data, and a Future for one-shot results, like a single API call.</p></div></details><details><summary>What is an isolate and how is it different from a thread?</summary><div><p>An isolate is an independent Dart execution context with its own heap and event loop. Unlike threads in Java or Kotlin, isolates share no mutable memory and talk only through message passing, so there are no data races and no locks. The cost is copying data between them.</p></div></details><details><summary>When would you use compute or Isolate.run in a Flutter app?</summary><div><p>For CPU-bound work that would take longer than a frame and cause jank: parsing large JSON, decoding or resizing images, encryption, running an on-device ML model's pre-processing. Network calls don't need it, because waiting on I/O doesn't block the thread.</p></div></details><details><summary>How would you stream weight readings from a Bluetooth scale to the UI?</summary><div><p>Expose a <code>Stream&lt;Weight&gt;</code> from a repository, fed by a platform EventChannel or a BLE plugin. Apply operators such as <code>distinct()</code> and a debounce to reduce noise, and consume it with a <code>StreamBuilder</code> or a state-management layer. Cancel the subscription when the screen closes, and surface connection errors as states rather than exceptions.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. What happens if a broadcast stream emits while nobody listens?</p><div class="opts"><button type="button" data-ok="0">The event is buffered</button><button type="button" data-ok="1">The event is dropped</button><button type="button" data-ok="0">It throws</button></div><p class="why" hidden>Broadcast streams don't buffer for future listeners.</p></div><div class="q"><p>2. Two isolates want to share a list. What happens?</p><div class="opts"><button type="button" data-ok="0">They both mutate the same list</button><button type="button" data-ok="1">The list is copied when sent as a message</button><button type="button" data-ok="0">It's not allowed at all</button></div><p class="why" hidden>Isolates don't share memory; messages are copied (with a few transferable exceptions).</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-widgets-trees" data-id="widgets-trees" hidden><p class="meta">Topic 8 of 19 · Flutter core · about 25 min</p><h2>How Flutter works: widgets, elements and render objects</h2><p class="goal">Explain the three trees, what BuildContext is, and why rebuilding widgets is cheap.</p><section class="learn"><p>Flutter draws every pixel itself using its own rendering engine (Impeller on iOS and modern Android, Skia elsewhere). It doesn't use native buttons or views. You describe the UI with <strong>widgets</strong>, and the framework turns that description into pixels.</p><h3>The three trees</h3><div class="scroll"><table class="stack"><thead><tr><th>Tree</th><th>What it is</th><th>Lifetime</th></tr></thead><tbody><tr><td>Widget</td><td>An immutable description: 'a blue Text saying Hi'</td><td>Short. Recreated on every build</td></tr><tr><td>Element</td><td>The live instance at one spot in the tree. Holds State and links widget to render object</td><td>Long. Reused across builds when the widget type and key match</td></tr><tr><td>RenderObject</td><td>Does layout, painting and hit testing</td><td>Long. Updated in place, expensive to create</td></tr></tbody></table></div><p>When you call <code>setState</code>, Flutter calls <code>build</code> again and gets a new widget tree. It then walks the element tree and compares each new widget with the old one. If the <code>runtimeType</code> and <code>key</code> match, the element is kept and simply updated with the new widget's configuration. Only changed render objects relayout or repaint. That is why creating widgets is cheap: they are just small configuration objects.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'package:flutter/material.dart';
+
+void main() =&gt; runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // context is this widget's Element: its location in the tree
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.blue),
+      home: const Scaffold(body: Center(child: Greeting(name: 'Hasib'))),
+    );
+  }
+}
+
+class Greeting extends StatelessWidget {
+  const Greeting({super.key, required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    // Looks UP the tree from this context to find the nearest Theme
+    final style = Theme.of(context).textTheme.headlineMedium;
+    return Text('Hello, $name', style: style);
+  }
+}</code></pre></figure><h3>BuildContext</h3><p>A <code>BuildContext</code> is the element for a widget. Methods like <code>Theme.of(context)</code>, <code>Navigator.of(context)</code> and <code>MediaQuery.of(context)</code> walk up the tree from that point to find an ancestor. A context only sees ancestors, never descendants or siblings. That is why <code>Scaffold.of(context)</code> fails when you call it with the context of the widget that creates the Scaffold.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// Wrong: this context belongs to the widget ABOVE the Scaffold
+// Scaffold(body: ElevatedButton(onPressed: () =&gt; Scaffold.of(context).openDrawer(), ...))
+
+// Right: Builder gives a new context that is BELOW the Scaffold
+Scaffold(
+  drawer: const Drawer(),
+  body: Builder(
+    builder: (innerContext) =&gt; ElevatedButton(
+      onPressed: () =&gt; Scaffold.of(innerContext).openDrawer(),
+      child: const Text('Open menu'),
+    ),
+  ),
+)</code></pre></figure><h3>InheritedWidget</h3><p><code>InheritedWidget</code> is how data flows down the tree efficiently. <code>Theme</code>, <code>MediaQuery</code> and Provider are all built on it. A widget that calls <code>dependOnInheritedWidgetOfExactType</code> registers as a dependent and rebuilds when the inherited widget changes and <code>updateShouldNotify</code> returns true.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">class StoreInfo extends InheritedWidget {
+  const StoreInfo({super.key, required this.storeName, required super.child});
+  final String storeName;
+
+  static StoreInfo of(BuildContext context) =&gt;
+      context.dependOnInheritedWidgetOfExactType&lt;StoreInfo&gt;()!;
+
+  @override
+  bool updateShouldNotify(StoreInfo old) =&gt; old.storeName != storeName;
+}
+
+// Anywhere below: Text(StoreInfo.of(context).storeName)</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Thinking a rebuild repaints the whole screen. It only creates new widget objects; elements and render objects are reused when possible.</li><li>Using a <code>BuildContext</code> across an <code>await</code> without checking <code>context.mounted</code>. The element may have been removed.</li><li>Calling <code>Theme.of</code> or <code>MediaQuery.of</code> inside <code>initState</code>. Dependencies aren't ready there; use <code>didChangeDependencies</code> or <code>build</code>.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Explain widgets, elements and render objects.</summary><div><p>Widgets are immutable blueprints that are cheap to rebuild. Elements are the mounted instances that persist across rebuilds, hold <code>State</code>, and decide whether to update or replace a child by comparing type and key. Render objects handle layout, painting and hit testing and are updated in place. Rebuilds are cheap because only the widget layer is recreated.</p></div></details><details><summary>What is BuildContext?</summary><div><p>It's the <code>Element</code> for a widget, exposed through a limited interface. It represents the widget's position in the tree, and lookups like <code>Theme.of(context)</code> walk up from there to find ancestors.</p></div></details><details><summary>How does Flutter decide whether to reuse an element?</summary><div><p><code>Widget.canUpdate</code> checks that the old and new widgets have the same <code>runtimeType</code> and <code>key</code>. If so, the element is updated with the new widget. If not, the old element and its subtree are disposed and a new one is created, which also throws away any State.</p></div></details><details><summary>Why does Flutter not use native UI components?</summary><div><p>Drawing everything with its own engine gives pixel-identical UI on every platform, full control over animation and rendering, and no cost of crossing to the platform for each view. The trade-off is that platform look and accessibility must be reproduced by Flutter, and native views need special embedding (platform views).</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which tree holds a StatefulWidget's State object?</p><div class="opts"><button type="button" data-ok="0">Widget tree</button><button type="button" data-ok="1">Element tree</button><button type="button" data-ok="0">Render tree</button></div><p class="why" hidden>The element owns the State, which is why State survives rebuilds.</p></div><div class="q"><p>2. Can a BuildContext find a widget below it?</p><div class="opts"><button type="button" data-ok="0">Yes</button><button type="button" data-ok="1">No, lookups only go up to ancestors</button></div><p class="why" hidden><code>of(context)</code> methods walk up the tree.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-lifecycle-keys" data-id="lifecycle-keys" hidden><p class="meta">Topic 9 of 19 · Flutter core · about 25 min</p><h2>StatefulWidget lifecycle and keys</h2><p class="goal">Know every lifecycle method and what belongs in it, and use keys correctly.</p><section class="learn"><p>A <code>StatelessWidget</code> depends only on its constructor arguments and inherited data. A <code>StatefulWidget</code> pairs an immutable widget with a mutable <code>State</code> object that lives as long as its element.</p><h3>Lifecycle in order</h3><div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>When</th><th>Put here</th></tr></thead><tbody><tr><td><code>createState</code></td><td>Widget inserted into the tree</td><td>Return the State</td></tr><tr><td><code>initState</code></td><td>Once, right after State is created</td><td>Controllers, subscriptions, first data load</td></tr><tr><td><code>didChangeDependencies</code></td><td>After initState, and when an inherited widget it uses changes</td><td>Work that needs <code>Theme.of</code> or <code>MediaQuery.of</code></td></tr><tr><td><code>build</code></td><td>Every time it needs to render</td><td>Return widgets only. No side effects, no heavy work</td></tr><tr><td><code>didUpdateWidget</code></td><td>Parent rebuilt with a new widget of the same type</td><td>React to changed constructor arguments</td></tr><tr><td><code>setState</code></td><td>You call it</td><td>Change state synchronously, then a rebuild is scheduled</td></tr><tr><td><code>deactivate</code></td><td>Removed from the tree (it may be reinserted, for example with a GlobalKey)</td><td>Rarely used</td></tr><tr><td><code>dispose</code></td><td>Removed permanently</td><td>Dispose controllers, cancel subscriptions and timers</td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:async';
+import 'package:flutter/material.dart';
+
+class OrderTimer extends StatefulWidget {
+  const OrderTimer({super.key, required this.orderId});
+  final String orderId;
+
+  @override
+  State&lt;OrderTimer&gt; createState() =&gt; _OrderTimerState();
+}
+
+class _OrderTimerState extends State&lt;OrderTimer&gt; {
+  late final Timer _timer;
+  int _seconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      setState(() =&gt; _seconds++);
+    });
+  }
+
+  @override
+  void didUpdateWidget(OrderTimer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.orderId != widget.orderId) {
+      setState(() =&gt; _seconds = 0); // a different order: restart the count
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel(); // without this, the timer calls setState after dispose
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =&gt;
+      Text('Order ${widget.orderId}: ${_seconds}s');
+}</code></pre></figure><figure class="code"><figcaption>Always check mounted after an await before touching context or calling setState.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">Future&lt;void&gt; _save() async {
+  await repository.saveOrder(order);
+  if (!mounted) return;                 // the user may have left the screen
+  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved')));
+}</code></pre></figure><h3>Keys</h3><p>Keys tell Flutter which element belongs to which widget when widgets of the same type move around. Without keys, Flutter matches children by position. If you reorder or remove items in a list of stateful widgets, state can end up attached to the wrong item.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// Each row has its own State (for example a quantity field).
+// Without a key, deleting row 0 makes row 1's widget reuse row 0's State.
+ListView(
+  children: [
+    for (final item in cartItems)
+      CartRow(key: ValueKey(item.id), item: item),
+  ],
+)</code></pre></figure><div class="scroll"><table class="stack"><thead><tr><th>Key</th><th>Use it when</th></tr></thead><tbody><tr><td><code>ValueKey(id)</code></td><td>Items have a stable unique value, such as a database id. The usual choice</td></tr><tr><td><code>ObjectKey(obj)</code></td><td>Identity of the object itself is what matters</td></tr><tr><td><code>UniqueKey()</code></td><td>You want to force a fresh element every build (resets state)</td></tr><tr><td><code>GlobalKey</code></td><td>You need the State or context from elsewhere, like <code>FormState</code>, or to move a widget across the tree. Expensive, use sparingly</td></tr></tbody></table></div></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Starting a network call in <code>build</code>. <code>build</code> can run many times a second; start work in <code>initState</code> or in your state-management layer.</li><li>Forgetting to call <code>super.initState()</code> first and <code>super.dispose()</code> last.</li><li>Creating a <code>UniqueKey()</code> inside <code>build</code> by accident, which resets state on every rebuild.</li><li>Using the list index as a key. If items reorder, the index no longer identifies the item.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Walk me through the StatefulWidget lifecycle.</summary><div><p><code>createState</code>, then <code>initState</code> once, then <code>didChangeDependencies</code>, then <code>build</code>. After that, <code>build</code> runs again after <code>setState</code>, after an inherited dependency changes, or after <code>didUpdateWidget</code> when the parent passes a new configuration. When removed, <code>deactivate</code> and then <code>dispose</code> run, where you release controllers, timers and subscriptions.</p></div></details><details><summary>Why can't you use context in initState for Theme.of?</summary><div><p><code>initState</code> runs before the element has finished wiring up its dependencies, so registering a dependency on an inherited widget there isn't allowed. Do it in <code>didChangeDependencies</code> or <code>build</code>. Reading without listening, like <code>context.read</code> in Provider, is fine in <code>initState</code>.</p></div></details><details><summary>When do you need keys?</summary><div><p>When a collection of stateful widgets of the same type can be reordered, inserted or removed, and you need each State to stay with its item. Use a <code>ValueKey</code> based on a stable id. You also use a <code>GlobalKey</code> to reach a widget's State, for example <code>formKey.currentState!.validate()</code>.</p></div></details><details><summary>What does setState actually do?</summary><div><p>It runs the callback synchronously, then marks the element as dirty. On the next frame, the framework rebuilds dirty elements. Calling it often within one frame only causes one rebuild. Calling it after <code>dispose</code> is an error.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Where should you cancel a StreamSubscription?</p><div class="opts"><button type="button" data-ok="0">build</button><button type="button" data-ok="0">didUpdateWidget</button><button type="button" data-ok="1">dispose</button></div><p class="why" hidden>dispose runs once when the State is removed for good.</p></div><div class="q"><p>2. Which key would you give rows of a reorderable list of products?</p><div class="opts"><button type="button" data-ok="0">The list index</button><button type="button" data-ok="1">ValueKey(product.id)</button><button type="button" data-ok="0">UniqueKey()</button></div><p class="why" hidden>A stable id keeps each row's State with its product.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-layout" data-id="layout" hidden><p class="meta">Topic 10 of 19 · Flutter core · about 25 min</p><h2>Layout: constraints go down, sizes go up</h2><p class="goal">Understand the layout rule behind every overflow error, and pick the right layout widget.</p><section class="learn"><p>Flutter layout follows one rule: <strong>constraints go down, sizes go up, the parent sets the position</strong>. A parent tells each child the minimum and maximum width and height it may use. The child picks a size inside those limits and reports it back. The parent then decides where to put the child. A widget can't choose its own position, and it can't be bigger than its constraints allow.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// The screen gives Scaffold's body tight constraints (exactly the screen size).
+// Center loosens them, so the Container may be smaller than the screen.
+Center(
+  child: Container(width: 200, height: 100, color: Colors.blue),
+)
+
+// Without Center, the Container would be forced to fill the whole screen,
+// because its parent's constraints are tight and 200x100 doesn't fit them.</code></pre></figure><h3>Row, Column, Expanded and Flexible</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">Row(
+  children: [
+    const Icon(Icons.local_cafe),
+    const SizedBox(width: 8),
+    // Without Expanded, a long name overflows with the yellow and black stripes,
+    // because Row gives its children unbounded width.
+    Expanded(
+      child: Text(
+        'Iced caramel latte with extra shot',
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+    const Text('৳350'),
+  ],
+)</code></pre></figure><div class="scroll"><table class="stack"><thead><tr><th>Widget</th><th>What it does</th></tr></thead><tbody><tr><td><code>Expanded</code></td><td>Forces the child to fill the remaining space (flex fit tight)</td></tr><tr><td><code>Flexible</code></td><td>Lets the child take up to its share of space, but be smaller (flex fit loose)</td></tr><tr><td><code>Spacer</code></td><td>Empty Expanded, pushes siblings apart</td></tr><tr><td><code>SizedBox</code></td><td>Fixed size or fixed gap</td></tr><tr><td><code>Stack</code> and <code>Positioned</code></td><td>Overlay widgets, like a badge on an icon</td></tr><tr><td><code>LayoutBuilder</code></td><td>Builds differently depending on the parent's constraints, for tablet vs phone</td></tr><tr><td><code>Wrap</code></td><td>Like Row, but wraps onto the next line instead of overflowing</td></tr></tbody></table></div><h3>The classic error: unbounded height</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// Error: "Vertical viewport was given unbounded height."
+// Column gives children unlimited height, and ListView wants to be as tall as possible.
+Column(children: [const Header(), ListView(children: rows)])
+
+// Fix: give the ListView a bounded height with Expanded
+Column(children: [const Header(), Expanded(child: ListView(children: rows))])</code></pre></figure><h3>Responsive layouts</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">class ProductsScreen extends StatelessWidget {
+  const ProductsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final columns = constraints.maxWidth &gt; 900 ? 4 : constraints.maxWidth &gt; 600 ? 3 : 2;
+      return GridView.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns),
+        itemCount: 40,
+        itemBuilder: (context, i) =&gt; Card(child: Center(child: Text('Item $i'))),
+      );
+    });
+  }
+}</code></pre></figure><p>Use <code>MediaQuery.sizeOf(context)</code> rather than <code>MediaQuery.of(context).size</code>. The <code>sizeOf</code> form only rebuilds when the size changes, not when unrelated values such as the keyboard inset change.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Putting a <code>ListView</code> inside a <code>Column</code> without <code>Expanded</code>, or setting <code>shrinkWrap: true</code> on long lists. <code>shrinkWrap</code> lays out every item and defeats lazy building.</li><li>Fixing overflow with hard-coded widths. Use <code>Expanded</code>, <code>Flexible</code>, <code>Wrap</code> or text overflow instead.</li><li>Using <code>IntrinsicHeight</code> everywhere. It runs an extra layout pass and can be slow in lists.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Explain Flutter's layout algorithm.</summary><div><p>Constraints go down, sizes go up, and the parent sets the position. Each render object receives box constraints from its parent, sizes itself within them, and the parent positions it. It's a single pass in most cases, which keeps layout linear in the number of widgets.</p></div></details><details><summary>Expanded vs Flexible?</summary><div><p>Both share space in a Row or Column by flex factor. <code>Expanded</code> forces the child to fill its share. <code>Flexible</code> lets the child be smaller than its share. <code>Expanded</code> is just <code>Flexible</code> with <code>fit: FlexFit.tight</code>.</p></div></details><details><summary>How do you build a layout that works on phone and tablet?</summary><div><p>Use <code>LayoutBuilder</code> or <code>MediaQuery.sizeOf</code> to choose breakpoints, then switch between layouts such as a single list on phones and a list plus detail pane on tablets. Keep widgets small and reusable so both layouts share them. For POS tablets, also test landscape and large text.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Can a child widget decide its own position on screen?</p><div class="opts"><button type="button" data-ok="0">Yes</button><button type="button" data-ok="1">No, the parent positions it</button></div><p class="why" hidden>The parent sets the position after the child reports its size.</p></div><div class="q"><p>2. A ListView inside a Column throws an unbounded height error. The usual fix?</p><div class="opts"><button type="button" data-ok="1">Wrap the ListView in Expanded</button><button type="button" data-ok="0">Wrap the Column in a Container</button><button type="button" data-ok="0">Remove the Column</button></div><p class="why" hidden>Expanded gives the ListView a bounded height: the remaining space.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-navigation" data-id="navigation" hidden><p class="meta">Topic 11 of 19 · Flutter core · about 20 min</p><h2>Navigation and routing</h2><p class="goal">Push and pop screens, return results, and set up declarative routing with go_router.</p><section class="learn"><p>Flutter keeps screens in a stack managed by <code>Navigator</code>. Pushing adds a route on top; popping removes it. That imperative API is fine for small apps. Larger apps, apps with deep links and web apps usually use a declarative router built on the Router API, most often the <code>go_router</code> package.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// Push a screen and wait for a result
+Future&lt;void&gt; pickCustomer(BuildContext context) async {
+  final customer = await Navigator.of(context).push&lt;String&gt;(
+    MaterialPageRoute(builder: (_) =&gt; const CustomerPickerScreen()),
+  );
+  if (!context.mounted || customer == null) return;
+  print('Picked $customer');
+}
+
+class CustomerPickerScreen extends StatelessWidget {
+  const CustomerPickerScreen({super.key});
+  @override
+  Widget build(BuildContext context) =&gt; Scaffold(
+        appBar: AppBar(title: const Text('Customers')),
+        body: ListTile(
+          title: const Text('Ayesha'),
+          onTap: () =&gt; Navigator.of(context).pop('Ayesha'), // return a result
+        ),
+      );
+}</code></pre></figure><h3>go_router</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+final router = GoRouter(
+  initialLocation: '/',
+  redirect: (context, state) {
+    final loggedIn = authNotifier.isLoggedIn;          // your own auth state
+    if (!loggedIn &amp;&amp; state.matchedLocation != '/login') return '/login';
+    return null;                                       // no redirect
+  },
+  refreshListenable: authNotifier,                     // re-run redirect on login/logout
+  routes: [
+    GoRoute(path: '/login', builder: (context, state) =&gt; const LoginScreen()),
+    GoRoute(
+      path: '/',
+      builder: (context, state) =&gt; const HomeScreen(),
+      routes: [
+        GoRoute(
+          path: 'orders/:id',                          // matches /orders/42
+          builder: (context, state) =&gt; OrderScreen(id: state.pathParameters['id']!),
+        ),
+      ],
+    ),
+  ],
+);
+
+void main() =&gt; runApp(MaterialApp.router(routerConfig: router));
+
+// Navigate:
+// context.go('/orders/42');   // replace the stack to match this location
+// context.push('/orders/42'); // push on top of the current stack
+// context.pop();</code></pre></figure><h3>Handling the back button</h3><figure class="code"><figcaption>PopScope replaced the deprecated WillPopScope, which doesn't work with Android's predictive back gesture.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">PopScope(
+  canPop: !hasUnsavedChanges,
+  onPopInvokedWithResult: (didPop, result) async {
+    if (didPop) return;
+    final leave = await showDialog&lt;bool&gt;(
+      context: context,
+      builder: (_) =&gt; const DiscardChangesDialog(),
+    );
+    if (leave == true &amp;&amp; context.mounted) Navigator.of(context).pop();
+  },
+  child: const CheckoutForm(),
+)</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Mixing <code>context.go</code> and <code>context.push</code> without understanding them: <code>go</code> rebuilds the stack from the URL, <code>push</code> adds on top.</li><li>Passing big objects through routes. Pass an id and load the object, so deep links and process restarts still work.</li><li>Using a context after <code>await Navigator.push</code> without checking <code>context.mounted</code>.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Navigator 1.0 vs Router (Navigator 2.0)?</summary><div><p>Navigator 1.0 is imperative: you push and pop routes. The Router API is declarative: the stack is derived from app state or a URL, which makes deep links, web URLs and browser back buttons work properly. Packages like go_router wrap the Router API with a simple path-based configuration.</p></div></details><details><summary>How do you protect routes that need login?</summary><div><p>Use a redirect in the router. In go_router, the top-level <code>redirect</code> returns '/login' when the user isn't signed in, and <code>refreshListenable</code> re-runs it when auth state changes. That keeps the rule in one place instead of checking in every screen.</p></div></details><details><summary>How do you return data from a screen?</summary><div><p><code>Navigator.pop(context, value)</code> completes the Future returned by <code>push</code>. With go_router, <code>context.push&lt;T&gt;()</code> also returns a Future that completes with the value given to <code>context.pop(value)</code>.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which widget replaces WillPopScope?</p><div class="opts"><button type="button" data-ok="0">BackButtonListener</button><button type="button" data-ok="1">PopScope</button><button type="button" data-ok="0">NavigatorObserver</button></div><p class="why" hidden>PopScope works with predictive back on Android.</p></div><div class="q"><p>2. You need a URL like /orders/42 to open the right screen from a link. Best tool?</p><div class="opts"><button type="button" data-ok="0">Navigator.push with MaterialPageRoute</button><button type="button" data-ok="1">A declarative router such as go_router</button><button type="button" data-ok="0">A global variable</button></div><p class="why" hidden>Declarative routers map URLs to screens, which is what deep links need.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-state" data-id="state" hidden><p class="meta">Topic 12 of 19 · Architecture · about 40 min</p><h2>State management: setState, Provider, Riverpod and Bloc</h2><p class="goal">Explain ephemeral vs app state, and build the same feature with the main approaches so you can compare them.</p><section class="learn"><p>State is any data that can change while the app runs. <strong>Ephemeral state</strong> belongs to one widget: whether a dropdown is open, the current tab. <code>setState</code> is perfect for it. <strong>App state</strong> is shared or long-lived: the logged-in user, the cart, offline orders. App state belongs outside widgets, in a state-management layer that widgets listen to.</p><h3>1. setState</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">class QuantityPicker extends StatefulWidget {
+  const QuantityPicker({super.key});
+  @override
+  State&lt;QuantityPicker&gt; createState() =&gt; _QuantityPickerState();
+}
+
+class _QuantityPickerState extends State&lt;QuantityPicker&gt; {
+  int _qty = 1;
+  @override
+  Widget build(BuildContext context) =&gt; Row(children: [
+        IconButton(onPressed: _qty &gt; 1 ? () =&gt; setState(() =&gt; _qty--) : null, icon: const Icon(Icons.remove)),
+        Text('$_qty'),
+        IconButton(onPressed: () =&gt; setState(() =&gt; _qty++), icon: const Icon(Icons.add)),
+      ]);
+}</code></pre></figure><h3>2. Provider with ChangeNotifier</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+class CartModel extends ChangeNotifier {
+  final List&lt;String&gt; _items = [];
+  List&lt;String&gt; get items =&gt; List.unmodifiable(_items);
+  void add(String item) {
+    _items.add(item);
+    notifyListeners();               // tells listening widgets to rebuild
+  }
+}
+
+void main() =&gt; runApp(
+      ChangeNotifierProvider(create: (_) =&gt; CartModel(), child: const MaterialApp(home: CartScreen())),
+    );
+
+class CartScreen extends StatelessWidget {
+  const CartScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final count = context.watch&lt;CartModel&gt;().items.length;   // rebuilds on change
+    return Scaffold(
+      body: Center(child: Text('$count items')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () =&gt; context.read&lt;CartModel&gt;().add('Tea'), // read: no rebuild
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}</code></pre></figure><h3>3. Riverpod</h3><figure class="code"><figcaption>Riverpod providers are global declarations but their state lives in ProviderScope, so tests can override them.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class CartNotifier extends Notifier&lt;List&lt;String&gt;&gt; {
+  @override
+  List&lt;String&gt; build() =&gt; [];                     // initial state
+  void add(String item) =&gt; state = [...state, item]; // new list, never mutate
+}
+
+final cartProvider = NotifierProvider&lt;CartNotifier, List&lt;String&gt;&gt;(CartNotifier.new);
+
+// Derived state: recomputes only when cartProvider changes
+final cartCountProvider = Provider&lt;int&gt;((ref) =&gt; ref.watch(cartProvider).length);
+
+void main() =&gt; runApp(const ProviderScope(child: MaterialApp(home: CartScreen())));
+
+class CartScreen extends ConsumerWidget {
+  const CartScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(cartCountProvider);
+    return Scaffold(
+      body: Center(child: Text('$count items')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () =&gt; ref.read(cartProvider.notifier).add('Tea'),
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}</code></pre></figure><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// Async data with loading and error states built in
+final productsProvider = FutureProvider&lt;List&lt;Product&gt;&gt;((ref) async {
+  final repo = ref.watch(productRepositoryProvider);
+  return repo.fetchProducts();
+});
+
+// In a ConsumerWidget:
+final products = ref.watch(productsProvider);
+return switch (products) {
+  AsyncData(:final value) =&gt; ProductList(value),
+  AsyncError(:final error) =&gt; Text('Could not load: $error'),
+  _ =&gt; const CircularProgressIndicator(),
+};</code></pre></figure><h3>4. Bloc and Cubit</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+// Cubit: call methods, emit new states
+class CartCubit extends Cubit&lt;List&lt;String&gt;&gt; {
+  CartCubit() : super(const []);
+  void add(String item) =&gt; emit([...state, item]);
+}
+
+// Bloc: send events, map them to states. Good for complex flows and logging every event.
+sealed class CheckoutEvent {}
+class PayPressed extends CheckoutEvent {}
+
+sealed class CheckoutState {}
+class CheckoutIdle extends CheckoutState {}
+class CheckoutProcessing extends CheckoutState {}
+class CheckoutDone extends CheckoutState {}
+class CheckoutFailed extends CheckoutState { CheckoutFailed(this.message); final String message; }
+
+class CheckoutBloc extends Bloc&lt;CheckoutEvent, CheckoutState&gt; {
+  CheckoutBloc(this._payments) : super(CheckoutIdle()) {
+    on&lt;PayPressed&gt;((event, emit) async {
+      emit(CheckoutProcessing());
+      try {
+        await _payments.charge();
+        emit(CheckoutDone());
+      } catch (e) {
+        emit(CheckoutFailed('$e'));
+      }
+    });
+  }
+  final PaymentService _payments;
+}
+
+// UI
+BlocProvider(
+  create: (_) =&gt; CartCubit(),
+  child: BlocBuilder&lt;CartCubit, List&lt;String&gt;&gt;(
+    builder: (context, items) =&gt; Text('${items.length} items'),
+  ),
+)</code></pre></figure><h3>How to choose</h3><div class="scroll"><table class="stack"><thead><tr><th>Approach</th><th>Strengths</th><th>Watch out for</th></tr></thead><tbody><tr><td>setState</td><td>Simple, no packages</td><td>Only for local UI state</td></tr><tr><td>Provider</td><td>Small, official recommendation for years, easy to learn</td><td>Runtime errors if a provider is missing; ChangeNotifier encourages mutation</td></tr><tr><td>Riverpod</td><td>Compile-safe, no BuildContext needed, easy overrides in tests, async built in</td><td>More concepts: ref, providers, autoDispose, families</td></tr><tr><td>Bloc / Cubit</td><td>Very explicit, events are traceable, great for big teams and strict rules</td><td>More boilerplate</td></tr></tbody></table></div><aside class="tip"><p>In an interview, don't say one is 'the best'. Say what you'd pick for this team and app and why. For example: "For a POS with complex checkout flows and several developers, I'd pick Bloc, because every event is explicit and easy to log and test. For a small app, Riverpod gives me less code with the same testability."</p></aside></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Mutating state in place (<code>state.add(item)</code>) instead of creating a new object. Listeners compare old and new state; if it's the same object, nothing rebuilds.</li><li>Calling <code>context.watch</code> or <code>ref.watch</code> inside callbacks such as <code>onPressed</code>. Use <code>read</code> in callbacks and <code>watch</code> in <code>build</code>.</li><li>Putting everything in one giant notifier, so every change rebuilds the whole screen. Split state, and use <code>select</code> to listen to one field.</li><li>Keeping business logic inside widgets. Widgets should only render state and forward user actions.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What's the difference between ephemeral and app state?</summary><div><p>Ephemeral state lives in one widget and nobody else needs it, like an animation's progress or a text field's focus. App state is shared across screens or survives navigation, like auth, cart or settings. Use <code>setState</code> for the first and a state-management solution for the second.</p></div></details><details><summary>watch vs read in Provider or Riverpod?</summary><div><p><code>watch</code> subscribes: the widget rebuilds when the value changes, so use it in <code>build</code>. <code>read</code> gets the current value once without subscribing, so use it in callbacks and <code>initState</code>. Using <code>watch</code> in a callback can cause errors or unexpected rebuilds.</p></div></details><details><summary>Why might you choose Bloc over Riverpod, or the reverse?</summary><div><p>Bloc enforces a clear event-to-state flow that's easy to trace, test with <code>bloc_test</code>, and standardize across a large team. Riverpod is lighter, compile-safe, handles async and dependency injection in one system, and is easy to override in tests. The deciding factors are team size, how strict the flows are, and what the team already knows.</p></div></details><details><summary>How do you avoid unnecessary rebuilds?</summary><div><p>Listen to the smallest piece of state with <code>select</code> (<code>context.select((CartModel c) =&gt; c.total)</code> or <code>ref.watch(cartProvider.select((c) =&gt; c.total))</code>), split widgets so only the part that depends on state rebuilds, use <code>const</code> widgets, and use value equality so identical states don't notify.</p></div></details><details><summary>How do you handle one-off events like showing a snackbar after a save?</summary><div><p>Not as persistent state, because it would show again on rebuild. Use <code>BlocListener</code> or <code>ref.listen</code>, which run a callback when state changes without rebuilding, and show the snackbar there. Another option is a separate stream of events consumed once.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. A notifier does <code>state.add(item)</code> on a list and nothing rebuilds. Why?</p><div class="opts"><button type="button" data-ok="0">Lists can't be state</button><button type="button" data-ok="1">The state object is the same instance, so no change is detected</button><button type="button" data-ok="0">add is async</button></div><p class="why" hidden>Create a new list: <code>state = [...state, item]</code>.</p></div><div class="q"><p>2. Which should you use inside onPressed?</p><div class="opts"><button type="button" data-ok="0">ref.watch</button><button type="button" data-ok="1">ref.read</button><button type="button" data-ok="0">Either is fine</button></div><p class="why" hidden>read gets the value once without subscribing.</p></div><div class="q"><p>3. Best tool to show a snackbar once after a Bloc emits an error?</p><div class="opts"><button type="button" data-ok="0">BlocBuilder</button><button type="button" data-ok="1">BlocListener</button><button type="button" data-ok="0">setState</button></div><p class="why" hidden>BlocListener runs side effects without rebuilding.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-architecture" data-id="architecture" hidden><p class="meta">Topic 13 of 19 · Architecture · about 35 min</p><h2>App architecture: layers, repositories and dependency injection</h2><p class="goal">Structure a production app so it's testable, and explain clean architecture and offline-first design.</p><section class="learn"><p>Architecture is about where code lives and which way dependencies point. The Flutter team's own guide recommends a <strong>UI layer</strong> (views plus view models or blocs) and a <strong>data layer</strong> (repositories plus services), with an optional <strong>domain layer</strong> (use cases) for complex logic. Dependencies point inward: UI knows the repository interface, the repository knows data sources, and nothing in the data layer knows about widgets.</p><div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>Contains</th><th>Knows about</th></tr></thead><tbody><tr><td>UI</td><td>Widgets, view models, blocs, notifiers</td><td>Repositories (through interfaces) or use cases</td></tr><tr><td>Domain (optional)</td><td>Use cases, entities, business rules</td><td>Repository interfaces only. Pure Dart</td></tr><tr><td>Data</td><td>Repositories, API clients, database DAOs, DTOs</td><td>Network and storage packages</td></tr></tbody></table></div><figure class="code"><figcaption>OrderDao and OrderApi stand for your own database and API classes.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:async'; // for unawaited
+
+// Domain model: pure Dart, no JSON, no Flutter
+class Order {
+  const Order({required this.id, required this.totalCents, required this.synced});
+  final String id;
+  final int totalCents;
+  final bool synced;
+}
+
+// Contract the UI depends on
+abstract interface class OrderRepository {
+  Stream&lt;List&lt;Order&gt;&gt; watchOrders();
+  Future&lt;void&gt; createOrder(Order order);
+}
+
+// Offline-first implementation: write locally first, sync in the background
+class OfflineFirstOrderRepository implements OrderRepository {
+  OfflineFirstOrderRepository(this._db, this._api);
+  final OrderDao _db;       // local database, e.g. drift or sqflite
+  final OrderApi _api;      // remote API client
+
+  @override
+  Stream&lt;List&lt;Order&gt;&gt; watchOrders() =&gt; _db.watchAll();   // UI always reads local data
+
+  @override
+  Future&lt;void&gt; createOrder(Order order) async {
+    await _db.insert(Order(id: order.id, totalCents: order.totalCents, synced: false)); // instant, works offline
+    unawaited(_trySync());
+  }
+
+  Future&lt;void&gt; _trySync() async {
+    for (final pending in await _db.unsynced()) {
+      try {
+        await _api.upload(pending);   // the server must accept retries safely (idempotent id)
+        await _db.markSynced(pending.id);
+      } catch (_) {
+        return;                        // still offline: retry later (connectivity change or timer)
+      }
+    }
+  }
+}</code></pre></figure><h3>Dependency injection</h3><p>Dependency injection means a class receives what it needs instead of creating it. <code>OfflineFirstOrderRepository(db, api)</code> can then be given fakes in tests. In Flutter you wire dependencies with constructor injection plus one of: Riverpod providers, Provider, or a service locator such as <code>get_it</code>.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// Riverpod as the DI container
+final dbProvider = Provider&lt;AppDatabase&gt;((ref) =&gt; AppDatabase());
+final apiProvider = Provider&lt;OrderApi&gt;((ref) =&gt; OrderApi(baseUrl: 'https://api.example.com'));
+final orderRepositoryProvider = Provider&lt;OrderRepository&gt;(
+  (ref) =&gt; OfflineFirstOrderRepository(ref.watch(dbProvider).orderDao, ref.watch(apiProvider)),
+);
+
+// In a test:
+// ProviderScope(overrides: [orderRepositoryProvider.overrideWithValue(FakeOrderRepository())], child: ...)</code></pre></figure><h3>Feature-first folders</h3><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-text">lib/
+  core/            # theming, networking setup, error types, utils
+  features/
+    checkout/
+      data/        # checkout_repository.dart, payment_api.dart, dtos
+      domain/      # entities, use cases (only if logic is complex)
+      presentation/# checkout_screen.dart, checkout_bloc.dart, widgets/
+    products/
+  main.dart</code></pre></figure><aside class="tip"><p>Offline-first talking points for a POS: the local database is the source of truth; every order gets a client-generated id (a UUID) so retries never create duplicates; a sync queue records pending work; conflicts are resolved by clear rules (server wins for prices, client wins for sales made offline); and sync status is visible to the cashier.</p></aside></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Creating a use case class for every single call, even trivial ones. Add a domain layer only where logic is real.</li><li>Leaking DTOs (JSON shapes) into the UI. Map them to domain models in the repository so API changes don't ripple through screens.</li><li>Singletons created with global <code>static</code> instances that tests can't replace.</li><li>Syncing without idempotency. If the network drops after the server saved the order, a retry creates a duplicate unless the request carries a stable id.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Explain clean architecture in a Flutter app.</summary><div><p>Code is split into layers with dependencies pointing inward. The domain layer has entities and use cases in pure Dart. The data layer implements repository interfaces with API and database sources. The presentation layer holds widgets and state managers that call use cases or repositories. The payoff is that business rules are testable without Flutter, and data sources can change without touching the UI. I keep it pragmatic and skip the domain layer for simple CRUD features.</p></div></details><details><summary>What is the repository pattern for?</summary><div><p>A repository is the single place the rest of the app gets a kind of data from. It hides whether data comes from the network, a cache or a database, handles mapping and caching, and exposes domain models. The UI depends on its interface, so it's easy to fake in tests.</p></div></details><details><summary>Design an offline-first order flow for a POS.</summary><div><p>Write each order to a local database with a client-generated UUID and a 'pending' status, and show it immediately. A sync service watches connectivity and a queue of pending items, uploads them with retries and exponential backoff, and marks them synced. The API treats the UUID as an idempotency key so retries never duplicate. The UI reads from the local database stream, so it works the same online or offline, and shows a sync badge. Conflicts follow agreed rules, and failed items surface to staff after several attempts.</p></div></details><details><summary>How do you do dependency injection in Flutter?</summary><div><p>Constructor injection everywhere, with a composition root that wires real implementations. The wiring tool can be Riverpod providers, Provider, or get_it. In tests, I pass fakes directly or override providers.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. In an offline-first app, where does the UI read data from?</p><div class="opts"><button type="button" data-ok="0">Directly from the API</button><button type="button" data-ok="1">From the local database, kept in sync with the server</button><button type="button" data-ok="0">From SharedPreferences</button></div><p class="why" hidden>The local store is the source of truth; sync happens in the background.</p></div><div class="q"><p>2. Why give each offline order a client-generated id?</p><div class="opts"><button type="button" data-ok="0">It's faster to generate</button><button type="button" data-ok="1">So retried uploads can't create duplicates</button><button type="button" data-ok="0">Databases require it</button></div><p class="why" hidden>A stable id lets the server treat a retry as the same order (idempotency).</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-data" data-id="data" hidden><p class="meta">Topic 14 of 19 · Architecture · about 30 min</p><h2>Networking, JSON and local storage</h2><p class="goal">Call REST APIs safely, parse JSON into typed models, and pick the right local storage.</p><section class="learn"><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class Product {
+  const Product({required this.id, required this.name, required this.priceCents});
+  final int id;
+  final String name;
+  final int priceCents;
+
+  factory Product.fromJson(Map&lt;String, dynamic&gt; json) =&gt; Product(
+        id: json['id'] as int,
+        name: json['name'] as String,
+        priceCents: json['price_cents'] as int,
+      );
+
+  Map&lt;String, dynamic&gt; toJson() =&gt; {'id': id, 'name': name, 'price_cents': priceCents};
+}
+
+class ApiException implements Exception {
+  ApiException(this.statusCode, this.message);
+  final int statusCode;
+  final String message;
+  @override
+  String toString() =&gt; 'ApiException($statusCode): $message';
+}
+
+class ProductApi {
+  ProductApi(this._client, {this.baseUrl = 'https://api.example.com'});
+  final http.Client _client;     // injected, so tests can pass a MockClient
+  final String baseUrl;
+
+  Future&lt;List&lt;Product&gt;&gt; fetchProducts() async {
+    final res = await _client
+        .get(Uri.parse('$baseUrl/products'), headers: {'Accept': 'application/json'})
+        .timeout(const Duration(seconds: 10));
+    if (res.statusCode != 200) throw ApiException(res.statusCode, res.body);
+    final list = jsonDecode(res.body) as List&lt;dynamic&gt;;
+    return list.map((e) =&gt; Product.fromJson(e as Map&lt;String, dynamic&gt;)).toList();
+  }
+}</code></pre></figure><p>Hand-written <code>fromJson</code> is fine for a few models. For many models, generate it with <code>json_serializable</code>, or with <code>freezed</code>, which also generates <code>copyWith</code>, <code>==</code> and sealed unions. Run <code>dart run build_runner build</code> to generate code.</p><h3>Dio: interceptors for auth and retries</h3><figure class="code"><figcaption>TokenStore is your own class wrapping secure storage.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'package:dio/dio.dart';
+
+Dio buildDio(TokenStore tokens) {
+  final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com', connectTimeout: const Duration(seconds: 10)));
+  dio.interceptors.add(InterceptorsWrapper(
+    onRequest: (options, handler) async {
+      final token = await tokens.read();
+      if (token != null) options.headers['Authorization'] = 'Bearer $token';
+      handler.next(options);
+    },
+    onError: (error, handler) async {
+      if (error.response?.statusCode == 401) {
+        // refresh the token once, then retry the original request
+        final ok = await tokens.refresh();
+        if (ok) return handler.resolve(await dio.fetch(error.requestOptions));
+      }
+      handler.next(error);
+    },
+  ));
+  return dio;
+}</code></pre></figure><h3>Choosing local storage</h3><div class="scroll"><table class="stack"><thead><tr><th>Need</th><th>Package</th><th>Notes</th></tr></thead><tbody><tr><td>Small settings (theme, last printer)</td><td><code>shared_preferences</code></td><td>Key-value, not for secrets or big data</td></tr><tr><td>Tokens, PINs, secrets</td><td><code>flutter_secure_storage</code></td><td>Keychain on iOS, Keystore-backed encryption on Android</td></tr><tr><td>Relational data, queries, reactive streams</td><td><code>drift</code> (on SQLite) or <code>sqflite</code></td><td>Drift gives type-safe queries, migrations and <code>watch()</code> streams</td></tr><tr><td>Fast object storage</td><td><code>hive_ce</code>, <code>isar</code> or <code>objectbox</code></td><td>Check the package is actively maintained before choosing</td></tr><tr><td>Files, images, exports</td><td><code>path_provider</code> plus <code>dart:io</code></td><td>Store paths in the database, bytes on disk</td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'package:shared_preferences/shared_preferences.dart';
+
+Future&lt;void&gt; rememberPrinter(String mac) async {
+  final prefs = SharedPreferencesAsync();      // the newer async API
+  await prefs.setString('last_printer', mac);
+}
+
+Future&lt;String?&gt; lastPrinter() =&gt; SharedPreferencesAsync().getString('last_printer');</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Parsing large responses on the UI isolate. Use <code>Isolate.run</code> or <code>compute</code> when a payload takes more than a few milliseconds to decode.</li><li>Storing tokens in shared_preferences. It's plain text on disk.</li><li>Not setting timeouts. A request can hang for a long time on bad networks, freezing a loading spinner forever.</li><li>Letting raw exceptions reach the UI. Map them to domain errors such as <code>NetworkError</code> or <code>Unauthorized</code> that the UI can show nicely.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>How do you handle API errors in Flutter?</summary><div><p>The API client throws typed exceptions for timeouts, non-2xx codes and parse failures. The repository catches them and converts them into domain failures or a result type. The state layer turns those into UI states such as an error message with a retry button. I also log them with context for crash reporting.</p></div></details><details><summary>http vs dio?</summary><div><p><code>http</code> is small and official, good for simple calls. <code>dio</code> adds interceptors, cancellation tokens, upload progress, form data and global config, which suits apps with auth refresh, logging and retries.</p></div></details><details><summary>Where do you store an auth token?</summary><div><p>In secure storage, such as <code>flutter_secure_storage</code>, which uses the iOS Keychain and Android Keystore-backed encryption. Keep only a short-lived access token in memory, and refresh it with a refresh token when the API returns 401.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which is suitable for storing a refresh token?</p><div class="opts"><button type="button" data-ok="0">shared_preferences</button><button type="button" data-ok="1">flutter_secure_storage</button><button type="button" data-ok="0">A plain text file</button></div><p class="why" hidden>Secure storage uses the platform keychain or keystore.</p></div><div class="q"><p>2. What does jsonDecode return for a JSON array?</p><div class="opts"><button type="button" data-ok="1">List&lt;dynamic&gt;</button><button type="button" data-ok="0">List&lt;Map&lt;String, dynamic&gt;&gt;</button><button type="button" data-ok="0">String</button></div><p class="why" hidden>It returns List&lt;dynamic&gt;; you cast each element yourself.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-performance" data-id="performance" hidden><p class="meta">Topic 15 of 19 · Advanced · about 30 min</p><h2>Performance: rebuilds, lists, jank and DevTools</h2><p class="goal">Find and fix jank, explain how Flutter renders a frame, and talk about real optimizations.</p><section class="learn"><p>At 60 Hz each frame has about 16 ms, and at 120 Hz about 8 ms. The UI thread runs your Dart code (build, layout, paint into a layer tree), then the raster thread turns that into GPU commands. If either thread misses the budget, a frame is dropped and the user sees <strong>jank</strong>. Always measure in <strong>profile mode</strong> (<code>flutter run --profile</code>) on a real device, because debug mode is much slower.</p><h3>The most useful fixes</h3><div class="scroll"><table class="stack"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td>Whole screen rebuilds on every change</td><td>Split into smaller widgets; listen to the smallest state with <code>select</code>; push state down</td></tr><tr><td>Same widgets rebuilt for nothing</td><td>Add <code>const</code> constructors and use them</td></tr><tr><td>Long lists slow to open</td><td><code>ListView.builder</code> or slivers build only visible items; give <code>itemExtent</code> or <code>prototypeItem</code> when rows are fixed height</td></tr><tr><td>Expensive work in <code>build</code></td><td>Move sorting, filtering and formatting into the state layer, or cache it</td></tr><tr><td>Big JSON or image decoding</td><td>Run it in an isolate; size images with <code>cacheWidth</code> / <code>cacheHeight</code></td></tr><tr><td>Animation repaints the whole screen</td><td>Wrap the animated part in <code>RepaintBoundary</code>; use <code>AnimatedBuilder</code> with a <code>child</code> that doesn't rebuild</td></tr><tr><td>Opacity, clipping and shadows on big areas</td><td>Use <code>FadeTransition</code> instead of animating <code>Opacity</code>; avoid <code>saveLayer</code> effects in lists</td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// import 'dart:math' as math;
+// Only the rotation is recalculated each frame. The expensive child is built once.
+AnimatedBuilder(
+  animation: _controller,
+  child: const ExpensiveReceiptPreview(),          // built once
+  builder: (context, child) =&gt; Transform.rotate(
+    angle: _controller.value * 2 * math.pi,
+    child: child,                                  // reused every frame
+  ),
+)</code></pre></figure><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">ListView.builder(
+  itemCount: products.length,
+  itemExtent: 72,                                  // fixed height: faster scrolling and jumping
+  itemBuilder: (context, i) =&gt; ProductTile(key: ValueKey(products[i].id), product: products[i]),
+)
+
+// Decode an image at the size it is displayed, not at full camera resolution
+Image.network(url, cacheWidth: 200, cacheHeight: 200)</code></pre></figure><h3>Tools</h3><ul><li><strong>DevTools Performance view:</strong> frame chart showing UI and raster time per frame, with jank highlighted.</li><li><strong>Rebuild stats and 'track widget rebuilds':</strong> shows which widgets rebuild and how often.</li><li><strong>CPU profiler:</strong> finds slow Dart functions.</li><li><strong>Memory view:</strong> finds leaks, such as screens that stay in memory after you leave them.</li><li><strong>Highlight repaints</strong> (<code>debugRepaintRainbowEnabled = true</code>): shows which areas repaint each frame.</li></ul></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Measuring performance in debug mode. Debug includes assertions and JIT compilation and is not representative.</li><li>Putting <code>shrinkWrap: true</code> on long lists inside scroll views. Use slivers in a <code>CustomScrollView</code> instead.</li><li>Creating controllers, <code>Future</code>s or <code>TextStyle</code> objects inside <code>build</code> repeatedly. A <code>FutureBuilder(future: fetch())</code> refetches on every rebuild; create the future in <code>initState</code>.</li><li>Over-optimizing. Profile first, fix the biggest cost, measure again.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>How would you debug a janky screen?</summary><div><p>Run in profile mode on a real, ideally low-end device. Open DevTools Performance, record the interaction, and see whether the UI thread or the raster thread is over budget. If UI, I use the rebuild stats and CPU profiler to find heavy builds or synchronous work, and fix with smaller widgets, <code>const</code>, <code>select</code>, or moving work to an isolate. If raster, I look for <code>saveLayer</code> from opacity, clipping or shadows, and oversized images.</p></div></details><details><summary>Why do const widgets help performance?</summary><div><p>A <code>const</code> widget is a canonical instance created at compile time. When the parent rebuilds, Flutter sees the same instance and skips rebuilding that subtree entirely. It also reduces garbage collection.</p></div></details><details><summary>What is RepaintBoundary?</summary><div><p>It gives its subtree its own layer, so when something inside repaints, the rest of the screen doesn't, and vice versa. It helps for frequently animating parts like a progress indicator over a complex screen. Too many boundaries cost memory, so use DevTools' repaint highlighting to decide.</p></div></details><details><summary>UI thread vs raster thread?</summary><div><p>The UI thread runs Dart: build, layout and paint into a layer tree. The raster thread takes that layer tree and draws it with the GPU through Impeller or Skia. A slow build shows up on the UI thread; expensive effects or huge images show up on the raster thread.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which mode should you profile in?</p><div class="opts"><button type="button" data-ok="0">Debug</button><button type="button" data-ok="1">Profile</button><button type="button" data-ok="0">Release with logs</button></div><p class="why" hidden>Profile mode is close to release speed and still supports DevTools.</p></div><div class="q"><p>2. <code>FutureBuilder(future: api.fetch(), ...)</code> inside build. What's wrong?</p><div class="opts"><button type="button" data-ok="0">Nothing</button><button type="button" data-ok="1">It refetches every time the widget rebuilds</button><button type="button" data-ok="0">FutureBuilder can't take a method call</button></div><p class="why" hidden>Create the future once, in initState or the state layer.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-platform" data-id="platform" hidden><p class="meta">Topic 16 of 19 · Advanced · about 30 min</p><h2>Platform channels, plugins and native code</h2><p class="goal">Call Android and iOS code from Dart, stream native events, and explain Pigeon and FFI.</p><section class="learn"><p>Flutter talks to native code through <strong>platform channels</strong>: named, asynchronous message pipes between Dart and the host (Kotlin or Java on Android, Swift or Objective-C on iOS). You need this for hardware the plugins don't cover, such as a card terminal SDK, a thermal printer or a barcode scanner on a POS device.</p><div class="scroll"><table class="stack"><thead><tr><th>Channel</th><th>Direction</th><th>Use for</th></tr></thead><tbody><tr><td><code>MethodChannel</code></td><td>Request and reply</td><td>printReceipt(), getBatteryLevel()</td></tr><tr><td><code>EventChannel</code></td><td>Native to Dart stream</td><td>Scale weights, scanner events, connectivity</td></tr><tr><td><code>BasicMessageChannel</code></td><td>Both, custom codec</td><td>Rare, custom message formats</td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'package:flutter/services.dart';
+
+class PrinterChannel {
+  static const _method = MethodChannel('com.example.pos/printer');
+  static const _events = EventChannel('com.example.pos/printer_status');
+
+  Future&lt;bool&gt; printReceipt(String text) async {
+    try {
+      final ok = await _method.invokeMethod&lt;bool&gt;('printReceipt', {'text': text});
+      return ok ?? false;
+    } on PlatformException catch (e) {
+      // e.code and e.message come from result.error(...) on the native side
+      throw PrinterException(e.code, e.message);
+    }
+  }
+
+  Stream&lt;String&gt; get status =&gt; _events.receiveBroadcastStream().map((e) =&gt; e as String);
+}
+
+class PrinterException implements Exception {
+  PrinterException(this.code, this.message);
+  final String code;
+  final String? message;
+}</code></pre></figure><figure class="code"><figcaption>In a real app, use coroutines or an executor rather than a raw Thread. PrinterSdk stands for your vendor's SDK.</figcaption><button class="copy" type="button">Copy</button><pre><code class="language-kotlin">// android/app/src/main/kotlin/.../MainActivity.kt
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+
+        MethodChannel(messenger, "com.example.pos/printer").setMethodCallHandler { call, result -&gt;
+            when (call.method) {
+                "printReceipt" -&gt; {
+                    val text = call.argument&lt;String&gt;("text")
+                    if (text == null) {
+                        result.error("BAD_ARGS", "text is required", null)
+                    } else {
+                        // Do slow I/O off the main thread, then reply on the main thread
+                        Thread {
+                            val ok = PrinterSdk.print(text)   // your vendor SDK
+                            runOnUiThread { result.success(ok) }
+                        }.start()
+                    }
+                }
+                else -&gt; result.notImplemented()
+            }
+        }
+
+        EventChannel(messenger, "com.example.pos/printer_status").setStreamHandler(
+            object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    PrinterSdk.setStatusListener { status -&gt; runOnUiThread { events.success(status) } }
+                }
+                override fun onCancel(arguments: Any?) {
+                    PrinterSdk.setStatusListener(null)
+                }
+            }
+        )
+    }
+}</code></pre></figure><h3>Pigeon and FFI</h3><p><strong>Pigeon</strong> generates type-safe channel code from a Dart interface, so you don't pass maps and strings by hand and the compiler catches mismatches on both sides. <strong>dart:ffi</strong> calls C libraries directly and synchronously, with no message passing, which suits performance-critical native libraries such as image processing or crypto. <strong>Platform views</strong> (<code>AndroidView</code>, <code>UiKitView</code>) embed a native view, like a map or a camera preview, inside the Flutter UI.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// pigeons/printer.dart  (input file for Pigeon)
+import 'package:pigeon/pigeon.dart';
+
+class ReceiptLine {
+  ReceiptLine({required this.text, required this.bold});
+  String text;
+  bool bold;
+}
+
+@HostApi()
+abstract class PrinterHostApi {
+  @async
+  bool printReceipt(List&lt;ReceiptLine&gt; lines);
+}
+// Run: dart run pigeon --input pigeons/printer.dart  (plus output options for Dart, Kotlin and Swift)</code></pre></figure></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Doing blocking work inside the native method handler. It runs on the platform main thread and freezes the app; move it to a background thread and reply on the main thread.</li><li>Calling <code>result.success</code> twice, or never. Each call must be answered exactly once, or the Dart Future never completes.</li><li>Typos in channel or method names. There's no compile check; Pigeon fixes this.</li><li>Forgetting to stop native listeners in <code>onCancel</code>, leaking the SDK callback.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>How do platform channels work?</summary><div><p>Dart sends a message with a method name and arguments over a named channel. The engine encodes it with the standard message codec, passes it to the host platform, and the registered handler runs on the platform's main thread. The handler replies with success, error or notImplemented, and the Dart Future completes. It's asynchronous in both directions.</p></div></details><details><summary>MethodChannel vs EventChannel?</summary><div><p>MethodChannel is request-response: one call, one reply. EventChannel is a stream from native to Dart: Dart listens and native pushes events through an EventSink until Dart cancels. I'd use an EventChannel for continuous data like scale weight or printer status.</p></div></details><details><summary>When would you use Pigeon or FFI?</summary><div><p>Pigeon when a channel has more than a couple of methods or complex arguments, because generated code gives type safety on both sides. FFI when calling a C or C++ library directly, especially for performance-sensitive or synchronous work, because it avoids channel overhead.</p></div></details><details><summary>How would you integrate a card terminal SDK that only has a native Android API?</summary><div><p>Wrap it in a Flutter plugin or a module with a Pigeon-defined API: methods like <code>startTransaction(amount)</code> and <code>cancel()</code>, plus an event stream for states such as 'insert card' and 'PIN entry'. On the native side, run SDK calls off the main thread and map SDK callbacks to events. In Dart, a repository exposes it as a stream of sealed payment states, with timeouts and cancellation, so the UI never calls the channel directly. I'd also build a fake implementation for tests and demos.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. On which thread does an Android MethodChannel handler run?</p><div class="opts"><button type="button" data-ok="0">A background thread</button><button type="button" data-ok="1">The platform main thread</button><button type="button" data-ok="0">The Dart isolate</button></div><p class="why" hidden>Handlers run on the main thread, so heavy work must be moved off it.</p></div><div class="q"><p>2. What tool generates type-safe channel code?</p><div class="opts"><button type="button" data-ok="0">build_runner</button><button type="button" data-ok="1">Pigeon</button><button type="button" data-ok="0">FFI</button></div><p class="why" hidden>Pigeon generates matching Dart and native code from one definition.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-animations" data-id="animations" hidden><p class="meta">Topic 17 of 19 · Advanced · about 20 min</p><h2>Animations</h2><p class="goal">Choose between implicit and explicit animations, and manage an AnimationController correctly.</p><section class="learn"><p><strong>Implicit animations</strong> animate automatically when a value changes: <code>AnimatedContainer</code>, <code>AnimatedOpacity</code>, <code>AnimatedSwitcher</code>, <code>TweenAnimationBuilder</code>. Use them first, since there's nothing to manage. <strong>Explicit animations</strong> use an <code>AnimationController</code> you start, stop, repeat and reverse yourself. Use them for loops, sequences and gesture-driven motion.</p><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// Implicit: change selected and the card animates to the new look
+AnimatedContainer(
+  duration: const Duration(milliseconds: 250),
+  curve: Curves.easeOut,
+  padding: EdgeInsets.all(selected ? 20 : 12),
+  decoration: BoxDecoration(
+    color: selected ? Colors.blue.shade100 : Colors.white,
+    borderRadius: BorderRadius.circular(selected ? 16 : 8),
+  ),
+  child: Text(product.name),
+)</code></pre></figure><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">class PulsingDot extends StatefulWidget {
+  const PulsingDot({super.key});
+  @override
+  State&lt;PulsingDot&gt; createState() =&gt; _PulsingDotState();
+}
+
+// SingleTickerProviderStateMixin supplies the vsync ticker, which pauses when off screen
+class _PulsingDotState extends State&lt;PulsingDot&gt; with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  )..repeat(reverse: true);
+
+  late final Animation&lt;double&gt; _scale =
+      Tween(begin: 0.8, end: 1.2).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+  @override
+  void dispose() {
+    _controller.dispose();        // always
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =&gt; ScaleTransition(
+        scale: _scale,
+        child: const CircleAvatar(radius: 8, backgroundColor: Colors.green),
+      );
+}</code></pre></figure><p><code>Hero</code> animates a shared widget between two routes when both use the same <code>tag</code>. For complex designer-made animations, use Lottie or Rive files instead of hand-coding them.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Forgetting to dispose the controller: a leak and an error in debug mode.</li><li>Using <code>TickerProviderStateMixin</code> when one controller is enough. <code>SingleTickerProviderStateMixin</code> is lighter.</li><li>Calling <code>setState</code> on every tick to animate. Use <code>AnimatedBuilder</code> or transition widgets so only the animated part rebuilds.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>Implicit vs explicit animations?</summary><div><p>Implicit animations animate between old and new values automatically when you rebuild with a new value, with no controller to manage. Explicit animations use an AnimationController for full control of playback: repeat, reverse, sequence, or drive it from a gesture. Use implicit unless you need that control.</p></div></details><details><summary>What is vsync?</summary><div><p>A <code>TickerProvider</code> that ties the controller to the screen's refresh. With <code>SingleTickerProviderStateMixin</code>, the ticker is muted when the widget isn't visible, so off-screen animations don't waste CPU or battery.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which is an implicit animation widget?</p><div class="opts"><button type="button" data-ok="0">AnimationController</button><button type="button" data-ok="1">AnimatedOpacity</button><button type="button" data-ok="0">Tween</button></div><p class="why" hidden>AnimatedOpacity animates whenever its opacity value changes.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-testing" data-id="testing" hidden><p class="meta">Topic 18 of 19 · Advanced · about 30 min</p><h2>Testing: unit, widget and integration tests</h2><p class="goal">Write the three kinds of Flutter tests and use fakes and mocks properly.</p><section class="learn"><div class="scroll"><table class="stack"><thead><tr><th>Kind</th><th>Tests</th><th>Speed</th><th>Package</th></tr></thead><tbody><tr><td>Unit</td><td>One class or function: repositories, blocs, parsers</td><td>Milliseconds</td><td><code>test</code>, <code>mocktail</code></td></tr><tr><td>Widget</td><td>One widget or screen in a fake environment</td><td>Fast, no device</td><td><code>flutter_test</code></td></tr><tr><td>Integration</td><td>The whole app on a device or emulator</td><td>Slow</td><td><code>integration_test</code></td></tr></tbody></table></div><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// test/cart_cubit_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockPriceRepository extends Mock implements PriceRepository {}
+
+void main() {
+  late MockPriceRepository repo;
+  late CartCubit cubit;
+
+  setUp(() {
+    repo = MockPriceRepository();
+    cubit = CartCubit(repo);
+  });
+
+  test('adds an item with its current price', () async {
+    when(() =&gt; repo.priceOf('tea')).thenAnswer((_) async =&gt; 250);
+
+    await cubit.add('tea');
+
+    expect(cubit.state.totalCents, 250);
+    verify(() =&gt; repo.priceOf('tea')).called(1);
+  });
+
+  test('keeps the cart unchanged when the price lookup fails', () async {
+    when(() =&gt; repo.priceOf(any())).thenThrow(Exception('offline'));
+    await cubit.add('tea');
+    expect(cubit.state.items, isEmpty);
+  });
+}</code></pre></figure><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// test/counter_test.dart
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('tapping + increases the quantity', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: QuantityPicker())));
+
+    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();                 // rebuild after setState
+
+    expect(find.text('2'), findsOneWidget);
+  });
+}
+// pump() advances one frame. pumpAndSettle() keeps pumping until animations finish.</code></pre></figure><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">// integration_test/checkout_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:my_pos/main.dart' as app;
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('cashier can complete a cash sale', (tester) async {
+    app.main();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tea'));
+    await tester.tap(find.text('Pay cash'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sale complete'), findsOneWidget);
+  });
+}
+// Run: flutter test integration_test</code></pre></figure><p>Golden tests compare a widget's rendering against a saved image (<code>matchesGoldenFile</code>) to catch visual regressions. For Bloc, <code>bloc_test</code> lets you assert the exact sequence of emitted states.</p></section><section class="pit"><h3>Common pitfalls</h3><ul><li>Mocking everything, including simple value classes. Use real objects where they're cheap, and fakes for slow or external things.</li><li>Using <code>pumpAndSettle</code> with an infinite animation such as a spinner. It times out; use <code>pump(duration)</code> instead.</li><li>Tests that depend on real time or network. Inject clocks and HTTP clients.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What's the difference between a mock and a fake?</summary><div><p>A fake is a working lightweight implementation, like an in-memory repository. A mock is an object whose responses you script and whose calls you verify. Fakes make tests read like real usage; mocks are useful when you need to assert that a specific call happened.</p></div></details><details><summary>pump vs pumpAndSettle?</summary><div><p><code>pump</code> renders one frame, optionally after advancing time. <code>pumpAndSettle</code> repeatedly pumps until no frames are scheduled, so animations finish. It times out with endless animations.</p></div></details><details><summary>How do you make code testable?</summary><div><p>Inject dependencies through constructors or providers, keep business logic out of widgets, depend on interfaces for I/O, and avoid static singletons and real clocks. Then unit tests cover logic, widget tests cover UI behaviour, and a few integration tests cover the critical flows like checkout.</p></div></details></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which test type runs without a device and renders widgets?</p><div class="opts"><button type="button" data-ok="0">Unit test</button><button type="button" data-ok="1">Widget test</button><button type="button" data-ok="0">Integration test</button></div><p class="why" hidden>Widget tests use a fake rendering environment in the test runner.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article><article id="t-drills" data-id="drills" hidden><p class="meta">Topic 19 of 19 · Interview practice · about 45 min</p><h2>Interview drills, system design and coding rounds</h2><p class="goal">Rehearse the questions that come up most, a full system design answer, and three live-coding tasks.</p><section class="learn"><p>Use this topic as a mock interview. Read each question, answer out loud in under two minutes, then compare with the model answer. The model answers are short on purpose: interviewers prefer a clear core answer they can dig into.</p><h3>System design: an offline-first POS app</h3><p>A good structure for any mobile system design answer:</p><ol><li><strong>Clarify requirements.</strong> Who uses it, which devices, offline expectations, hardware (printer, scanner, card terminal), number of products and sales per day, multi-store or not.</li><li><strong>Sketch the high-level design.</strong> Flutter app with UI, state and data layers; local SQLite (drift) as source of truth; sync service; REST or gRPC backend; hardware plugins behind interfaces.</li><li><strong>Go deep on the hard parts.</strong> Offline sales with client UUIDs and a sync queue; idempotent APIs; conflict rules; price and stock updates pulled with incremental sync (<code>updated_since</code>); printer and payment as streams of sealed states with timeouts.</li><li><strong>Cover reliability.</strong> Retry with exponential backoff, crash reporting, local logs the support team can request, database migrations tested, feature flags.</li><li><strong>Cover security.</strong> Tokens in secure storage, no card data stored (the terminal handles it, keeping the app out of PCI scope), certificate pinning if required, role-based access for cashier vs manager.</li><li><strong>Cover testing and release.</strong> Unit tests on sync logic, fakes for hardware, integration tests for checkout, staged rollouts.</li></ol><h3>Coding round tips</h3><ul><li>Talk while you code: say what you're about to do and why.</li><li>Start with the simplest working version, then improve it.</li><li>Name things well and keep widgets small.</li><li>Handle loading, empty and error states, because interviewers look for them.</li><li>Mention what you'd test.</li></ul></section><section class="qa"><h3>Interview questions</h3><p class="hint">Say your answer out loud first, then open the model answer.</p><details><summary>What happens when you call runApp?</summary><div><p><code>runApp</code> attaches the given widget as the root of the widget tree, creating the root element and render view, and schedules the first frame. The binding (<code>WidgetsFlutterBinding</code>) connects the framework to the engine for input, frames and platform messages. If you need plugins before <code>runApp</code>, call <code>WidgetsFlutterBinding.ensureInitialized()</code> first.</p></div></details><details><summary>Hot reload vs hot restart?</summary><div><p>Hot reload injects changed code into the running Dart VM and rebuilds the widget tree while keeping State. Hot restart restarts the Dart app from <code>main</code>, losing state, but doesn't recompile native code. Changes to native code, plugins or <code>main</code> initializers need a full rebuild or restart.</p></div></details><details><summary>JIT vs AOT in Flutter?</summary><div><p>Debug builds use JIT compilation, which enables hot reload but runs slower. Profile and release builds use AOT compilation to native machine code for fast startup and predictable performance. Flutter web compiles to JavaScript or WebAssembly.</p></div></details><details><summary>How do you handle app lifecycle events, like pausing a scanner when the app goes to the background?</summary><div><p>Use <code>AppLifecycleListener</code> (or <code>WidgetsBindingObserver.didChangeAppLifecycleState</code>) and react to states such as <code>resumed</code>, <code>inactive</code>, <code>hidden</code> and <code>paused</code>. On pause I stop the camera or scanner and save drafts; on resume I restart them and refresh data. Dispose the listener with the widget.</p></div></details><details><summary>How do you handle different environments like dev, staging and production?</summary><div><p>Use build flavors (Android product flavors and iOS schemes) plus <code>--dart-define</code> or <code>--dart-define-from-file</code> for config such as API URLs. Read values with <code>const String.fromEnvironment('API_URL')</code>. Keep secrets out of the app binary because it can be decompiled.</p></div></details><details><summary>How do you secure a Flutter app?</summary><div><p>Store tokens in secure storage, use HTTPS and pinning where the threat model needs it, obfuscate release builds with <code>--obfuscate --split-debug-info</code>, never ship secrets in code, validate everything server-side, and limit logs in release builds. For payments, keep card data inside the certified terminal or payment SDK.</p></div></details><details><summary>How do you handle errors globally?</summary><div><p>Set <code>FlutterError.onError</code> for framework errors and <code>PlatformDispatcher.instance.onError</code> for uncaught async errors, and send both to crash reporting such as Crashlytics or Sentry. Customize <code>ErrorWidget.builder</code> so a broken widget doesn't show a red screen in release.</p></div></details><details><summary>How do you support accessibility?</summary><div><p>Use semantic widgets and <code>Semantics</code> labels for icons and images, keep tap targets at least 48 by 48, support large text by avoiding fixed heights, check contrast, and test with TalkBack and VoiceOver.</p></div></details><details><summary>How do you do internationalization?</summary><div><p>Use <code>flutter_localizations</code> and ARB files with <code>gen-l10n</code>, which generates a typed <code>AppLocalizations</code> class. Format numbers, dates and currency with <code>intl</code>, and test right-to-left layouts if you support those languages.</p></div></details><details><summary>Tell me about a performance problem you solved.</summary><div><p>Use STAR and a number. For example: "Our product grid dropped frames on low-end POS tablets. I profiled in profile mode and found every tile rebuilt when the cart changed and images decoded at full size. I scoped the cart listener with select, made tiles const where possible, and decoded images with cacheWidth. Frame times went from about 30 ms to under 12 ms." Replace with your own real story.</p></div></details></section><section class="practice"><h3>Practice</h3><div class="task"><p class="task-q"><strong>Coding task 1:</strong> Build a search field that filters a product list as the user types, with a 300 ms debounce.</p><details><summary>Show a solution</summary><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">import 'dart:async';
+import 'package:flutter/material.dart';
+
+class ProductSearch extends StatefulWidget {
+  const ProductSearch({super.key, required this.products});
+  final List&lt;String&gt; products;
+  @override
+  State&lt;ProductSearch&gt; createState() =&gt; _ProductSearchState();
+}
+
+class _ProductSearchState extends State&lt;ProductSearch&gt; {
+  Timer? _debounce;
+  String _query = '';
+
+  void _onChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) setState(() =&gt; _query = value.trim().toLowerCase());
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final results = widget.products.where((p) =&gt; p.toLowerCase().contains(_query)).toList();
+    return Column(children: [
+      TextField(onChanged: _onChanged, decoration: const InputDecoration(hintText: 'Search products')),
+      Expanded(
+        child: results.isEmpty
+            ? const Center(child: Text('No products found'))
+            : ListView.builder(
+                itemCount: results.length,
+                itemBuilder: (context, i) =&gt; ListTile(title: Text(results[i])),
+              ),
+      ),
+    ]);
+  }
+}</code></pre></figure></details></div><div class="task"><p class="task-q"><strong>Coding task 2:</strong> Write a function that groups a list of orders by day and returns the total per day, sorted by date.</p><details><summary>Show a solution</summary><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">class Order {
+  const Order(this.createdAt, this.totalCents);
+  final DateTime createdAt;
+  final int totalCents;
+}
+
+Map&lt;DateTime, int&gt; totalsByDay(List&lt;Order&gt; orders) {
+  final totals = &lt;DateTime, int&gt;{};
+  for (final o in orders) {
+    final day = DateTime(o.createdAt.year, o.createdAt.month, o.createdAt.day);
+    totals.update(day, (sum) =&gt; sum + o.totalCents, ifAbsent: () =&gt; o.totalCents);
+  }
+  final sortedKeys = totals.keys.toList()..sort();
+  return {for (final k in sortedKeys) k: totals[k]!};
+}
+
+void main() {
+  final orders = [
+    Order(DateTime(2026, 12, 2, 9), 500),
+    Order(DateTime(2026, 12, 1, 18), 300),
+    Order(DateTime(2026, 12, 2, 15), 200),
+  ];
+  print(totalsByDay(orders)); // {2026-12-01 00:00:00.000: 300, 2026-12-02 00:00:00.000: 700}
+}</code></pre></figure><p>Talk about time complexity: O(n) to group and O(d log d) to sort d days. A Dart Map literal keeps insertion order, so the result stays sorted.</p></details></div><div class="task"><p class="task-q"><strong>Coding task 3:</strong> Fetch a list from an API and show loading, error with retry, empty and data states.</p><details><summary>Show a solution</summary><figure class="code"><button class="copy" type="button">Copy</button><pre><code class="language-dart">class OrdersScreen extends StatefulWidget {
+  const OrdersScreen({super.key, required this.api});
+  final OrderApi api;
+  @override
+  State&lt;OrdersScreen&gt; createState() =&gt; _OrdersScreenState();
+}
+
+class _OrdersScreenState extends State&lt;OrdersScreen&gt; {
+  late Future&lt;List&lt;String&gt;&gt; _future = widget.api.fetchOrders();
+
+  void _retry() =&gt; setState(() =&gt; _future = widget.api.fetchOrders());
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder&lt;List&lt;String&gt;&gt;(
+      future: _future,                      // created once, not in build
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snap.hasError) {
+          return Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('Could not load orders'),
+              TextButton(onPressed: _retry, child: const Text('Try again')),
+            ]),
+          );
+        }
+        final orders = snap.data!;
+        if (orders.isEmpty) return const Center(child: Text('No orders yet'));
+        return ListView.builder(
+          itemCount: orders.length,
+          itemBuilder: (context, i) =&gt; ListTile(title: Text(orders[i])),
+        );
+      },
+    );
+  }
+}</code></pre></figure></details></div></section><section class="quiz"><h3>Self-check</h3><div class="q"><p>1. Which keeps State: hot reload or hot restart?</p><div class="opts"><button type="button" data-ok="1">Hot reload</button><button type="button" data-ok="0">Hot restart</button><button type="button" data-ok="0">Both</button></div><p class="why" hidden>Hot reload keeps State; hot restart starts from main again.</p></div><div class="q"><p>2. Where should card numbers be stored in a POS app?</p><div class="opts"><button type="button" data-ok="0">Encrypted in the local database</button><button type="button" data-ok="0">In secure storage</button><button type="button" data-ok="1">Nowhere in the app; the certified terminal handles them</button></div><p class="why" hidden>Keeping card data in the terminal keeps the app out of most PCI scope.</p></div></section><div class="end"><button type="button" class="done">Mark as learned</button><div class="pn"><button type="button" class="prev">Previous</button><button type="button" class="next">Next topic</button></div></div></article></main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/dart.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/kotlin.min.js"></script>
+<script>
+{
+const ids=["start", "dart-basics", "dart-functions", "dart-oop", "dart3", "async", "streams-isolates", "widgets-trees", "lifecycle-keys", "layout", "navigation", "state", "architecture", "data", "performance", "platform", "animations", "testing", "drills"], KEY='flutter-prep-progress-v1';
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const pick=document.getElementById('pick');
+const paint=()=>{
+  const n=ids.filter(i=>done[i]).length;
+  document.getElementById('fill').style.width=(n/ids.length*100)+'%';
+  document.getElementById('count').textContent=n+' of '+ids.length+' topics learned';
+  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('learned',!!done[a.dataset.id]));
+  document.querySelectorAll('article').forEach(a=>{const b=a.querySelector('.done');const d=!!done[a.dataset.id];b.classList.toggle('is',d);b.textContent=d?'Learned ✓ (tap to undo)':'Mark as learned'});
+};
+const highlighted={};
+const show=(id,scroll)=>{
+  if(!ids.includes(id))id=ids[0];
+  document.querySelectorAll('article').forEach(a=>a.hidden=a.dataset.id!==id);
+  document.querySelectorAll('nav.side a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  pick.value=id;
+  const art=document.getElementById('t-'+id);
+  const i=ids.indexOf(id);
+  art.querySelector('.prev').disabled=i===0;
+  art.querySelector('.next').textContent=i===ids.length-1?'Back to start':'Next topic';
+  if(!highlighted[id]&&window.hljs){art.querySelectorAll('pre code').forEach(c=>{try{hljs.highlightElement(c)}catch(e){}});highlighted[id]=1}
+  if(scroll)window.scrollTo({top:document.querySelector('.wrap').offsetTop-8,behavior:'auto'});
+};
+const go=id=>{if(location.hash!=='#'+id)location.hash=id;else show(id,true)};
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+pick.addEventListener('change',()=>go(pick.value));
+document.getElementById('main').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const art=b.closest('article');const id=art?.dataset.id;const i=ids.indexOf(id);
+  if(b.classList.contains('next'))go(ids[(i+1)%ids.length]);
+  else if(b.classList.contains('prev')&&i>0)go(ids[i-1]);
+  else if(b.classList.contains('done')){if(done[id])delete done[id];else done[id]=1;save();paint()}
+  else if(b.classList.contains('copy')){const t=b.parentElement.querySelector('code').textContent;navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}).catch(()=>{b.textContent='Select and copy';setTimeout(()=>b.textContent='Copy',2000)})}
+  else if(b.parentElement.classList.contains('opts')){
+    const q=b.closest('.q');q.querySelectorAll('.opts button').forEach(x=>x.classList.remove('right','wrong'));
+    b.classList.add(b.dataset.ok==='1'?'right':'wrong');
+    const w=q.querySelector('.why');w.hidden=false;w.innerHTML=(b.dataset.ok==='1'?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> ')+w.dataset.why;
+  }
+});
+document.querySelectorAll('.why').forEach(w=>w.dataset.why=w.innerHTML);
+paint();show(location.hash.slice(1),false);
+}
+</script>
+</body>
+</html>

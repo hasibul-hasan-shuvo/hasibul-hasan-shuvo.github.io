@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping mobile apps with AI agents · Free guide by Hasibul Hasan</title>
+<meta name="description" content="How to brief an AI coding agent and review its mobile code: a brief builder, a spot-the-bug game with real Flutter mistakes agents make, a review checklist, and interview questions.">
+<meta property="og:title" content="Shipping mobile apps with AI agents">
+<meta property="og:description" content="Play spot-the-bug on Flutter code an agent might write, and learn to brief and review like a senior. Free guide.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0B1118">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+<style>
+.loop { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.loop span.st { font: 500 13px var(--mono); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: #0E1621; color: var(--muted); transition: all .3s; }
+.loop span.st.on { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), .08); transform: translateY(-3px); }
+.loop .arr { color: var(--sub); font-family: var(--mono); }
+.meter { height: 12px; border-radius: 999px; background: #0E1621; border: 1px solid var(--line); overflow: hidden; margin: 8px 0; }
+.meter > div { height: 100%; width: 0; background: linear-gradient(90deg, #F9C784, #6EE7B7); transition: width .45s cubic-bezier(.2,.7,.2,1); }
+.brief-out { white-space: pre-wrap; font: 13px/1.65 var(--mono); background: #0C141E; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; color: var(--ink-2); min-height: 80px; }
+.snip { font: 13px/1.6 var(--mono); background: #0C141E; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.snip button { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink-2); background: transparent; border: 0; border-bottom: 1px solid #ffffff08; padding: 3px 12px 3px 42px; white-space: pre; cursor: pointer; position: relative; overflow-x: auto; min-height: 28px; }
+.snip button::before { content: attr(data-n); position: absolute; left: 10px; color: var(--sub); }
+.snip button:hover { background: rgba(125,211,252,.07); }
+.snip button.hit { background: rgba(110,231,183,.14); color: #D1FAE5; }
+.snip button.miss { background: rgba(248,161,161,.12); }
+.snip button:disabled { cursor: default; }
+.verdict { margin-top: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line-2); background: #111A24; animation: pop .25s ease-out; }
+.verdict b { color: var(--ink); }
+.game-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: #1A2633; border: 1px solid var(--line-2); }
+.dots i.ok { background: var(--accent); } .dots i.no { background: var(--red); } .dots i.cur { border-color: var(--accent); }
+.chk { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; background: var(--card); cursor: pointer; }
+.chk input { margin-top: 4px; flex: none; }
+</style>
+</head>
+<body data-guide="ai-agents-for-mobile">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
+    <nav aria-label="Site"><a href="../">all guides</a><a href="../../">portfolio</a></nav>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="page">
+<aside class="toc" aria-label="On this page">
+  <p class="toc-h">// on this page</p>
+  <ol>
+    <li><a href="#shift">What actually changed</a></li>
+    <li><a href="#loop">The loop</a></li>
+    <li><a href="#brief">Write a brief that works</a></li>
+    <li><a href="#game">Spot the bug</a></li>
+    <li><a href="#review">The review checklist</a></li>
+    <li><a href="#memory">Teach the agent your project</a></li>
+    <li><a href="#interview">Interview questions</a></li>
+    <li><a href="#quiz">Self-check</a></li>
+  </ol>
+</aside>
+
+<main id="main">
+<div class="hero-g">
+  <div class="crumb"><a href="../">learn</a> / ai-agents-for-mobile</div>
+  <h1>Shipping mobile apps with AI agents</h1>
+  <p class="lead">An agent can write a screen faster than you can. It can't tell whether that screen leaks memory, crashes after a slow network call, or breaks on an old Android phone. The engineers who stand out now are the ones who can brief an agent well and catch what it gets wrong. That's what this guide trains.</p>
+  <div class="meta-row"><span class="chip g">all levels</span><span class="chip">about 30 min</span><span class="chip">brief builder + bug game</span><span class="chip">Flutter / Dart</span></div>
+</div>
+
+<section class="s" id="shift">
+  <div class="eyebrow">01.</div>
+  <h2>What actually changed</h2>
+  <p>Typing code got cheap. Three things got more valuable:</p>
+  <ul>
+    <li><strong>Knowing what to build:</strong> turning a vague request into clear requirements and acceptance criteria.</li>
+    <li><strong>Knowing what good looks like:</strong> spotting the bug, the slow path or the missing error state in code you didn't write.</li>
+    <li><strong>Knowing how to prove it works:</strong> tests, real devices and measurements, not "it compiled".</li>
+  </ul>
+  <div class="insight"><p>Agents are most dangerous where mobile is hardest: <strong>lifecycle, async timing, memory and platform rules</strong>. Their code usually looks clean, and the bugs hide in the gap between "runs in the simulator" and "runs on a cheap phone with bad signal that the user minimises halfway through". The game below is all about that gap.</p></div>
+</section>
+
+<section class="s" id="loop">
+  <div class="eyebrow">02.</div>
+  <h2>The loop that works</h2>
+  <div class="demo" id="loopDemo">
+    <div class="demo-h"><span class="live">one feature, start to finish</span><span data-loop-i></span></div>
+    <div class="loop" data-loop aria-hidden="true"></div>
+    <p data-loop-txt style="min-height:3.2em"></p>
+    <div class="ctl"><button class="b pri" type="button" data-act="next">Next step →</button></div>
+  </div>
+</section>
+
+<section class="s" id="brief">
+  <div class="eyebrow">03.</div>
+  <h2>Write a brief that works</h2>
+  <p>Most bad agent output comes from a vague brief. Tick what your brief includes and watch it go from a wish to something an agent can actually deliver.</p>
+  <div class="demo" id="briefDemo">
+    <div class="demo-h"><span class="live">brief builder</span><span data-brief-score></span></div>
+    <div class="meter"><div data-meter></div></div>
+    <div data-brief-checks></div>
+    <p class="hint" style="margin:12px 0 6px">your brief</p>
+    <div class="brief-out" data-brief-out></div>
+  </div>
+</section>
+
+<section class="s" id="game">
+  <div class="eyebrow">04.</div>
+  <h2>Spot the bug: code an agent might write</h2>
+  <p>Each snippet compiles and looks reasonable. One line causes a real problem on real phones. Tap the line you'd flag in review.</p>
+  <div class="demo" id="gameDemo">
+    <div class="game-bar"><span class="demo-h" style="margin:0"><span class="live" data-g-title></span></span><span class="dots" data-dots></span></div>
+    <p data-g-ask style="margin-top:0"></p>
+    <div class="snip" data-snip></div>
+    <div data-verdict></div>
+    <div class="ctl"><button class="b pri" type="button" data-act="gnext" hidden>Next snippet →</button><span class="hint" data-g-score></span></div>
+  </div>
+</section>
+
+<section class="s" id="review">
+  <div class="eyebrow">05.</div>
+  <h2>The review checklist for AI-written mobile code</h2>
+  <p>Keep this open next to every agent diff. Ticks are saved in this browser.</p>
+  <div data-review></div>
+  <div class="insight"><p>Ask the agent to <strong>write a failing test first</strong>, then make it pass. A test it can't fake (like "the same order sent twice creates one row") pins down the behaviour, and it stops the agent from "fixing" things by deleting the check.</p></div>
+  <div class="warn"><p>Agents sometimes invent APIs, parameters or package versions that don't exist, or that existed two major versions ago. If a method looks unfamiliar, check the package's docs and changelog before you trust it. Run <code>flutter analyze</code> and your tests on every change.</p></div>
+</section>
+
+<section class="s" id="memory">
+  <div class="eyebrow">06.</div>
+  <h2>Teach the agent your project once</h2>
+  <p>Most coding agents read an instructions file in the repository (often named <code>AGENTS.md</code> or similar; check your tool's docs). Put the rules you'd otherwise repeat in every brief there.</p>
+  <figure class="code"><figcaption>AGENTS.md (example)</figcaption><pre><code># How we build this app
+
+## Architecture
+- Screens read from repositories; repositories read the local DB first.
+- All writes go through the outbox (lib/sync/). Never call the API from a widget.
+- State: Riverpod. No new state libraries.
+
+## Rules
+- Money is int (paisa). Weight is int (grams). Never double.
+- After any `await` in a State method: `if (!mounted) return;` before using context.
+- Dispose every controller, subscription and timer you create.
+- Lists over 20 items use ListView.builder.
+- No new packages without asking in the PR description.
+
+## Done means
+- `flutter analyze` is clean and `flutter test` passes.
+- New logic has a test. Bug fixes start with a failing test.
+- Screenshots of changed screens in light and dark mode in the PR.</code></pre></figure>
+  <p>The payoff compounds: every rule you write down is one less mistake to catch in every future review.</p>
+</section>
+
+<section class="s" id="interview">
+  <div class="eyebrow">07.</div>
+  <h2>Interview questions</h2>
+  <p class="hint">These come up more and more. Say your answer out loud first.</p>
+  <details class="qa"><summary><span class="lvl">mid</span>How do you use AI coding tools in your daily work?</summary><div><p>Be concrete: what you hand off (boilerplate, tests, first drafts, refactors), what you never hand off without close review (payments, auth, sync, migrations), and how you verify (tests first, analyzer, real devices). Give one example where you caught a real bug in generated code.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>An agent's PR passes all tests. What else do you check?</summary><div><p>Whether the tests test the right thing (not just mocks), lifecycle and async safety, dispose calls, performance on long lists and large images, error and offline states, accessibility, new dependencies, and anything touching money, auth or data deletion. Then run it on a low-end device.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>How would you introduce AI agents to a team safely?</summary><div><p>Start with low-risk work and a shared instructions file. Require the same review and CI for agent PRs as for human ones, keep PRs small, and track defects that escape review. Agree which areas need a human author or a second reviewer, and write that down.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>When would you not use an agent?</summary><div><p>When you don't yet understand the problem well enough to judge the answer, for security-sensitive code without an expert reviewer, and when explaining the context would take longer than writing it. Also when you're learning a concept: write it yourself first.</p></div></details>
+  <details class="qa"><summary><span class="lvl">staff</span>Code is now cheap. What makes a senior engineer valuable?</summary><div><p>Judgment: choosing what to build, designing systems that survive real conditions, spotting risk early, verifying claims with evidence, and helping others work well, including with agents. Output is easy to generate; correct, maintainable, measurable outcomes are not.</p></div></details>
+</section>
+
+<section class="s quiz" id="quiz">
+  <div class="eyebrow">08.</div>
+  <h2>Self-check</h2>
+  <p class="hint" data-quiz-score>0 of 4 right so far</p>
+  <div class="q" data-answer="1"><p class="qt">An agent's method uses <code>context</code> right after an <code>await</code>. What do you ask for?</p>
+    <label><input type="radio"> Wrap it in try/catch</label>
+    <label><input type="radio"> Check <code>if (!mounted) return;</code> before using context</label>
+    <label><input type="radio"> Move it into build()</label>
+    <p class="why">The widget may be gone by the time the await finishes. Using its context then can crash or act on the wrong screen.</p></div>
+  <div class="q" data-answer="2"><p class="qt">What's the strongest part of a brief?</p>
+    <label><input type="radio"> Saying "make it clean and fast"</label>
+    <label><input type="radio"> Asking for the latest packages</label>
+    <label><input type="radio"> Clear acceptance criteria and how to verify them</label>
+    <p class="why">Criteria the agent can check turn "looks done" into "is done".</p></div>
+  <div class="q" data-answer="0"><p class="qt">A <code>FutureBuilder</code> calls <code>api.fetch()</code> directly in <code>future:</code> inside build. The problem?</p>
+    <label><input type="radio"> It starts a new request on every rebuild</label>
+    <label><input type="radio"> It never starts the request</label>
+    <label><input type="radio"> It blocks the UI thread</label>
+    <p class="why">Store the future once (for example in initState) so rebuilds reuse it.</p></div>
+  <div class="q" data-answer="1"><p class="qt">An agent "fixes" a failing test by changing the expected value. You:</p>
+    <label><input type="radio"> Accept it, since the tests pass</label>
+    <label><input type="radio"> Check whether the code or the expectation is wrong, and reject the change if it's the code</label>
+    <label><input type="radio"> Delete the test</label>
+    <p class="why">Tests encode intended behaviour. Changing them to match buggy code hides the bug.</p></div>
+</section>
+
+<div class="done-box">
+  <h3 style="margin-top:0">Finished?</h3>
+  <p>Your progress is saved in this browser only.</p>
+  <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
+  <p style="margin-top:18px">Back to <a href="../">all guides →</a></p>
+</div>
+</main>
+</div>
+
+<footer class="foot"><div class="foot-in"><span>Free to learn and share · by <a href="../../">Hasibul Hasan</a></span><span>From building production apps with agentic workflows</span></div></footer>
+
+<script src="../learn.js"></script>
+<script>
+(function () {
+  'use strict';
+  var store = window.LEARN.store;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  /* ---------- loop ---------- */
+  var loop = [
+    ['Understand', 'Read the code and the ticket yourself first. If you can\'t explain the change in two sentences, the agent can\'t either.'],
+    ['Brief', 'Goal, constraints, files involved, what not to touch, acceptance criteria and how to verify.'],
+    ['Plan', 'Ask for a plan before code. Fix the plan: it\'s ten times cheaper than fixing the diff.'],
+    ['Small diff', 'One concern per change. A 2,000-line diff gets skimmed; a 150-line diff gets reviewed.'],
+    ['Verify', 'Analyzer, tests, then the app on a real, slow device. Try the unhappy paths: offline, rotate, background, kill.'],
+    ['Review', 'Read every line as if a new teammate wrote it. Use the checklist below.'],
+    ['Teach', 'Every mistake you catch twice becomes a rule in the project\'s instructions file.']
+  ];
+  var ld = document.getElementById('loopDemo'), li = 0;
+  ld.querySelector('[data-loop]').innerHTML = loop.map(function (s, i) { return (i ? '<span class="arr">→</span>' : '') + '<span class="st" data-i="' + i + '">' + s[0] + '</span>'; }).join('') + '<span class="arr">↺</span>';
+  function showLoop() {
+    ld.querySelectorAll('.st').forEach(function (e, i) { e.classList.toggle('on', i === li); });
+    ld.querySelector('[data-loop-txt]').innerHTML = '<strong>' + loop[li][0] + ':</strong> ' + loop[li][1];
+    ld.querySelector('[data-loop-i]').textContent = 'step ' + (li + 1) + ' of ' + loop.length;
+  }
+  ld.addEventListener('click', function (e) { if (e.target.closest('[data-act="next"]')) { li = (li + 1) % loop.length; showLoop(); } });
+  showLoop();
+
+  /* ---------- brief builder ---------- */
+  var parts = [
+    ['goal', 'The goal, in one sentence', 'Goal: let cashiers reprint the last receipt from the order screen.'],
+    ['why', 'Why it matters', 'Why: customers ask for a copy; today staff must redo the order.'],
+    ['where', 'Where in the code', 'Where: lib/orders/order_screen.dart and lib/hardware/print_queue.dart.'],
+    ['rules', 'Constraints and rules', 'Rules: reprints must NOT open the cash drawer. Use the existing PrintQueue. No new packages.'],
+    ['accept', 'Acceptance criteria', 'Done when:\n- A "Reprint" button appears on paid orders only\n- Tapping it prints the same receipt with "COPY" at the top\n- Tapping twice quickly prints once'],
+    ['verify', 'How to verify', 'Verify: add a test that a reprint sends no drawer-kick bytes; flutter analyze clean; flutter test passes.'],
+    ['out', 'What not to do', 'Out of scope: don\'t change the receipt layout or the payment flow.'],
+    ['plan', 'Ask for a plan first', 'Before writing code, reply with a short plan and the files you\'ll change.']
+  ];
+  var bd = document.getElementById('briefDemo');
+  var saved = {};
+  try { saved = JSON.parse(store('learn:brief') || '{}'); } catch (e) { saved = {}; }
+  bd.querySelector('[data-brief-checks]').innerHTML = parts.map(function (p) {
+    return '<label class="chk"><input type="checkbox" data-p="' + p[0] + '"' + (saved[p[0]] ? ' checked' : '') + '><span>' + p[1] + '</span></label>';
+  }).join('');
+  function brief() {
+    var on = {};
+    bd.querySelectorAll('[data-p]').forEach(function (c) { on[c.dataset.p] = c.checked; });
+    store('learn:brief', JSON.stringify(on));
+    var lines = parts.filter(function (p) { return on[p[0]]; }).map(function (p) { return p[2]; });
+    var n = lines.length;
+    bd.querySelector('[data-brief-out]').textContent = n ? lines.join('\n\n') : 'Add a reprint button.';
+    bd.querySelector('[data-meter]').style.width = (n / parts.length * 100) + '%';
+    var label = n <= 1 ? 'a wish: expect a guess' : n <= 3 ? 'vague: expect rework' : n <= 5 ? 'decent: expect questions' : n <= 7 ? 'strong' : 'excellent: an agent can deliver this';
+    bd.querySelector('[data-brief-score]').textContent = n + '/' + parts.length + ' · ' + label;
+  }
+  bd.addEventListener('change', brief); brief();
+
+  /* ---------- spot the bug ---------- */
+  var rounds = [
+    { t: 'Saving a form', ask: 'This runs when the user taps Save.', bug: 4,
+      code: ['Future<void> _save() async {', '  setState(() => _saving = true);', '  await repo.save(_form);', '  setState(() => _saving = false);', '  Navigator.of(context).pop();', '}'],
+      why: 'Lines 4 and 5 run after an <code>await</code>. If the user left the screen while saving, the State is unmounted: <code>setState</code> throws and <code>context</code> may point nowhere. Add <code>if (!mounted) return;</code> right after the await. (Line 4 is risky too; we counted either.)', also: [3] },
+    { t: 'Loading a profile', ask: 'A profile screen that rebuilds when the theme or keyboard changes.', bug: 3,
+      code: ['@override', 'Widget build(BuildContext context) {', '  return FutureBuilder<User>(', '    future: api.fetchUser(widget.id),', '    builder: (context, snap) {', '      if (!snap.hasData) return const Spinner();', '      return ProfileView(user: snap.data!);', '    },', '  );', '}'],
+      why: 'Calling <code>api.fetchUser</code> inside build starts a new request on every rebuild: opening the keyboard can fire it again and flash the spinner. Create the future once in <code>initState</code> and pass the stored one.' },
+    { t: 'Live order updates', ask: 'A screen that listens to order changes.', bug: -1, missing: true,
+      code: ['@override', 'void initState() {', '  super.initState();', '  _sub = orders.watch().listen((o) {', '    setState(() => _orders = o);', '  });', '}', '', '// ...the rest of the State class has no dispose()'],
+      why: 'Nothing cancels <code>_sub</code>. After the screen closes, the listener keeps running and calls <code>setState</code> on a dead State, and the screen\'s memory is never freed. Add <code>dispose()</code> with <code>_sub.cancel()</code>. Tap line 4 or the last line to count it.', accept: [3, 8] },
+    { t: 'Retrying an order', ask: 'Sending an order with retries.', bug: 2,
+      code: ['for (var attempt = 0; attempt < 5; attempt++) {', '  try {', '    final key = const Uuid().v4();', '    await api.postOrder(order, idempotencyKey: key);', '    return;', '  } on SocketException {', '    await Future.delayed(backoff(attempt));', '  }', '}'],
+      why: 'A new idempotency key on every attempt means the server sees five different orders. If a response was lost, the customer gets duplicates. Create the key once, with the order, outside the loop.' },
+    { t: 'Order total', ask: 'Calculating the bill.', bug: 0,
+      code: ['double total = 0;', 'for (final line in cart.lines) {', '  total += line.price * line.qty;', '}', 'return total.toStringAsFixed(2);'],
+      why: 'Money in <code>double</code> collects rounding errors (<code>0.1 + 0.2</code> isn\'t exactly <code>0.3</code>), so totals can be off by a paisa and fail to match the server. Use integers in the smallest unit.' },
+    { t: 'Order history', ask: 'A history screen that can have thousands of orders.', bug: 3,
+      code: ['return SingleChildScrollView(', '  child: Column(children: [', '    const Header(),', '    ListView(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),', '      children: orders.map((o) => OrderTile(o)).toList()),', '  ]),', ');'],
+      why: 'A shrink-wrapped list inside a scroll view builds every tile at once, so 5,000 orders means 5,000 widgets and a frozen, memory-hungry screen. Use a <code>CustomScrollView</code> with <code>SliverList</code>, or <code>ListView.builder</code> with the header as its first item.' }
+  ];
+  var gd = document.getElementById('gameDemo'), gi = 0, results = [];
+  function dots() { gd.querySelector('[data-dots]').innerHTML = rounds.map(function (r, i) { return '<i class="' + (results[i] === true ? 'ok' : results[i] === false ? 'no' : i === gi ? 'cur' : '') + '"></i>'; }).join(''); }
+  function round() {
+    var r = rounds[gi];
+    gd.querySelector('[data-g-title]').textContent = 'snippet ' + (gi + 1) + ' of ' + rounds.length + ': ' + r.t;
+    gd.querySelector('[data-g-ask]').textContent = r.ask + ' Which line would you flag?';
+    gd.querySelector('[data-snip]').innerHTML = r.code.map(function (l, i) { return '<button type="button" data-line="' + i + '" data-n="' + (i + 1) + '">' + esc(l || ' ') + '</button>'; }).join('');
+    gd.querySelector('[data-verdict]').innerHTML = '';
+    gd.querySelector('[data-act="gnext"]').hidden = true;
+    dots();
+  }
+  gd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.act === 'gnext') { gi++; if (gi < rounds.length) round(); else finish(); return; }
+    if (b.dataset.line === undefined) return;
+    var r = rounds[gi], pick = Number(b.dataset.line);
+    var good = r.accept ? r.accept.indexOf(pick) >= 0 : (pick === r.bug || (r.also && r.also.indexOf(pick) >= 0));
+    results[gi] = good;
+    var btns = gd.querySelectorAll('[data-line]');
+    btns.forEach(function (x) { x.disabled = true; });
+    var mark = r.accept ? r.accept : [r.bug].concat(r.also || []);
+    mark.forEach(function (m) { if (btns[m]) btns[m].classList.add('hit'); });
+    if (!good) b.classList.add('miss');
+    gd.querySelector('[data-verdict]').innerHTML = '<div class="verdict"><b>' + (good ? 'Caught it.' : 'This one slips past a lot of reviewers.') + '</b> ' + r.why + '</div>';
+    var nx = gd.querySelector('[data-act="gnext"]');
+    nx.hidden = false; nx.textContent = gi < rounds.length - 1 ? 'Next snippet →' : 'See my score →';
+    var score = results.filter(Boolean).length;
+    gd.querySelector('[data-g-score]').textContent = score + ' caught so far';
+    dots();
+  });
+  function finish() {
+    var score = results.filter(Boolean).length;
+    var msg = score === rounds.length ? 'Every bug caught. You review like a senior.' : score >= 4 ? 'Sharp eyes. Read the ones you missed once more.' : 'These are the exact bugs agents make. Read the explanations and play again tomorrow.';
+    gd.querySelector('[data-g-title]').textContent = 'your score: ' + score + ' of ' + rounds.length;
+    gd.querySelector('[data-g-ask]').textContent = msg;
+    gd.querySelector('[data-snip]').innerHTML = '';
+    gd.querySelector('[data-verdict]').innerHTML = '';
+    var nx = gd.querySelector('[data-act="gnext"]');
+    nx.hidden = true;
+    var again = document.createElement('button');
+    again.className = 'b pri'; again.type = 'button'; again.textContent = 'Play again';
+    again.addEventListener('click', function () { gi = 0; results = []; again.remove(); gd.querySelector('[data-g-score]').textContent = ''; round(); });
+    nx.after(again);
+    gi = rounds.length; dots();
+  }
+  round();
+
+  /* ---------- review checklist ---------- */
+  var checks = [
+    'After every await in a State method, is mounted checked before using context or setState?',
+    'Is every controller, subscription, timer and animation disposed?',
+    'Is anything expensive (requests, parsing, big objects) created inside build()?',
+    'Do long lists use builder or sliver lists, and are images decoded at display size?',
+    'What happens offline, on a timeout, and when the server returns an error?',
+    'Are retries safe: idempotency keys made once, with the intent?',
+    'Money and weights in integers, dates and times in the right time zone?',
+    'New permissions declared for each platform, and asked for at the right moment?',
+    'Tap targets at least 48 dp, labels for screen readers, text that scales?',
+    'Any new package or API checked against its real docs and version?',
+    'Do the tests check real behaviour, not just that a mock was called?',
+    'Would I be able to explain every line of this diff to a teammate?'
+  ];
+  var rv = document.querySelector('[data-review]');
+  rv.innerHTML = checks.map(function (c, i) { return '<label class="chk"><input type="checkbox" data-c="' + i + '"' + (store('learn:rv:' + i) === '1' ? ' checked' : '') + '><span>' + esc(c) + '</span></label>'; }).join('');
+  rv.addEventListener('change', function (e) { store('learn:rv:' + e.target.dataset.c, e.target.checked ? '1' : '0'); });
+})();
+</script>
+</body>
+</html>

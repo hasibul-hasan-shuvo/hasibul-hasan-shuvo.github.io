@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile system design interviews · Free guide by Hasibul Hasan</title>
+<meta name="description" content="A step-by-step method for mobile system design interviews, with a full worked design of a chat app client, live demos of pagination, image memory and real-time choices, model answers and a quiz.">
+<meta property="og:title" content="Mobile system design interviews">
+<meta property="og:description" content="A 45-minute method, a full worked design, and demos that show why offset pagination and full-size images break apps. Free guide.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0B1118">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+<style>
+.timeline45 { display: flex; height: 44px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-2); margin: 10px 0; }
+.timeline45 button { border: 0; border-right: 1px solid #0007; color: #06140D; font: 600 12px var(--mono); cursor: pointer; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: filter .2s; min-height: 44px; }
+.timeline45 button[aria-pressed="false"] { filter: saturate(.35) brightness(.6); }
+.phase-card { background: #0E1621; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; animation: pop .25s ease-out; }
+.phase-card h4 { margin: 0 0 6px; font: 600 16px var(--display); color: var(--ink); }
+.phase-card p { margin: 6px 0; font-size: 15px; }
+.feed { display: flex; flex-direction: column; gap: 6px; }
+.post { font: 12.5px var(--mono); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-2); background: #15202C; animation: pop .25s ease-out; }
+.post.new { border-color: var(--blue); color: #9DB8FF; }
+.post.dupe { border-color: var(--red); color: #FFB4B4; background: #2A1A1E; }
+.post.miss { border-style: dashed; color: var(--sub); }
+.arch text { font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: #C7D2DD; }
+.arch .box { fill: #132030; stroke: #2B3A4B; }
+.arch .box.acc { stroke: #6EE7B7; }
+.arch .flow { fill: none; stroke: #6EE7B7; stroke-width: 1.6; stroke-dasharray: 6 6; animation: dash 1.4s linear infinite; }
+.arch .flow.b { stroke: #7DD3FC; } .arch .flow.a { stroke: #F9C784; }
+.mem-bar { height: 26px; border-radius: 8px; background: linear-gradient(90deg, var(--accent), #3FBF8F); transition: width .4s cubic-bezier(.2,.7,.2,1); min-width: 2px; }
+.mem-bar.big { background: linear-gradient(90deg, #F8A1A1, #D97777); }
+.reco { font: 600 20px var(--display); color: var(--accent); margin: 8px 0 2px; animation: pop .25s ease-out; }
+</style>
+</head>
+<body data-guide="mobile-system-design">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
+    <nav aria-label="Site"><a href="../">all guides</a><a href="../../">portfolio</a></nav>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="page">
+<aside class="toc" aria-label="On this page">
+  <p class="toc-h">// on this page</p>
+  <ol>
+    <li><a href="#graded">What's being graded</a></li>
+    <li><a href="#method">The 45-minute method</a></li>
+    <li><a href="#example">Worked design: chat app</a></li>
+    <li><a href="#paging">Pagination, live</a></li>
+    <li><a href="#realtime">Real-time choices</a></li>
+    <li><a href="#images">Images and memory</a></li>
+    <li><a href="#mistakes">Mistakes that sink you</a></li>
+    <li><a href="#interview">Practice questions</a></li>
+    <li><a href="#quiz">Self-check</a></li>
+  </ol>
+</aside>
+
+<main id="main">
+<div class="hero-g">
+  <div class="crumb"><a href="../">learn</a> / mobile-system-design</div>
+  <h1>Mobile system design interviews</h1>
+  <p class="lead">Most system design material is written for backend engineers. Mobile interviews ask something different: how the app behaves on a slow network, a small battery, a killed process and an old phone. Here is a method for the 45 minutes, one complete worked design, and demos of the trade-offs interviewers love to probe.</p>
+  <div class="meta-row"><span class="chip g">senior → staff</span><span class="chip">about 40 min</span><span class="chip">4 live demos</span><span class="chip">any mobile stack</span></div>
+</div>
+
+<section class="s" id="graded">
+  <div class="eyebrow">01.</div>
+  <h2>What's actually being graded</h2>
+  <p>There's no single right design. The interviewer is collecting evidence on a few questions:</p>
+  <ul>
+    <li><strong>Do you clarify before you build?</strong> Scope, users, scale, offline needs.</li>
+    <li><strong>Can you structure the client?</strong> Layers, data flow, where state lives.</li>
+    <li><strong>Do you know the mobile constraints?</strong> Network, battery, memory, background limits, app updates you can't force.</li>
+    <li><strong>Do you name trade-offs?</strong> "I chose X, which costs Y, and I'd revisit it if Z."</li>
+    <li><strong>Can you go deep on one part?</strong> They'll pick something and keep asking "and then what?"</li>
+  </ul>
+  <div class="insight"><p>Saying a trade-off out loud is worth more than picking the "best" option silently. "I'll use cursor pagination because the feed changes while people scroll; offset would show duplicates" earns more credit than the same choice without the reason.</p></div>
+</section>
+
+<section class="s" id="method">
+  <div class="eyebrow">02.</div>
+  <h2>The 45-minute method</h2>
+  <p>Tap a phase to see what to do and say in it.</p>
+  <div class="demo" id="methodDemo">
+    <div class="demo-h"><span class="live">a 45-minute interview, to scale</span><span data-phase-time></span></div>
+    <div class="timeline45" role="group" aria-label="Interview phases" data-tl></div>
+    <div data-phase></div>
+  </div>
+</section>
+
+<section class="s" id="example">
+  <div class="eyebrow">03.</div>
+  <h2>Worked design: the client of a chat app</h2>
+  <p class="hint">Prompt: "Design the mobile app for a messaging product like WhatsApp or Messenger."</p>
+
+  <h3>1. Requirements (5 minutes, out loud)</h3>
+  <div class="cols">
+    <div class="pane"><h4><span>functional</span></h4>
+      <ul style="margin:0;padding-left:18px;font-size:15px"><li>1:1 and group chats</li><li>Send text and images</li><li>Sent, delivered and read ticks</li><li>Message history with scrolling</li><li>Push notifications</li></ul></div>
+    <div class="pane"><h4><span>non-functional</span></h4>
+      <ul style="margin:0;padding-left:18px;font-size:15px"><li>Feels instant: messages appear on send</li><li>Works offline; sends later</li><li>Never loses or duplicates a message</li><li>Light on battery and data</li><li>Smooth on a 3-year-old Android</li></ul></div>
+    <div class="pane"><h4><span>out of scope (say so)</span></h4>
+      <ul style="margin:0;padding-left:18px;font-size:15px"><li>Voice and video calls</li><li>The server's internals</li><li>End-to-end encryption details (mention it, then park it)</li></ul></div>
+  </div>
+
+  <h3>2. Client architecture</h3>
+  <p>The UI only ever reads from the local database. The network layer writes into it. That single rule makes offline, instant sends and history all fall out naturally.</p>
+  <svg class="arch" viewBox="0 0 760 330" role="img" aria-label="Architecture: UI reads from a view model, which observes a repository backed by a local database. A sync engine connects the database to the server over WebSocket and REST. Push notifications wake the sync engine.">
+    <rect class="box acc" x="20" y="30" width="150" height="54" rx="10"/><text x="95" y="62" text-anchor="middle">UI (screens)</text>
+    <rect class="box" x="20" y="138" width="150" height="54" rx="10"/><text x="95" y="170" text-anchor="middle">view model</text>
+    <rect class="box" x="230" y="138" width="160" height="54" rx="10"/><text x="310" y="170" text-anchor="middle">repository</text>
+    <rect class="box acc" x="230" y="252" width="160" height="54" rx="10"/><text x="310" y="276" text-anchor="middle">local database</text><text x="310" y="293" text-anchor="middle" style="fill:#8796A7;font-size:10.5px">messages + outbox</text>
+    <rect class="box" x="450" y="138" width="150" height="54" rx="10"/><text x="525" y="170" text-anchor="middle">sync engine</text>
+    <rect class="box" x="640" y="40" width="104" height="54" rx="10"/><text x="692" y="64" text-anchor="middle">server</text><text x="692" y="81" text-anchor="middle" style="fill:#8796A7;font-size:10.5px">REST + WS</text>
+    <rect class="box" x="640" y="240" width="104" height="54" rx="10"/><text x="692" y="271" text-anchor="middle">push (FCM/APNs)</text>
+    <path class="flow" d="M95 84 V138"/>
+    <path class="flow" d="M170 165 H230"/>
+    <path class="flow" d="M310 192 V252"/>
+    <path class="flow b" d="M390 279 H420 V165 H450"/>
+    <path class="flow b" d="M600 150 C620 120 630 100 640 80"/>
+    <path class="flow a" d="M640 267 C620 230 610 200 600 182"/>
+    <text x="250" y="122" style="fill:#6EE7B7;font-size:10.5px">observe (stream)</text>
+    <text x="440" y="300" style="fill:#7DD3FC;font-size:10.5px">drain outbox / apply changes</text>
+    <text x="600" y="222" style="fill:#F9C784;font-size:10.5px">wake up</text>
+  </svg>
+
+  <h3>3. Data model on the device</h3>
+  <figure class="code"><figcaption>local tables</figcaption><pre><code>conversation(id, title, last_message_preview, unread_count, updated_seq)
+
+message(
+  client_id   TEXT PRIMARY KEY,   -- made on the phone: also the idempotency key
+  server_id   TEXT NULL,          -- filled in when the server accepts it
+  conversation_id TEXT,
+  server_seq  INTEGER NULL,       -- ordering comes from the server, not the clock
+  sender_id, body, media_url, local_media_path,
+  status      TEXT,               -- sending | sent | delivered | read | failed
+  created_at_device INTEGER       -- only for showing "sending..." time
+)
+
+outbox(id, kind, payload, attempts, next_try_at)
+sync_state(conversation_id, last_seq)   -- cursor for catching up</code></pre></figure>
+
+  <h3>4. Sending a message, step by step</h3>
+  <ol>
+    <li>Insert the message with status <code>sending</code> and a new <code>client_id</code>, plus an outbox row, in one transaction. The bubble appears instantly with a clock icon.</li>
+    <li>The sync engine sends it over the WebSocket if connected, or REST if not, with <code>client_id</code> as the idempotency key.</li>
+    <li>The server replies with <code>server_id</code> and <code>server_seq</code>. Update the row to <code>sent</code> and delete the outbox row.</li>
+    <li>Delivered and read receipts arrive as events and update <code>status</code>. Only move forward: never from <code>read</code> back to <code>delivered</code>.</li>
+    <li>Images: upload the file first (resumable), then send the message with the media URL. Show the local file while it uploads.</li>
+  </ol>
+  <p>This is the outbox pattern from the <a href="../offline-first-sync/">offline-first sync guide</a>; try its live demo to see why the key matters.</p>
+
+  <h3>5. Staying in sync</h3>
+  <ul>
+    <li><strong>App in foreground:</strong> one WebSocket for live events, with heartbeats and reconnect with backoff.</li>
+    <li><strong>App opens after a while:</strong> ask "what's new since <code>last_seq</code>?" per conversation, in pages.</li>
+    <li><strong>App in background:</strong> you can't keep a socket open. A push notification shows the message and can trigger a short catch-up.</li>
+    <li><strong>Ordering:</strong> sort by <code>server_seq</code>; pending messages stay at the bottom until they get one.</li>
+  </ul>
+
+  <h3>6. What I'd measure</h3>
+  <p>Time from tap to "sent" tick, share of messages that needed a retry, messages stuck in <code>sending</code> over a minute, crash-free sessions, and cold start time on low-end devices. Roll out risky changes behind a remote flag, because you can't force users to update.</p>
+  <div class="insight"><p>Interviewers often end with "the app is slow on old phones, what do you look at?" Have an answer ready: list virtualisation, decoding images at display size, avoiding work on the UI thread during scroll, database queries with indexes on <code>(conversation_id, server_seq)</code>, and loading only the last 50 messages on open.</p></div>
+</section>
+
+<section class="s" id="paging">
+  <div class="eyebrow">04.</div>
+  <h2>Pagination, live: why offset breaks feeds</h2>
+  <p>Load page 1, then let new posts arrive, then load page 2. With <strong>offset</strong> pagination ("skip 5, take 5") the new posts push old ones down, so you see some twice. With a <strong>cursor</strong> ("5 posts older than post #20") you never do.</p>
+  <div class="demo" id="pageDemo">
+    <div class="demo-h"><span class="live">a feed that changes while you scroll</span><span data-pg-stat></span></div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="Pagination type"><button type="button" data-pg="offset" aria-pressed="true">offset</button><button type="button" data-pg="cursor" aria-pressed="false">cursor</button></span>
+      <button class="b" type="button" data-act="p1">1. Load page 1</button>
+      <button class="b" type="button" data-act="new">2. Three new posts arrive</button>
+      <button class="b" type="button" data-act="p2">3. Load page 2</button>
+      <button class="b" type="button" data-act="reset">Reset</button>
+    </div>
+    <div class="cols">
+      <div class="pane"><h4><span>server (newest first)</span></h4><div class="feed" data-srv></div></div>
+      <div class="pane"><h4><span>what the user sees</span></h4><div class="feed" data-seen></div></div>
+    </div>
+    <p class="hint" data-req></p>
+  </div>
+</section>
+
+<section class="s" id="realtime">
+  <div class="eyebrow">05.</div>
+  <h2>Real-time: pick the transport</h2>
+  <p>Answer three questions and see what fits. Then read why.</p>
+  <div class="demo" id="rtDemo">
+    <div class="demo-h"><span class="live">transport picker</span></div>
+    <div class="ctl" style="flex-direction:column;align-items:flex-start;gap:10px">
+      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="often"> Updates arrive many times a minute</label>
+      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="two"> The client also sends a lot (typing, presence)</label>
+      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="bg"> The user must hear about it with the app closed</label>
+    </div>
+    <div class="reco" data-reco aria-live="polite"></div>
+    <p data-why style="margin-top:4px"></p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Good for</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Polling</td><td>Rare updates, simple backends</td><td>Wasted requests and battery; slow to notice changes</td></tr>
+      <tr><td>Server-Sent Events</td><td>One-way live updates (scores, order status)</td><td>One direction only; must reconnect after drops</td></tr>
+      <tr><td>WebSocket</td><td>Chat, collaboration, two-way traffic</td><td>Connection state to manage; servers must hold many connections</td></tr>
+      <tr><td>Push notification</td><td>Reaching a closed or background app</td><td>Not guaranteed or instant; small payloads; user can turn it off</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="s" id="images">
+  <div class="eyebrow">06.</div>
+  <h2>Images and memory: the number nobody calculates</h2>
+  <p>A JPEG file might be 300 KB on disk, but on screen it's decoded into raw pixels: <strong>width × height × 4 bytes</strong>. Drag the sliders.</p>
+  <div class="demo" id="memDemo">
+    <div class="demo-h"><span class="live">decoded image memory</span><span data-mem-out></span></div>
+    <div class="ctl" style="gap:18px">
+      <label class="f">photo: <span data-mv="px"></span> <select data-m="px"><option value="4000x3000">12 MP phone photo (4000 × 3000)</option><option value="1920x1080">Full HD (1920 × 1080)</option><option value="1080x1080">1080 square</option></select></label>
+      <label class="f">thumbnails on screen: <span data-mv="count"></span> <input type="range" min="1" max="60" value="20" data-m="count"></label>
+      <label class="f">thumbnail size: <span data-mv="dp"></span> dp <input type="range" min="48" max="400" value="120" data-m="dp"></label>
+      <label class="f">screen density: <span data-mv="dpr"></span>× <input type="range" min="1" max="4" step="0.5" value="3" data-m="dpr"></label>
+    </div>
+    <p class="hint" style="margin:10px 0 4px">decoded at full size</p>
+    <div class="mem-bar big" data-bar-full></div><p class="hint" data-full-txt style="margin:4px 0 12px"></p>
+    <p class="hint" style="margin:0 0 4px">decoded at display size</p>
+    <div class="mem-bar" data-bar-fit></div><p class="hint" data-fit-txt style="margin:4px 0 0"></p>
+  </div>
+  <p>In Flutter, pass <code>cacheWidth</code> (or <code>cacheHeight</code>) to <code>Image.network</code> or <code>Image.file</code>, set to the display size times the device pixel ratio. On Android, Glide and Coil resize to the view for you; on iOS, downsample with Image I/O before showing large photos.</p>
+  <figure class="code"><figcaption>Flutter: decode at the size you show</figcaption><pre><code>final dpr = MediaQuery.devicePixelRatioOf(context);
+Image.network(
+  url,
+  width: 120,
+  height: 120,
+  fit: BoxFit.cover,
+  cacheWidth: (120 * dpr).round(), // decode about 360 px wide, not 4000
+);</code></pre></figure>
+</section>
+
+<section class="s" id="mistakes">
+  <div class="eyebrow">07.</div>
+  <h2>Mistakes that sink an otherwise good answer</h2>
+  <ul>
+    <li><strong>Designing the backend.</strong> A little server context is fine, but a mobile round wants the client. Ask if unsure.</li>
+    <li><strong>Forgetting the app gets killed.</strong> Anything held only in memory is lost. Say where state survives.</li>
+    <li><strong>Assuming everyone updates.</strong> Old app versions will hit your API for years. Version the API and use remote flags.</li>
+    <li><strong>Trusting device time.</strong> Order by server sequence, not by the phone's clock.</li>
+    <li><strong>"We'll add offline later."</strong> Offline changes the data model. Decide it in the first ten minutes.</li>
+    <li><strong>No numbers.</strong> Even rough ones help: "50 messages per screen, about 1 KB each, so a page is around 50 KB".</li>
+  </ul>
+</section>
+
+<section class="s" id="interview">
+  <div class="eyebrow">08.</div>
+  <h2>Practice questions</h2>
+  <p class="hint">Try the full method on each, then open the key points.</p>
+  <details class="qa"><summary><span class="lvl">senior</span>Design an Instagram-style photo feed.</summary><div><ul><li>Cursor pagination, prefetch the next page at about 70% scroll.</li><li>Decode images at display size; memory and disk caches with limits.</li><li>Likes are optimistic, sent as operations through an outbox.</li><li>Uploads are resumable and continue in a background task; show local copy meanwhile.</li><li>Measure scroll jank, time to first image, and upload success.</li></ul></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>Design a ride-hailing passenger app's live map.</summary><div><ul><li>WebSocket or SSE for the driver's position, throttled to about once a second.</li><li>Animate between points on the client so the car moves smoothly.</li><li>Background: push for "driver arrived"; don't keep GPS on when not needed.</li><li>Trip state machine on the server; the app renders whatever state it's told and recovers after a restart.</li></ul></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>Design an offline-first POS app for a busy venue.</summary><div><ul><li>Local database is the source of truth; orders and payments through an idempotent outbox.</li><li>Menu and prices pulled with a cursor; apply atomically so a half-updated menu never shows.</li><li>Hardware behind interfaces with per-device queues (see the <a href="../pos-hardware/">POS hardware guide</a>).</li><li>Payment intents saved before sending; look up on timeout, never re-charge.</li><li>Measure the age of the oldest unsynced order per device.</li></ul></div></details>
+  <details class="qa"><summary><span class="lvl">mid</span>How would you design a file download manager?</summary><div><ul><li>A queue in the local database, so downloads survive restarts.</li><li>Range requests to resume, checksum to verify, temp file then rename.</li><li>Platform background APIs (WorkManager on Android, background URLSession on iOS) instead of your own long-running loop.</li><li>Limit concurrency and respect metered connections.</li></ul></div></details>
+  <details class="qa"><summary><span class="lvl">staff</span>The same feature must ship on iOS, Android and web. How do you keep behaviour consistent?</summary><div><ul><li>Push business rules to the server where possible; clients render state.</li><li>Shared API contract with generated models and contract tests.</li><li>Feature flags with the same keys everywhere; one analytics event schema.</li><li>If code is shared (Flutter, KMP), share domain and data layers, keep platform UI where it matters.</li></ul></div></details>
+</section>
+
+<section class="s quiz" id="quiz">
+  <div class="eyebrow">09.</div>
+  <h2>Self-check</h2>
+  <p class="hint" data-quiz-score>0 of 5 right so far</p>
+  <div class="q" data-answer="1"><p class="qt">What should the UI read messages from?</p>
+    <label><input type="radio"> Straight from the API response</label>
+    <label><input type="radio"> The local database, which the network layer updates</label>
+    <label><input type="radio"> An in-memory list in the view model only</label>
+    <p class="why">Reading from the local database gives instant sends, offline history and survival across restarts.</p></div>
+  <div class="q" data-answer="2"><p class="qt">A feed gets new posts while users scroll. Which pagination?</p>
+    <label><input type="radio"> Offset and limit</label>
+    <label><input type="radio"> Page numbers</label>
+    <label><input type="radio"> A cursor such as "older than post X"</label>
+    <p class="why">A cursor is anchored to an item, so inserts at the top don't shift what comes next.</p></div>
+  <div class="q" data-answer="0"><p class="qt">Roughly how much memory does a decoded 4000 × 3000 photo use?</p>
+    <label><input type="radio"> About 48 MB</label>
+    <label><input type="radio"> About 3 MB</label>
+    <label><input type="radio"> The same as its file size</label>
+    <p class="why">4000 × 3000 × 4 bytes = 48,000,000 bytes. The file size is compressed; the screen needs raw pixels.</p></div>
+  <div class="q" data-answer="1"><p class="qt">How should the app learn about a new message while it's closed?</p>
+    <label><input type="radio"> Keep a WebSocket open in the background</label>
+    <label><input type="radio"> A push notification, then a short catch-up sync</label>
+    <label><input type="radio"> Poll every 10 seconds</label>
+    <p class="why">Mobile platforms don't let you hold sockets in the background, and polling drains battery.</p></div>
+  <div class="q" data-answer="2"><p class="qt">Messages from two people arrive out of order. What decides the order on screen?</p>
+    <label><input type="radio"> Each sender's device time</label>
+    <label><input type="radio"> The order they arrived on this phone</label>
+    <label><input type="radio"> A sequence number assigned by the server</label>
+    <p class="why">Device clocks differ and arrival order depends on the network. The server's sequence is the shared truth.</p></div>
+</section>
+
+<div class="done-box">
+  <h3 style="margin-top:0">Finished?</h3>
+  <p>Your progress is saved in this browser only.</p>
+  <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
+  <p style="margin-top:18px">Next: <a href="../mobile-to-full-stack/">Mobile to full-stack engineer →</a></p>
+</div>
+</main>
+</div>
+
+<footer class="foot"><div class="foot-in"><span>Free to learn and share · by <a href="../../">Hasibul Hasan</a></span><span>Senior mobile engineer</span></div></footer>
+
+<script src="../learn.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* ---------- method ---------- */
+  var phases = [
+    { name: 'Clarify', min: 5, col: '#6EE7B7', what: 'Ask about users, core features, scale, offline needs, and which platforms. Agree what is out of scope.', say: '"Before I design, can I check three things: must it work offline, how big can a conversation get, and is this one platform or both?"', signal: 'You scope before you build.' },
+    { name: 'Core flows + API', min: 7, col: '#7DD3FC', what: 'List the 2–3 most important user flows. Sketch the endpoints or events the app needs for each.', say: '"Sending a message needs POST /messages with a client id, and a live event for incoming ones."', signal: 'You think from the user\'s actions inward.' },
+    { name: 'Client architecture', min: 10, col: '#C4B5FD', what: 'Draw layers: UI, state, repository, local storage, network, background work. Show where data flows and where state lives.', say: '"The UI only reads from the local database. The network layer writes into it."', signal: 'Clear boundaries and a single source of truth.' },
+    { name: 'Deep dive', min: 13, col: '#F9C784', what: 'Go deep on the hardest part: offline sync, pagination, media, real-time, or security. Let the interviewer steer, and offer a choice.', say: '"I could go deeper on sync and conflicts, or on media upload. Which is more useful?"', signal: 'Real depth and honest trade-offs.' },
+    { name: 'Performance + quality', min: 6, col: '#FF7B9C', what: 'Startup time, scroll, memory, battery, data use. Then testing, monitoring, crash reporting and rollout with flags.', say: '"I\'d track time to first message and stuck-in-sending counts, and roll this out to 5% behind a flag."', signal: 'You ship and operate, not just design.' },
+    { name: 'Wrap up', min: 4, col: '#79C0FF', what: 'Summarise the design in a minute, name its weakest point, and what you\'d do with more time.', say: '"The weak spot is group read receipts at scale. With more time I\'d batch them."', signal: 'Self-awareness and communication.' }
+  ];
+  var md = document.getElementById('methodDemo');
+  var tl = md.querySelector('[data-tl]');
+  tl.innerHTML = phases.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '" style="flex:' + p.min + ';background:' + p.col + '">' + p.name + '</button>'; }).join('');
+  function showPhase(i) {
+    var p = phases[i], start = phases.slice(0, i).reduce(function (a, x) { return a + x.min; }, 0);
+    tl.querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    md.querySelector('[data-phase-time]').textContent = 'minute ' + start + ' to ' + (start + p.min);
+    md.querySelector('[data-phase]').innerHTML = '<div class="phase-card"><h4>' + p.name + ' · ' + p.min + ' min</h4><p>' + p.what + '</p><p><strong>Sounds like:</strong> ' + p.say + '</p><p class="hint">// what it shows: ' + p.signal + '</p></div>';
+  }
+  tl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showPhase(Number(b.dataset.i)); });
+  showPhase(0);
+
+  /* ---------- pagination ---------- */
+  var pd = document.getElementById('pageDemo');
+  var mode = 'offset', server, seen, nextId, loaded1;
+  function resetP() { server = []; for (var i = 20; i >= 1; i--) server.push(i); nextId = 21; seen = []; loaded1 = false; renderP(); pd.querySelector('[data-req]').textContent = ''; }
+  function renderP() {
+    pd.querySelector('[data-srv]').innerHTML = server.slice(0, 13).map(function (id) { return '<div class="post' + (id >= 21 ? ' new' : '') + '">post #' + id + (id >= 21 ? ' · new' : '') + '</div>'; }).join('');
+    var counts = {};
+    seen.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+    var dup = 0;
+    pd.querySelector('[data-seen]').innerHTML = seen.map(function (id, i) {
+      var isDup = seen.indexOf(id) !== i;
+      if (isDup) dup++;
+      return '<div class="post' + (isDup ? ' dupe' : '') + '">post #' + id + (isDup ? ' · shown twice' : '') + '</div>';
+    }).join('') || '<p class="hint">Nothing loaded</p>';
+    pd.querySelector('[data-pg-stat]').textContent = seen.length ? (dup ? dup + ' duplicates on screen' : 'no duplicates') : '';
+  }
+  pd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var req = pd.querySelector('[data-req]');
+    if (b.dataset.pg) { mode = b.dataset.pg; pd.querySelectorAll('[data-pg]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); resetP(); }
+    if (b.dataset.act === 'reset') resetP();
+    if (b.dataset.act === 'p1') { seen = server.slice(0, 5); loaded1 = true; req.textContent = mode === 'offset' ? 'GET /feed?offset=0&limit=5' : 'GET /feed?limit=5'; renderP(); }
+    if (b.dataset.act === 'new') { for (var i = 0; i < 3; i++) server.unshift(nextId++); req.textContent = '3 posts were added at the top on the server'; renderP(); }
+    if (b.dataset.act === 'p2') {
+      if (!loaded1) { req.textContent = 'Load page 1 first'; return; }
+      var page;
+      if (mode === 'offset') { page = server.slice(5, 10); req.textContent = 'GET /feed?offset=5&limit=5 → skips 5 from the NEW top'; }
+      else { var lastSeen = seen[seen.length - 1]; var idx = server.indexOf(lastSeen); page = server.slice(idx + 1, idx + 6); req.textContent = 'GET /feed?before=' + lastSeen + '&limit=5 → anchored to the last post you saw'; }
+      seen = seen.concat(page); renderP();
+    }
+  });
+  resetP();
+
+  /* ---------- transport ---------- */
+  var rd = document.getElementById('rtDemo');
+  function rt() {
+    var v = {}; rd.querySelectorAll('[data-rt]').forEach(function (c) { v[c.dataset.rt] = c.checked; });
+    var reco, why;
+    if (v.two) { reco = 'WebSocket'; why = 'Two-way, frequent traffic (typing, presence, messages) needs one long-lived connection.'; }
+    else if (v.often) { reco = 'Server-Sent Events (or WebSocket)'; why = 'Frequent one-way updates. SSE is simpler and works over plain HTTP; WebSocket if you already run one.'; }
+    else { reco = 'Polling, or fetch on screen open'; why = 'Rare updates don\'t justify a held connection. Refresh when the user opens the screen and on pull-to-refresh.'; }
+    if (v.bg) { reco += ' + push notifications'; why += ' Closed apps can\'t hold a connection, so add push for anything the user must hear about, then catch up when the app opens.'; }
+    rd.querySelector('[data-reco]').textContent = reco;
+    rd.querySelector('[data-why]').textContent = why;
+  }
+  rd.addEventListener('change', rt); rt();
+
+  /* ---------- image memory ---------- */
+  var mm = document.getElementById('memDemo');
+  function mb(b) { return b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : (b / 1e6).toFixed(1) + ' MB'; }
+  function mem() {
+    var v = {};
+    mm.querySelectorAll('[data-m]').forEach(function (i) { v[i.dataset.m] = i.value; var o = mm.querySelector('[data-mv="' + i.dataset.m + '"]'); if (o && i.tagName !== 'SELECT') o.textContent = i.value; });
+    var wh = v.px.split('x').map(Number);
+    var count = Number(v.count), side = Number(v.dp) * Number(v.dpr);
+    var full = wh[0] * wh[1] * 4 * count;
+    var ratio = Math.min(1, side / Math.min(wh[0], wh[1]));
+    var fit = Math.round(wh[0] * ratio) * Math.round(wh[1] * ratio) * 4 * count;
+    var max = Math.max(full, 1);
+    mm.querySelector('[data-bar-full]').style.width = '100%';
+    mm.querySelector('[data-bar-fit]').style.width = Math.max(0.5, fit / max * 100) + '%';
+    mm.querySelector('[data-full-txt]').textContent = count + ' × ' + wh[0] + ' × ' + wh[1] + ' × 4 bytes = ' + mb(full);
+    mm.querySelector('[data-fit-txt]').textContent = 'decoded to about ' + Math.round(wh[0] * ratio) + ' × ' + Math.round(wh[1] * ratio) + ' px each = ' + mb(fit);
+    mm.querySelector('[data-mem-out]').textContent = (full / Math.max(fit, 1)).toFixed(0) + '× less memory';
+  }
+  mm.addEventListener('input', mem); mm.addEventListener('change', mem); mem();
+})();
+</script>
+</body>
+</html>

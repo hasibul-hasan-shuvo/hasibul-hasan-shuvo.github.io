@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline-first sync that survives the rush · Free guide by Hasibul Hasan</title>
+<meta name="description" content="A hands-on guide to offline-first sync for mobile apps: the outbox pattern, idempotency keys, retries with jitter, conflicts and pull sync, with live demos, Flutter code and interview questions.">
+<meta property="og:title" content="Offline-first sync that survives the rush">
+<meta property="og:description" content="Cut the network in a live demo and watch the outbox, retries and conflicts play out. Free guide for mobile engineers.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0B1118">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+</head>
+<body data-guide="offline-first-sync">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
+    <nav aria-label="Site"><a href="../">all guides</a><a href="../../">portfolio</a></nav>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="page">
+<aside class="toc" aria-label="On this page">
+  <p class="toc-h">// on this page</p>
+  <ol>
+    <li><a href="#why">Why online-first breaks</a></li>
+    <li><a href="#model">The mental model</a></li>
+    <li><a href="#outbox">The outbox, live</a></li>
+    <li><a href="#retry">Retries and jitter</a></li>
+    <li><a href="#conflicts">Conflicts</a></li>
+    <li><a href="#pull">Pulling changes</a></li>
+    <li><a href="#flutter">Flutter code</a></li>
+    <li><a href="#test">Testing the ugly cases</a></li>
+    <li><a href="#interview">Interview questions</a></li>
+    <li><a href="#quiz">Self-check</a></li>
+  </ol>
+</aside>
+
+<main id="main">
+<div class="hero-g">
+  <div class="crumb"><a href="../">learn</a> / offline-first-sync</div>
+  <h1>Offline-first sync that survives the rush</h1>
+  <p class="lead">At a stadium at half-time, a till takes an order every few seconds and the Wi-Fi drops every few minutes. This guide shows how to build sync that never loses an order and never sends one twice. Every idea comes with a live demo you can break.</p>
+  <div class="meta-row"><span class="chip g">intermediate → senior</span><span class="chip">about 35 min</span><span class="chip">3 live demos</span><span class="chip">Flutter / Dart</span></div>
+</div>
+
+<section class="s" id="why">
+  <div class="eyebrow">01.</div>
+  <h2>Why online-first breaks at the counter</h2>
+  <p>Most apps are written <strong>online-first</strong>: tap a button, call the API, wait, then update the screen. That works on office Wi-Fi. It fails exactly when the business needs it most, because busy places have the worst networks: thousands of phones fighting for the same access points.</p>
+  <p>When the request hangs, the cashier sees a spinner, the queue grows, and someone taps the button again. Now you have two problems: a slow screen and, possibly, a duplicate order.</p>
+  <div class="insight"><p>Offline-first is not a feature for "when there's no internet". It's a design for <strong>bad</strong> internet, which is far more common than no internet. A connection that is up but slow, or that drops the response after the server already did the work, is the hard case.</p></div>
+</section>
+
+<section class="s" id="model">
+  <div class="eyebrow">02.</div>
+  <h2>The mental model: the phone is the source of truth for the screen</h2>
+  <p>Flip the flow around. The UI never waits for the network:</p>
+  <ol>
+    <li><strong>Write locally first.</strong> The order goes into the local database, and the screen updates from there, instantly.</li>
+    <li><strong>Record the intent.</strong> In the <em>same transaction</em>, add a row to an <code>outbox</code> table: "send this order to the server".</li>
+    <li><strong>Replicate in the background.</strong> A worker drains the outbox whenever it can, retrying until the server says yes.</li>
+    <li><strong>Pull the rest.</strong> Separately, the app pulls changes made elsewhere (menu, prices, other tills) and merges them locally.</li>
+  </ol>
+  <figure class="code"><figcaption>the shape of it</figcaption><pre><code>  tap ──▶ [ local DB ] ──▶ UI updates now
+              │
+              └── same transaction ──▶ [ outbox ] ──▶ worker ──▶ server
+                                                     ▲   │
+                                       retry later ──┘   └── delete row on 2xx</code></pre></figure>
+  <div class="insight"><p>The rule that makes this safe is boring and absolute: <strong>the outbox row is deleted only after the server confirms</strong>. If the app is killed, the phone reboots or the battery dies mid-request, the row is still there and gets sent again. That gives you <em>at-least-once</em> delivery. The next section turns "at least once" into "exactly once, as far as anyone can tell".</p></div>
+</section>
+
+<section class="s" id="outbox">
+  <div class="eyebrow">03.</div>
+  <h2>The outbox, live: break the network and watch</h2>
+  <p>Take orders, then switch the network to <strong>flaky</strong>. In flaky mode, some requests fail outright and some reach the server but the <em>response</em> is lost, so the phone thinks it failed. Then turn idempotency keys off and see what happens to the server.</p>
+
+  <div class="demo" id="outboxDemo">
+    <div class="demo-h"><span class="live">outbox simulator</span><span>each order: local write → outbox → worker → server</span></div>
+    <div class="ctl">
+      <button class="b pri" type="button" data-act="order">+ Take an order</button>
+      <button class="b" type="button" data-act="burst">+ Rush of 5</button>
+      <span class="seg" role="group" aria-label="Network">
+        <button type="button" data-net="online" aria-pressed="true">online</button>
+        <button type="button" data-net="flaky" aria-pressed="false">flaky</button>
+        <button type="button" data-net="offline" aria-pressed="false">offline</button>
+      </span>
+      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-keys checked> idempotency keys</label>
+      <button class="b" type="button" data-act="reset">Reset</button>
+    </div>
+    <div class="stat-row" aria-live="polite">
+      <div class="stat"><b data-s="local">0</b>orders on the till</div>
+      <div class="stat"><b data-s="pending">0</b>waiting in outbox</div>
+      <div class="stat good"><b data-s="server">0</b>orders on server</div>
+      <div class="stat good"><b data-s="dedup">0</b>duplicates stopped</div>
+      <div class="stat bad"><b data-s="dupes">0</b>duplicate orders</div>
+    </div>
+    <div class="cols">
+      <div class="pane"><h4><span>till · local DB</span><span>instant</span></h4><div data-pane="local"></div></div>
+      <div class="pane"><h4><span>outbox</span><span data-net-label>online</span></h4><div data-pane="outbox"></div></div>
+      <div class="pane"><h4><span>server</span><span>unique on key</span></h4><div data-pane="server"></div></div>
+    </div>
+    <p class="hint" style="margin:12px 0 6px">worker log</p>
+    <div class="log" data-log aria-live="polite"></div>
+  </div>
+
+  <h3>What you just saw</h3>
+  <ul>
+    <li>The till count goes up <strong>immediately</strong>, whatever the network does. The cashier never waits.</li>
+    <li>With keys on, a lost response leads to a retry, and the server answers "already have it". The order exists once.</li>
+    <li>With keys off, the same retry creates a <strong>second order</strong>. In a payments flow, that's a second charge.</li>
+  </ul>
+  <h3>Idempotency keys, properly</h3>
+  <p>The phone generates a unique key (a UUID) <strong>when the order is created</strong>, stores it with the outbox row, and sends it on every attempt. The server keeps a unique index on that key. A repeat is answered with the original result instead of doing the work again.</p>
+  <figure class="code"><figcaption>server side (PostgreSQL)</figcaption><pre><code>CREATE UNIQUE INDEX orders_idem ON orders (idempotency_key);
+
+INSERT INTO orders (idempotency_key, till_id, total_cents, payload)
+VALUES ($1, $2, $3, $4)
+ON CONFLICT (idempotency_key) DO NOTHING;
+
+-- then return the stored order either way
+SELECT id, status FROM orders WHERE idempotency_key = $1;</code></pre></figure>
+  <div class="warn"><p>Generate the key when the <em>intent</em> is created, never inside the retry loop. A new key per attempt defeats the whole point, and it's the most common bug in real code reviews.</p></div>
+</section>
+
+<section class="s" id="retry">
+  <div class="eyebrow">04.</div>
+  <h2>Retries: back off, and add jitter</h2>
+  <p>When the network comes back, every till retries. If they all retry on the same schedule, they hit the server in waves, it falls over again, and the outage lasts longer. This is the <strong>thundering herd</strong>.</p>
+  <p>The fix is <strong>exponential backoff</strong> (wait 1s, 2s, 4s, 8s…) plus <strong>jitter</strong> (pick a random wait between zero and that number). Compare the three strategies for 40 tills reconnecting at once:</p>
+
+  <div class="demo" id="jitterDemo">
+    <div class="demo-h"><span class="live">40 tills retrying after an outage</span><span data-peak></span></div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="Retry strategy">
+        <button type="button" data-strat="fixed" aria-pressed="false">fixed 1s</button>
+        <button type="button" data-strat="exp" aria-pressed="false">exponential</button>
+        <button type="button" data-strat="jitter" aria-pressed="true">exponential + jitter</button>
+      </span>
+      <button class="b" type="button" data-act="rerun">Run again</button>
+    </div>
+    <svg data-chart viewBox="0 0 640 220" role="img" aria-label="Requests per quarter second over 16 seconds" style="width:100%;height:auto;display:block"></svg>
+    <p class="hint" style="margin:8px 0 0">bars = requests hitting the server per 250 ms · first 16 seconds · 5 attempts per till</p>
+  </div>
+  <p>Fixed and plain exponential retries stack up into tall spikes, because every till does the same arithmetic. Jitter spreads the same number of requests into a low, even line the server can absorb.</p>
+  <div class="insight"><p>Also listen to the server. If it sends <code>429</code> or <code>503</code> with a <code>Retry-After</code> header, wait at least that long. And don't retry a <code>400</code> or <code>422</code> at all: the request is wrong, and sending it again will be wrong again. Park it as "needs attention" so it doesn't block everything behind it.</p></div>
+</section>
+
+<section class="s" id="conflicts">
+  <div class="eyebrow">05.</div>
+  <h2>Conflicts: sync what happened, not what it looks like now</h2>
+  <p>Two tills are offline. The stock of Cola is 10. Till A sells 3, till B sells 4. They reconnect. What should the server say?</p>
+  <div class="demo" id="conflictDemo">
+    <div class="demo-h"><span class="live">two tills, one stock count</span><span>truth: 10 − 3 − 4 = 3</span></div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="What the till sends">
+        <button type="button" data-mode="state" aria-pressed="true">send new value</button>
+        <button type="button" data-mode="op" aria-pressed="false">send the change</button>
+      </span>
+      <button class="b pri" type="button" data-act="sync">Reconnect both tills</button>
+    </div>
+    <div class="cols">
+      <div class="pane"><h4><span>till A</span><span>sold 3</span></h4><div data-till="a"></div></div>
+      <div class="pane"><h4><span>till B</span><span>sold 4</span></h4><div data-till="b"></div></div>
+      <div class="pane"><h4><span>server</span><span>stock</span></h4><div data-srv></div></div>
+    </div>
+    <div class="log" data-log style="margin-top:12px"></div>
+  </div>
+  <p>Sending the <strong>new value</strong> ("stock is now 7") is last-write-wins: whichever till arrives second silently erases the other's sales. Sending the <strong>change</strong> ("sold 3") lets the server apply both, in any order, and land on the truth.</p>
+  <h3>Pick a strategy per field, not per app</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Kind of data</th><th>Strategy</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Counters and balances</td><td>Send operations (increment, decrement)</td><td>Stock, loyalty points, cash in drawer</td></tr>
+      <tr><td>Simple settings</td><td>Last write wins, per field, using server order</td><td>Item name, printer IP</td></tr>
+      <tr><td>Append-only records</td><td>No conflict possible: just insert</td><td>Orders, payments, audit log</td></tr>
+      <tr><td>Rich documents</td><td>CRDTs or ask the user</td><td>Shared notes, a menu being edited by two managers</td></tr>
+      <tr><td>Business rules</td><td>Server decides, client shows the outcome</td><td>Selling the last ticket twice: one sale gets refunded</td></tr>
+    </tbody>
+  </table></div>
+  <div class="insight"><p><strong>Don't trust device clocks for ordering.</strong> Phones drift, users change the time, and time zones get set wrong. Use a sequence number the server assigns when it accepts a change, or a hybrid logical clock if devices must order events among themselves. Keep the device time only as a "what the user saw" label.</p></div>
+</section>
+
+<section class="s" id="pull">
+  <div class="eyebrow">06.</div>
+  <h2>Pulling changes: cursors and tombstones</h2>
+  <p>The outbox pushes your changes up. You also need everyone else's changes down. Don't download everything each time. Ask the server for changes since a <strong>cursor</strong> you saved last time:</p>
+  <figure class="code"><figcaption>pull protocol</figcaption><pre><code>GET /changes?since=8812&amp;limit=500
+
+{
+  "changes": [
+    { "seq": 8813, "type": "item",  "op": "upsert", "data": { "id": "cola", "price": 120 } },
+    { "seq": 8814, "type": "item",  "op": "delete", "id": "old-burger" }
+  ],
+  "next": 8814,
+  "hasMore": false
+}</code></pre></figure>
+  <ul>
+    <li><strong>Save the cursor in the same transaction</strong> as the changes you applied. Otherwise a crash between the two either skips changes or applies them twice.</li>
+    <li><strong>Deletes need tombstones.</strong> If the server simply removes a row, a client asking "what changed?" never hears about it. Keep a small "deleted" record for a while.</li>
+    <li><strong>Push before you pull</strong>, so your own pending edits aren't overwritten by an older server copy.</li>
+  </ul>
+</section>
+
+<section class="s" id="flutter">
+  <div class="eyebrow">07.</div>
+  <h2>The Flutter side, in plain Dart</h2>
+  <p>This uses <code>sqflite</code> and <code>http</code>, but the pattern is the same with Drift, Isar or Hive. Step one: the order and its outbox row are written in <strong>one transaction</strong>.</p>
+  <figure class="code"><figcaption>lib/orders/order_repository.dart</figcaption><pre><code>import 'dart:convert';
+import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
+
+class OrderRepository {
+  OrderRepository(this.db);
+  final Database db;
+  static const _uuid = Uuid();
+
+  Future&lt;String&gt; placeOrder(Map&lt;String, Object?&gt; order) async {
+    final key = _uuid.v4(); // created once, with the intent
+    await db.transaction((txn) async {
+      await txn.insert('orders', {...order, 'id': key, 'synced': 0});
+      await txn.insert('outbox', {
+        'idempotency_key': key,
+        'endpoint': '/orders',
+        'body': jsonEncode({...order, 'id': key}),
+        'attempts': 0,
+        'next_try_at': 0,
+      });
+    });
+    return key; // the UI reads from 'orders' and updates now
+  }
+}</code></pre></figure>
+  <p>Step two: a worker drains the queue, one row at a time, oldest first.</p>
+  <figure class="code"><figcaption>lib/sync/outbox_worker.dart</figcaption><pre><code>import 'dart:async';
+import 'dart:math';
+import 'package:http/http.dart' as http;
+import 'package:sqflite/sqflite.dart';
+
+class OutboxWorker {
+  OutboxWorker(this.db, this.baseUrl);
+  final Database db;
+  final Uri baseUrl;
+  final _rng = Random();
+  bool _running = false;
+
+  /// Call on app start, on a timer, and whenever connectivity changes.
+  Future&lt;void&gt; drain() async {
+    if (_running) return; // one drain at a time
+    _running = true;
+    try {
+      while (true) {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        final rows = await db.query('outbox',
+            where: 'next_try_at &lt;= ? AND parked = 0',
+            whereArgs: [now], orderBy: 'id', limit: 1);
+        if (rows.isEmpty) return;
+        final row = rows.first;
+        final ok = await _send(row);
+        if (!ok) return; // stop; the next drain picks it up after the backoff
+      }
+    } finally {
+      _running = false;
+    }
+  }
+
+  Future&lt;bool&gt; _send(Map&lt;String, Object?&gt; row) async {
+    final id = row['id'] as int;
+    final attempts = row['attempts'] as int;
+    try {
+      final res = await http
+          .post(baseUrl.resolve(row['endpoint'] as String),
+              headers: {
+                'Content-Type': 'application/json',
+                'Idempotency-Key': row['idempotency_key'] as String,
+              },
+              body: row['body'] as String)
+          .timeout(const Duration(seconds: 15));
+
+      if (res.statusCode &gt;= 200 &amp;&amp; res.statusCode &lt; 300) {
+        await db.transaction((txn) async {
+          await txn.delete('outbox', where: 'id = ?', whereArgs: [id]);
+          await txn.update('orders', {'synced': 1},
+              where: 'id = ?', whereArgs: [row['idempotency_key']]);
+        });
+        return true;
+      }
+      if (res.statusCode &gt;= 400 &amp;&amp; res.statusCode &lt; 500 &amp;&amp; res.statusCode != 429) {
+        // The request itself is wrong. Retrying won't help: park it for a human.
+        await db.update('outbox', {'parked': 1, 'last_error': res.body},
+            where: 'id = ?', whereArgs: [id]);
+        return true; // keep draining the rest
+      }
+    } on Exception catch (_) {
+      // timeout, socket error, lost response: all retryable
+    }
+    await db.update('outbox',
+        {'attempts': attempts + 1, 'next_try_at': _nextTry(attempts + 1)},
+        where: 'id = ?', whereArgs: [id]);
+    return false;
+  }
+
+  /// Exponential backoff with full jitter, capped at one minute.
+  int _nextTry(int attempt) {
+    final capMs = min(60000, 1000 * (1 &lt;&lt; min(attempt, 16)));
+    return DateTime.now().millisecondsSinceEpoch + _rng.nextInt(capMs + 1);
+  }
+}</code></pre></figure>
+  <div class="note"><p>The worker uses the device clock only to decide <em>when to try again</em>, which is harmless if the clock is off. It never uses it to decide <em>which change wins</em>.</p></div>
+  <div class="insight"><p><strong>Connectivity plugins tell you the radio, not the internet.</strong> "Connected to Wi-Fi" can still mean a captive portal or a dead router. Use connectivity events only as a hint to call <code>drain()</code> sooner. The real test is the request itself.</p></div>
+  <p>One design choice to make on purpose: this worker sends rows strictly in order and stops at the first retryable failure. That keeps "create order" ahead of "add payment to order". If your operations are independent, you can send in parallel per entity instead, which drains faster after an outage.</p>
+</section>
+
+<section class="s" id="test">
+  <div class="eyebrow">08.</div>
+  <h2>Testing the ugly cases</h2>
+  <p>Happy-path tests prove almost nothing here. These are the cases that find real bugs:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Do this</th><th>Expect</th></tr></thead>
+    <tbody>
+      <tr><td>Kill the app right after the server receives the request</td><td>On restart, it retries, and the server still has one order</td></tr>
+      <tr><td>Airplane mode for an hour, 300 orders, then reconnect</td><td>All 300 arrive once, in order, without freezing the UI</td></tr>
+      <tr><td>Make the server return 500 for one specific order</td><td>That order backs off; nothing is lost</td></tr>
+      <tr><td>Make the server return 422 for one order</td><td>It's parked and shown to staff; the rest keep flowing</td></tr>
+      <tr><td>Set the phone's clock a year ahead</td><td>Nothing about ordering or conflicts changes</td></tr>
+      <tr><td>Two devices edit the same item offline</td><td>The outcome matches your strategy table, every time</td></tr>
+    </tbody>
+  </table></div>
+  <p>Put the server behind a fake client in your tests (for example <code>MockClient</code> from <code>package:http/testing.dart</code>) so you can script "succeed on the server, then throw" and check that the second attempt carries the same key.</p>
+</section>
+
+<section class="s" id="interview">
+  <div class="eyebrow">09.</div>
+  <h2>Interview questions</h2>
+  <p class="hint">Say your answer out loud first, then open the model answer.</p>
+  <details class="qa"><summary><span class="lvl">mid</span>What's the difference between offline-first and caching?</summary><div><p>A cache is a copy of server data kept to make reads faster; the server is still the place you write to. Offline-first makes the local database the place the app reads <em>and writes</em>, and treats the server as something you replicate with. Writes succeed locally without the network, and a sync process reconciles later.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>The request timed out. Did the order go through?</summary><div><p>You can't know from the client. The server may have done the work and the response was lost. So the client must retry, and the server must make the retry safe: an idempotency key generated with the intent, sent on every attempt, and a unique constraint on the server that returns the original result for repeats. At-least-once delivery plus idempotent handling gives an effectively-once result.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>Why write the order and the outbox row in one transaction?</summary><div><p>If they're separate, a crash between them leaves an order that never syncs, or an outbox row for an order that doesn't exist. One transaction means both exist or neither does. This is the client-side version of the transactional outbox pattern.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>How do you handle two devices changing the same record offline?</summary><div><p>Decide per field. Counters sync as operations so both changes apply. Simple fields can use last-write-wins, ordered by a server sequence, not device clocks. Append-only data has no conflicts. Rich shared documents may need CRDTs or a user prompt. Business rules (like selling the last item twice) are settled by the server, and the client shows the outcome, such as a refund.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>The network comes back and your API falls over. What happened, and what do you change?</summary><div><p>A thundering herd: every client retried on the same schedule. Use exponential backoff with jitter, respect <code>Retry-After</code> on 429 and 503, cap concurrency per device, and consider a server-side queue so bursts are absorbed rather than rejected.</p></div></details>
+  <details class="qa"><summary><span class="lvl">mid</span>Why not just use the device's timestamp to decide which change wins?</summary><div><p>Device clocks drift and can be changed by the user, so a phone set to next year would win every conflict. Order by a server-assigned sequence when the change is accepted, or use a hybrid logical clock when devices must agree among themselves.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>How does the client learn that a record was deleted on the server?</summary><div><p>Through tombstones in the change feed: the server records "id X deleted at seq N" and keeps it long enough for every client to pull it. If a client has been offline longer than the tombstone retention, it needs a full resync instead of an incremental one.</p></div></details>
+  <details class="qa"><summary><span class="lvl">staff</span>How would you show sync health to the business?</summary><div><p>Measure the age of the oldest unsynced item per device, the outbox length, the parked count and retry rates, and report them from devices. Alert on "oldest unsynced item older than 10 minutes" rather than on raw errors, because that's the number that means money at risk. Show staff a small, calm indicator, not a scary error, and a screen to resolve parked items.</p></div></details>
+</section>
+
+<section class="s quiz" id="quiz">
+  <div class="eyebrow">10.</div>
+  <h2>Self-check</h2>
+  <p class="hint" data-quiz-score>0 of 5 right so far</p>
+  <div class="q" data-answer="2"><p class="qt">When should the idempotency key be generated?</p>
+    <label><input type="radio"> On each retry attempt</label>
+    <label><input type="radio"> On the server when it receives the order</label>
+    <label><input type="radio"> When the order is created on the device</label>
+    <p class="why">The key must be the same on every attempt, so it's created once with the intent and stored with the outbox row.</p></div>
+  <div class="q" data-answer="1"><p class="qt">When is it safe to delete an outbox row?</p>
+    <label><input type="radio"> As soon as the request is sent</label>
+    <label><input type="radio"> After the server returns a success response</label>
+    <label><input type="radio"> When the app goes to the background</label>
+    <p class="why">Only a success response proves the server has it. Anything earlier can lose the order.</p></div>
+  <div class="q" data-answer="0"><p class="qt">Two offline tills sell 3 and 4 items from a stock of 10. What should they send?</p>
+    <label><input type="radio"> "Decrease by 3" and "decrease by 4"</label>
+    <label><input type="radio"> "Stock is 7" and "stock is 6"</label>
+    <label><input type="radio"> Whichever has the newer device timestamp</label>
+    <p class="why">Operations combine correctly in any order. Values overwrite each other.</p></div>
+  <div class="q" data-answer="2"><p class="qt">The server returns 422 for one order. What should the worker do?</p>
+    <label><input type="radio"> Retry it with backoff forever</label>
+    <label><input type="radio"> Delete it silently</label>
+    <label><input type="radio"> Park it for a person to fix, and keep the rest flowing</label>
+    <p class="why">A 4xx (other than 429) means the request is wrong. Retrying won't fix it, and deleting it loses data.</p></div>
+  <div class="q" data-answer="1"><p class="qt">What does jitter fix?</p>
+    <label><input type="radio"> Slow local database writes</label>
+    <label><input type="radio"> Many clients retrying at the same moment</label>
+    <label><input type="radio"> Lost responses</label>
+    <p class="why">Randomising the wait spreads retries out so the server isn't hit in synchronised waves.</p></div>
+</section>
+
+<div class="done-box">
+  <h3 style="margin-top:0">Finished?</h3>
+  <p>Your progress is saved in this browser only.</p>
+  <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
+  <p style="margin-top:18px">Next: <a href="../pos-hardware/">POS hardware for mobile developers →</a></p>
+</div>
+</main>
+</div>
+
+<footer class="foot"><div class="foot-in"><span>Free to learn and share · by <a href="../../">Hasibul Hasan</a></span><span>Based on my Flutter Guild 2026 talk</span></div></footer>
+
+<script src="../learn.js"></script>
+<script>
+(function () {
+  'use strict';
+  var reduce = window.LEARN && window.LEARN.reduce;
+
+  /* ---------- demo 1: outbox ---------- */
+  var root = document.getElementById('outboxDemo');
+  var st, timer;
+  var $ = function (sel) { return root.querySelector(sel); };
+  var logEl = $('[data-log]');
+  function rid() { return Math.random().toString(16).slice(2, 6); }
+  function reset() {
+    st = { local: [], outbox: [], server: [], byKey: {}, net: st ? st.net : 'online', keys: $('[data-keys]').checked, dedup: 0, dupes: 0, n: 0 };
+    logEl.innerHTML = '';
+    render();
+  }
+  function log(msg, cls) {
+    var d = document.createElement('div');
+    d.className = cls || '';
+    d.textContent = msg;
+    logEl.prepend(d);
+    while (logEl.children.length > 40) logEl.lastChild.remove();
+  }
+  function order() {
+    st.n++;
+    var o = { no: st.n, key: 'k-' + rid(), amount: (5 + Math.floor(Math.random() * 30)) * 10, attempts: 0, nextAt: 0 };
+    st.local.push(o);
+    st.outbox.push(o);
+    log('order #' + o.no + ' saved locally + queued (' + (st.keys ? 'key ' + o.key : 'no key') + ')');
+    render();
+  }
+  function backoff(a) { return Math.random() * Math.min(8000, 600 * Math.pow(2, a)); }
+  function tick() {
+    var now = Date.now();
+    var o = st.outbox[0];
+    if (!o || o.nextAt > now) return;
+    o.attempts++;
+    if (st.net === 'offline') {
+      o.nextAt = now + backoff(o.attempts);
+      log('#' + o.no + ' attempt ' + o.attempts + ': no network, retry in ' + ((o.nextAt - now) / 1000).toFixed(1) + 's', 'y');
+      return render();
+    }
+    var r = Math.random();
+    var failBefore = st.net === 'flaky' && r < 0.25;
+    var loseResponse = st.net === 'flaky' && r >= 0.25 && r < 0.6;
+    if (failBefore) {
+      o.nextAt = now + backoff(o.attempts);
+      log('#' + o.no + ' attempt ' + o.attempts + ': connection reset before the server saw it', 'y');
+      return render();
+    }
+    // server receives the request
+    var key = st.keys ? o.key : null;
+    if (key && st.byKey[key]) {
+      st.dedup++;
+      log('#' + o.no + ' server: key ' + key + ' already stored, returning original', 'bl');
+    } else {
+      var isDup = st.server.some(function (s) { return s.no === o.no; });
+      var rec = { no: o.no, key: key, dup: isDup };
+      st.server.push(rec);
+      if (key) st.byKey[key] = rec;
+      if (isDup) { st.dupes++; log('#' + o.no + ' server: created a SECOND order (no key to match)', 'r'); }
+      else log('#' + o.no + ' server: created', 'g');
+    }
+    if (loseResponse) {
+      o.nextAt = now + backoff(o.attempts);
+      log('#' + o.no + ' response lost on the way back, till will retry', 'y');
+      return render();
+    }
+    st.outbox.shift();
+    log('#' + o.no + ' 2xx received, outbox row deleted', 'g');
+    render();
+  }
+  function render() {
+    var item = function (o, cls, txt) { return '<div class="item ' + cls + '">' + txt + '</div>'; };
+    $('[data-pane="local"]').innerHTML = st.local.slice(-8).reverse().map(function (o) {
+      var done = st.outbox.indexOf(o) < 0;
+      return item(o, done ? 'ok' : 'wait', '#' + o.no + ' · ' + o.amount + ' tk ' + (done ? '✓ synced' : '… pending'));
+    }).join('') || '<p class="hint">No orders yet</p>';
+    $('[data-pane="outbox"]').innerHTML = st.outbox.slice(0, 8).map(function (o) {
+      return item(o, o.attempts ? 'wait' : '', '#' + o.no + (st.keys ? ' · ' + o.key : '') + (o.attempts ? ' · tries ' + o.attempts : ''));
+    }).join('') || '<p class="hint">Empty</p>';
+    $('[data-pane="server"]').innerHTML = st.server.slice(-8).reverse().map(function (s) {
+      return item(s, s.dup ? 'dup' : 'ok', '#' + s.no + (s.key ? ' · ' + s.key : '') + (s.dup ? ' · DUPLICATE' : ''));
+    }).join('') || '<p class="hint">Nothing yet</p>';
+    var set = function (k, v) { $('[data-s="' + k + '"]').textContent = v; };
+    set('local', st.local.length); set('pending', st.outbox.length); set('server', st.server.length);
+    set('dedup', st.dedup); set('dupes', st.dupes);
+    $('[data-net-label]').textContent = st.net;
+  }
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.act === 'order') order();
+    if (b.dataset.act === 'burst') for (var i = 0; i < 5; i++) order();
+    if (b.dataset.act === 'reset') reset();
+    if (b.dataset.net) {
+      st.net = b.dataset.net;
+      root.querySelectorAll('[data-net]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      log('network → ' + st.net, 'bl');
+      if (st.net !== 'offline') st.outbox.forEach(function (o) { o.nextAt = Math.min(o.nextAt, Date.now() + 300); });
+      render();
+    }
+  });
+  $('[data-keys]').addEventListener('change', function (e) { st.keys = e.target.checked; log('idempotency keys ' + (st.keys ? 'ON' : 'OFF'), 'bl'); });
+  reset();
+  timer = setInterval(tick, 450);
+
+  /* ---------- demo 2: jitter ---------- */
+  var jd = document.getElementById('jitterDemo');
+  var svg = jd.querySelector('[data-chart]');
+  var strat = 'jitter';
+  function simulate() {
+    var buckets = new Array(64).fill(0);
+    for (var c = 0; c < 40; c++) {
+      var t = 0;
+      for (var a = 0; a < 5; a++) {
+        var base = strat === 'fixed' ? 1000 : 1000 * Math.pow(2, a);
+        var wait = strat === 'jitter' ? Math.random() * base : base;
+        t += wait;
+        var i = Math.floor(t / 250);
+        if (i < 64) buckets[i]++;
+      }
+    }
+    return buckets;
+  }
+  function draw() {
+    var b = simulate();
+    var peak = Math.max.apply(null, b);
+    var H = 180, W = 640, bw = W / 64, scale = H / 40;
+    var bars = b.map(function (v, i) {
+      var h = v * scale;
+      var col = v > 20 ? '#F8A1A1' : v > 8 ? '#F9C784' : '#6EE7B7';
+      return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (H - h + 10).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + col + '">' +
+        (reduce ? '' : '<animate attributeName="height" from="0" to="' + h.toFixed(1) + '" dur=".5s" fill="freeze"/><animate attributeName="y" from="' + (H + 10) + '" to="' + (H - h + 10).toFixed(1) + '" dur=".5s" fill="freeze"/>') + '</rect>';
+    }).join('');
+    var grid = [0, 4, 8, 12, 16].map(function (s) {
+      var x = s * 4 * bw;
+      return '<line x1="' + x + '" y1="10" x2="' + x + '" y2="' + (H + 10) + '" stroke="#1F2B38"/><text x="' + (x + 3) + '" y="' + (H + 26) + '" fill="#8796A7" font-family="JetBrains Mono, monospace" font-size="11">' + s + 's</text>';
+    }).join('');
+    svg.innerHTML = grid + bars;
+    jd.querySelector('[data-peak]').textContent = 'peak: ' + peak + ' requests in one 250 ms slot';
+  }
+  jd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.strat) {
+      strat = b.dataset.strat;
+      jd.querySelectorAll('[data-strat]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    }
+    draw();
+  });
+  draw();
+
+  /* ---------- demo 3: conflicts ---------- */
+  var cd = document.getElementById('conflictDemo');
+  var mode = 'state';
+  var clog = cd.querySelector('[data-log]');
+  function cl(msg, cls) { var d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; clog.appendChild(d); }
+  function initC() {
+    clog.innerHTML = '';
+    cd.querySelector('[data-till="a"]').innerHTML = '<div class="item">local stock: 10 → <b>7</b></div><div class="item wait">sends: ' + (mode === 'state' ? '"stock = 7"' : '"stock −3"') + '</div>';
+    cd.querySelector('[data-till="b"]').innerHTML = '<div class="item">local stock: 10 → <b>6</b></div><div class="item wait">sends: ' + (mode === 'state' ? '"stock = 6"' : '"stock −4"') + '</div>';
+    cd.querySelector('[data-srv]').innerHTML = '<div class="item">stock: <b>10</b></div>';
+  }
+  var crun = false;
+  function runC() {
+    if (crun) return;
+    crun = true;
+    initC();
+    var srv = cd.querySelector('[data-srv]');
+    var first = Math.random() < 0.5 ? ['A', 3, 7] : ['B', 4, 6];
+    var second = first[0] === 'A' ? ['B', 4, 6] : ['A', 3, 7];
+    var stock = 10;
+    var steps = [first, second];
+    var delay = reduce ? 0 : 700;
+    steps.forEach(function (s, i) {
+      setTimeout(function () {
+        if (mode === 'state') { stock = s[2]; cl('till ' + s[0] + ' arrives: set stock = ' + s[2]); }
+        else { stock -= s[1]; cl('till ' + s[0] + ' arrives: stock −' + s[1] + ' → ' + stock); }
+        srv.innerHTML = '<div class="item ' + (i === 1 ? (stock === 3 ? 'ok' : 'bad') : '') + '">stock: <b>' + stock + '</b></div>';
+        if (i === 1) {
+          crun = false;
+          if (stock === 3) cl('✓ server = 3, both sales counted, in any arrival order', 'g');
+          else cl('✗ server = ' + stock + ', but 7 were sold. Till ' + first[0] + "'s sale was erased", 'r');
+        }
+      }, delay * (i + 1));
+    });
+  }
+  cd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.mode) {
+      if (crun) return;
+      mode = b.dataset.mode;
+      cd.querySelectorAll('[data-mode]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      initC();
+    }
+    if (b.dataset.act === 'sync') runC();
+  });
+  initC();
+})();
+</script>
+</body>
+</html>

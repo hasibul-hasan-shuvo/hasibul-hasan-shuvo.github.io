@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POS hardware for mobile developers · Free guide by Hasibul Hasan</title>
+<meta name="description" content="Receipt printers, cash drawers, scales and card terminals from a mobile app: ESC/POS bytes, Bluetooth chunking, parsing scale streams and payments that never double charge. Live demos, Flutter code and interview questions.">
+<meta property="og:title" content="POS hardware for mobile developers">
+<meta property="og:description" content="Build a receipt and see the exact bytes the printer gets. Parse a live scale stream. Survive a payment timeout. Free guide.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0B1118">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+<style>
+.rc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; }
+@media (max-width: 760px) { .rc-wrap { grid-template-columns: 1fr; } }
+.paper-slot { background: #0A111A; border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow: hidden; display: flex; justify-content: center; }
+.paper { background: #F4F1EA; color: #111; font: 12px/1.35 'JetBrains Mono', monospace; padding: 14px 12px 22px; white-space: pre; box-shadow: 0 10px 30px rgba(0,0,0,.5); position: relative; transform-origin: top; }
+.paper.print { animation: feed 1.1s steps(18) both; }
+@keyframes feed { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.paper::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(-45deg, transparent 6px, #F4F1EA 0) 0 0 / 12px 8px, linear-gradient(45deg, transparent 6px, #F4F1EA 0) 0 0 / 12px 8px; }
+.paper .b { font-weight: 700; } .paper .big { font-size: 22px; line-height: 1.2; font-weight: 700; }
+.paper .cutline { color: #999; }
+.hex { font: 12px/1.9 var(--mono); background: #0C141E; border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 260px; overflow: auto; word-break: break-all; }
+.hex span { padding: 1px 3px; border-radius: 4px; margin-right: 2px; }
+.hex .cmd { background: rgba(125,211,252,.18); color: #9DB8FF; }
+.hex .fmt { background: rgba(196,181,253,.18); color: #E1C6F5; }
+.hex .lf { background: rgba(249,199,132,.16); color: #FFD9A8; }
+.hex .cut { background: rgba(248,161,161,.18); color: #FFB4B4; }
+.hex .txt { color: #8796A7; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; font: 12px var(--mono); margin: 8px 0; }
+.legend span { padding: 2px 8px; border-radius: 6px; }
+.pkts { display: flex; flex-wrap: wrap; gap: 3px; margin: 10px 0; min-height: 26px; }
+.pkt { height: 22px; border-radius: 4px; background: var(--blue); opacity: .85; animation: pop .2s ease-out both; }
+.sm { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0; }
+.sm .node { font: 12px var(--mono); padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; color: var(--muted); background: #0E1621; transition: all .25s; }
+.sm .node.on { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .15); }
+.sm .node.err { border-color: var(--red); color: var(--red); }
+.sm .arrow { color: var(--sub); font-family: var(--mono); }
+.scale-face { font: 600 34px var(--mono); color: #8EF0C7; background: #0A1A17; border: 1px solid #23483F; border-radius: 10px; padding: 10px 16px; text-align: right; letter-spacing: .05em; text-shadow: 0 0 12px rgba(124,255,178,.35); }
+.scale-face small { font-size: 12px; color: #5B9C86; display: block; text-align: left; letter-spacing: 0; }
+</style>
+</head>
+<body data-guide="pos-hardware">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
+    <nav aria-label="Site"><a href="../">all guides</a><a href="../../">portfolio</a></nav>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="page">
+<aside class="toc" aria-label="On this page">
+  <p class="toc-h">// on this page</p>
+  <ol>
+    <li><a href="#map">The hardware map</a></li>
+    <li><a href="#escpos">Printers speak bytes</a></li>
+    <li><a href="#transport">Getting bytes there</a></li>
+    <li><a href="#scale">Reading a scale</a></li>
+    <li><a href="#pay">Card payments</a></li>
+    <li><a href="#arch">Architecture in Flutter</a></li>
+    <li><a href="#field">Field lessons</a></li>
+    <li><a href="#interview">Interview questions</a></li>
+    <li><a href="#quiz">Self-check</a></li>
+  </ol>
+</aside>
+
+<main id="main">
+<div class="hero-g">
+  <div class="crumb"><a href="../">learn</a> / pos-hardware</div>
+  <h1>POS hardware for mobile developers</h1>
+  <p class="lead">Receipt printers, cash drawers, scales and card terminals don't care about your widgets. They care about bytes, timing and failure. This guide shows what actually goes down the wire, with demos you can poke, so the first time you plug in a real printer isn't the first time you think about it.</p>
+  <div class="meta-row"><span class="chip g">intermediate → senior</span><span class="chip">about 40 min</span><span class="chip">4 live demos</span><span class="chip">Flutter / Dart</span></div>
+</div>
+
+<section class="s" id="map">
+  <div class="eyebrow">01.</div>
+  <h2>The hardware map</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Device</th><th>How it usually connects</th><th>What it speaks</th><th>What goes wrong</th></tr></thead>
+    <tbody>
+      <tr><td>Receipt printer</td><td>Network (port 9100), Bluetooth, USB</td><td>ESC/POS byte commands</td><td>Out of paper, cover open, sleeping, IP changed</td></tr>
+      <tr><td>Cash drawer</td><td>Cable into the printer</td><td>A "kick" pulse sent through the printer</td><td>Opens on every reprint if you're careless</td></tr>
+      <tr><td>Weighing scale</td><td>Serial over USB, Bluetooth</td><td>A text stream of readings</td><td>Unstable readings, split packets, wrong units</td></tr>
+      <tr><td>Card terminal</td><td>LAN or cloud API from the vendor</td><td>Payment requests and results</td><td>Timeouts, lost results, double charges</td></tr>
+    </tbody>
+  </table></div>
+  <div class="insight"><p>Every device on this list is <strong>shared, slow and stateful</strong>. Two tills can print to one kitchen printer at once. A scale keeps sending while your screen is closed. A terminal keeps a payment alive after your app crashes. Design for the device's state, not just your app's.</p></div>
+</section>
+
+<section class="s" id="escpos">
+  <div class="eyebrow">02.</div>
+  <h2>Printers speak bytes: build a receipt</h2>
+  <p>Most receipt printers understand <strong>ESC/POS</strong>, a command set where a few bytes switch on bold, centre text, cut the paper or open the cash drawer. Everything else is plain text followed by a line feed. Change the receipt and watch the exact bytes change.</p>
+  <div class="demo" id="rcDemo">
+    <div class="demo-h"><span class="live">ESC/POS receipt builder</span><span data-bytes>0 bytes</span></div>
+    <div class="rc-wrap">
+      <div>
+        <label class="f">Shop name <input type="text" data-in="shop" value="CORNER CAFE"></label>
+        <label class="f" style="margin-top:10px">Items, one per line: name, qty, price
+          <textarea data-in="items" rows="4">Latte, 2, 220
+Chicken roll, 1, 180
+Water, 3, 30</textarea></label>
+        <div class="ctl">
+          <span class="seg" role="group" aria-label="Paper width"><button type="button" data-w="32" aria-pressed="true">58 mm</button><button type="button" data-w="48" aria-pressed="false">80 mm</button></span>
+        </div>
+        <div class="ctl" style="gap:16px">
+          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="big" checked> big title</label>
+          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="cut" checked> cut</label>
+          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="drawer"> open drawer</label>
+        </div>
+        <button class="b pri" type="button" data-act="print">Print preview</button>
+        <p class="hint" data-warn style="color:var(--amber)"></p>
+      </div>
+      <div class="paper-slot"><div class="paper" data-paper aria-label="Receipt preview"></div></div>
+    </div>
+    <div class="legend"><span class="cmd">setup</span><span class="fmt">formatting</span><span class="lf">line feed</span><span class="cut">cut / drawer</span><span class="txt" style="color:var(--sub)">text</span></div>
+    <div class="hex" data-hex aria-label="Bytes sent to the printer"></div>
+  </div>
+  <h3>The commands you'll use 90% of the time</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Bytes (hex)</th><th>Name</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>1B 40</code></td><td>ESC @</td><td>Reset the printer to defaults. Send it first, every job.</td></tr>
+      <tr><td><code>1B 61 n</code></td><td>ESC a</td><td>Align: 0 left, 1 centre, 2 right</td></tr>
+      <tr><td><code>1B 45 n</code></td><td>ESC E</td><td>Bold on (1) or off (0)</td></tr>
+      <tr><td><code>1D 21 n</code></td><td>GS !</td><td>Character size: high 4 bits width, low 4 bits height. <code>11</code> = double both</td></tr>
+      <tr><td><code>0A</code></td><td>LF</td><td>Print the line and move down</td></tr>
+      <tr><td><code>1B 64 n</code></td><td>ESC d</td><td>Feed n lines</td></tr>
+      <tr><td><code>1D 56 42 00</code></td><td>GS V</td><td>Feed to the cutter and cut</td></tr>
+      <tr><td><code>1B 70 00 19 FA</code></td><td>ESC p</td><td>Pulse the drawer pin: opens the cash drawer</td></tr>
+      <tr><td><code>10 04 n</code></td><td>DLE EOT</td><td>Ask for live status (paper, cover, errors), answered with one byte</td></tr>
+    </tbody>
+  </table></div>
+  <div class="insight"><p><strong>The printer has no idea what a "column" is.</strong> A 58 mm printer fits about 32 characters per line in its default font, and an 80 mm one about 48. Aligning the price to the right edge is your job: pad with spaces to the exact width. Get the width wrong and every line wraps into a mess.</p></div>
+  <div class="warn"><p>Text is sent in a single-byte code page, not UTF-8. Bangla, Arabic, emoji and most accented names will print as junk or question marks. For those, draw the text into an image in your app and send it as a raster bitmap (the <code>GS v 0</code> command). It's slower, so use it only where you need it, like the shop name or a customer's name.</p></div>
+</section>
+
+<section class="s" id="transport">
+  <div class="eyebrow">03.</div>
+  <h2>Getting the bytes there</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Transport</th><th>How</th><th>The catch</th></tr></thead>
+    <tbody>
+      <tr><td>Network (LAN)</td><td>Open a TCP socket to the printer's IP on port 9100, write the bytes, close</td><td>DHCP can change the IP overnight. Reserve it on the router, or discover printers on the network.</td></tr>
+      <tr><td>Bluetooth Classic</td><td>Serial profile (SPP), a byte stream</td><td>On iOS, Classic Bluetooth accessories generally need Apple's MFi programme. Many teams use BLE or network printers on iPhone for this reason.</td></tr>
+      <tr><td>Bluetooth Low Energy</td><td>Write to a characteristic, in small packets</td><td>You must split the job into chunks that fit the negotiated packet size, and pace them.</td></tr>
+      <tr><td>USB (Android)</td><td>USB host API, bulk transfers</td><td>The user must grant permission per device, and some tablets cut USB power when the screen sleeps.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Why BLE printing is slow: watch the packets</h3>
+  <p>BLE sends data in tiny packets. With the default packet size, each write carries only 20 bytes. Raise the negotiated size (the MTU) and the same receipt needs far fewer writes.</p>
+  <div class="demo" id="bleDemo">
+    <div class="demo-h"><span class="live">splitting a receipt for BLE</span><span data-ble-out></span></div>
+    <div class="ctl" style="gap:16px">
+      <label class="f">receipt size: <span data-v="size"></span> bytes <input type="range" min="200" max="6000" step="100" value="1200" data-r="size"></label>
+      <label class="f">MTU: <span data-v="mtu"></span> <input type="range" min="23" max="517" step="1" value="23" data-r="mtu"></label>
+      <label class="f">ms per write: <span data-v="ms"></span> <input type="range" min="7" max="50" step="1" value="15" data-r="ms"></label>
+    </div>
+    <div class="pkts" data-pkts aria-hidden="true"></div>
+    <p class="hint">Each block is one write of up to (MTU − 3) bytes. The time is a rough estimate from your ms-per-write setting; real speed depends on the phone, the printer and whether writes wait for a reply.</p>
+  </div>
+  <div class="insight"><p>Writing BLE chunks as fast as the phone allows ("write without response") can overflow a cheap printer's buffer, and it silently drops bytes in the middle of the receipt. If you see half-printed receipts, add a small delay between chunks or use writes that wait for a reply. Then measure on the slowest printer you support.</p></div>
+</section>
+
+<section class="s" id="scale">
+  <div class="eyebrow">04.</div>
+  <h2>Reading a scale: framing beats parsing</h2>
+  <p>Many scales stream lines like <code>ST,GS,+  1.250kg</code> followed by a carriage return and line feed, several times a second. <code>ST</code> means stable and <code>US</code> unstable. The exact format depends on the brand, so always check the manual. The bytes reach your app in random-sized pieces, and a single reading is often split across two pieces.</p>
+  <div class="demo" id="scaleDemo">
+    <div class="demo-h"><span class="live">scale stream, arriving in random chunks</span><span data-chunks></span></div>
+    <div class="ctl">
+      <button class="b pri" type="button" data-act="place">Put item on scale</button>
+      <button class="b" type="button" data-act="remove">Take it off</button>
+    </div>
+    <div class="cols">
+      <div class="pane"><h4><span>the scale's display</span></h4><div class="scale-face"><small data-stab>stable</small><span data-face>0.000 kg</span></div></div>
+      <div class="pane"><h4><span>naive: parse each chunk</span><span>✗</span></h4><div data-naive class="log" style="max-height:150px"></div></div>
+      <div class="pane"><h4><span>framed: buffer until \r\n</span><span>✓</span></h4><div data-framed class="log" style="max-height:150px"></div></div>
+    </div>
+    <div class="stat-row"><div class="stat bad"><b data-bad>0</b>wrong values (naive)</div><div class="stat good"><b data-accepted>—</b>weight accepted (framed)</div></div>
+  </div>
+  <p>The naive parser reads half-lines and reports nonsense like <code>1.2</code> or <code>50kg</code>. The framed parser keeps a buffer, splits only on the line ending, checks the format, ignores unstable readings, and accepts a weight only after several identical stable readings in a row.</p>
+  <figure class="code"><figcaption>lib/hardware/scale_parser.dart</figcaption><pre><code>import 'dart:async';
+import 'dart:convert';
+
+/// Turns raw bytes from a scale into confirmed stable weights (grams).
+class ScaleParser {
+  ScaleParser({this.confirmations = 3});
+  final int confirmations;
+  final _out = StreamController&lt;int&gt;.broadcast();
+  final _buffer = StringBuffer();
+  int? _last;
+  int _same = 0;
+
+  Stream&lt;int&gt; get stableGrams =&gt; _out.stream;
+  static final _line = RegExp(r'^(ST|US),(GS|NT),([+-])\s*(\d+\.\d+)\s*(kg|g)$');
+
+  void add(List&lt;int&gt; chunk) {
+    _buffer.write(latin1.decode(chunk));
+    var text = _buffer.toString();
+    var end = text.indexOf('\r\n');
+    while (end &gt;= 0) {
+      _handle(text.substring(0, end).trim());
+      text = text.substring(end + 2);
+      end = text.indexOf('\r\n');
+    }
+    _buffer
+      ..clear()
+      ..write(text); // keep the unfinished part for the next chunk
+    if (_buffer.length &gt; 256) _buffer.clear(); // garbage guard
+  }
+
+  void _handle(String line) {
+    final m = _line.firstMatch(line);
+    if (m == null || m.group(1) != 'ST') { _same = 0; return; }
+    final value = double.parse(m.group(4)!);
+    final grams = (m.group(5) == 'kg' ? value * 1000 : value).round();
+    final signed = m.group(3) == '-' ? -grams : grams;
+    _same = signed == _last ? _same + 1 : 1;
+    _last = signed;
+    if (_same == confirmations &amp;&amp; signed &gt; 0) _out.add(signed);
+  }
+}</code></pre></figure>
+  <div class="insight"><p>Store weight as an <strong>integer number of grams</strong>, and money as an integer of the smallest unit (paisa, cents). <code>0.1 + 0.2</code> is not exactly <code>0.3</code> in floating point, and a price that's one paisa off on a receipt is a support ticket.</p></div>
+</section>
+
+<section class="s" id="pay">
+  <div class="eyebrow">05.</div>
+  <h2>Card payments: the timeout that charges twice</h2>
+  <p>Your app asks the terminal to charge 450 tk. The customer taps their card. Then the Wi-Fi drops, and your request times out. Did the payment go through? <strong>You don't know</strong>, and the wrong reaction charges the customer twice.</p>
+  <div class="demo" id="payDemo">
+    <div class="demo-h"><span class="live">payment state machine</span><span data-charges></span></div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="How the app reacts to a timeout">
+        <button type="button" data-pmode="naive" aria-pressed="false">on timeout: charge again</button>
+        <button type="button" data-pmode="safe" aria-pressed="true">on timeout: look it up</button>
+      </span>
+    </div>
+    <div class="ctl">
+      <button class="b" type="button" data-out="approve">Card approved</button>
+      <button class="b" type="button" data-out="decline">Card declined</button>
+      <button class="b" type="button" data-out="timeout">Wi-Fi drops after the tap</button>
+      <button class="b" type="button" data-out="crash">App crashes mid-payment</button>
+    </div>
+    <div class="sm" data-sm aria-live="polite">
+      <span class="node" data-n="saved">intent saved</span><span class="arrow">→</span>
+      <span class="node" data-n="sent">sent to terminal</span><span class="arrow">→</span>
+      <span class="node" data-n="card">waiting for card</span><span class="arrow">→</span>
+      <span class="node" data-n="result">result</span>
+    </div>
+    <div class="log" data-log></div>
+  </div>
+  <h3>The rules that prevent it</h3>
+  <ol>
+    <li><strong>Save the payment intent before you send it,</strong> with your own unique reference and the state <code>pending</code>. After a crash, the app reads pending payments on startup and finishes them.</li>
+    <li><strong>Send your reference with the request,</strong> so the terminal or the payment provider can tell you what happened to it later.</li>
+    <li><strong>On a timeout, ask "what happened to reference X?"</strong> Only start a new charge once you know the first one failed or was cancelled.</li>
+    <li><strong>Keep the order open until the payment is final.</strong> Don't print a receipt or mark the order paid on "probably".</li>
+  </ol>
+  <div class="note"><p>With a <strong>semi-integrated</strong> setup, the card number never reaches your app: the terminal handles the card and sends you only the result. That keeps most card-security (PCI) work off your app, and it's why most POS apps work this way. Each vendor's API names things differently, but the reference-and-lookup idea is the same everywhere.</p></div>
+</section>
+
+<section class="s" id="arch">
+  <div class="eyebrow">06.</div>
+  <h2>Architecture in Flutter: one queue per device</h2>
+  <p>Keep hardware behind a small interface, so the rest of the app says "print this receipt" and never knows whether it went over Wi-Fi or Bluetooth.</p>
+  <figure class="code"><figcaption>lib/hardware/escpos.dart</figcaption><pre><code>import 'dart:convert';
+import 'dart:typed_data';
+
+class EscPos {
+  final _b = BytesBuilder();
+
+  EscPos init() =&gt; _add([0x1B, 0x40]);
+  EscPos align(int n) =&gt; _add([0x1B, 0x61, n]); // 0 left, 1 centre, 2 right
+  EscPos bold(bool on) =&gt; _add([0x1B, 0x45, on ? 1 : 0]);
+  EscPos size(int w, int h) =&gt; _add([0x1D, 0x21, ((w - 1) &lt;&lt; 4) | (h - 1)]);
+  EscPos feed(int lines) =&gt; _add([0x1B, 0x64, lines]);
+  EscPos cut() =&gt; _add([0x1D, 0x56, 0x42, 0x00]);
+  EscPos openDrawer() =&gt; _add([0x1B, 0x70, 0x00, 0x19, 0xFA]);
+
+  /// latin1 throws on characters it can't encode: render those as an image instead.
+  EscPos line(String text) {
+    _b.add(latin1.encode(text));
+    _b.addByte(0x0A);
+    return this;
+  }
+
+  /// "Latte x2" on the left, "440" on the right, exactly [width] characters.
+  EscPos row(String left, String right, int width) {
+    final space = width - right.length - 1;
+    final l = left.length &gt; space ? left.substring(0, space) : left;
+    return line(l.padRight(width - right.length) + right);
+  }
+
+  Uint8List bytes() =&gt; _b.toBytes();
+  EscPos _add(List&lt;int&gt; b) { _b.add(b); return this; }
+}</code></pre></figure>
+  <figure class="code"><figcaption>lib/hardware/printer.dart</figcaption><pre><code>import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+abstract interface class PrinterTransport {
+  Future&lt;void&gt; send(Uint8List bytes);
+}
+
+class NetworkPrinter implements PrinterTransport {
+  NetworkPrinter(this.host, {this.port = 9100});
+  final String host;
+  final int port;
+
+  @override
+  Future&lt;void&gt; send(Uint8List bytes) async {
+    final socket = await Socket.connect(host, port, timeout: const Duration(seconds: 3));
+    try {
+      socket.add(bytes);
+      await socket.flush();
+    } finally {
+      await socket.close();
+    }
+  }
+}
+
+/// Jobs for one printer run one at a time, in order, so two receipts never interleave.
+class PrintQueue {
+  PrintQueue(this.transport);
+  final PrinterTransport transport;
+  Future&lt;void&gt; _tail = Future.value();
+
+  Future&lt;void&gt; enqueue(Uint8List job) {
+    final next = _tail.then((_) =&gt; transport.send(job));
+    _tail = next.catchError((_) {}); // one failed job doesn't block the next
+    return next;
+  }
+}</code></pre></figure>
+  <div class="insight"><p>Treat a print like a sync job: give it an id, save it before sending, and mark it done after the write succeeds. Then "reprint last receipt" and "the kitchen printer was off for ten minutes" become ordinary features, not emergencies. And never send the drawer-kick on a <em>reprint</em>, or every reprint opens the till.</p></div>
+</section>
+
+<section class="s" id="field">
+  <div class="eyebrow">07.</div>
+  <h2>Field lessons you only learn on site</h2>
+  <ul>
+    <li><strong>Printers sleep.</strong> The first job after a quiet hour can fail or arrive late. Retry once quickly before showing an error.</li>
+    <li><strong>"Printed" isn't "on paper".</strong> A successful socket write means the printer got the bytes. Ask for status (<code>DLE EOT</code>) if you need to know about paper and the cover.</li>
+    <li><strong>Kitchen printers are shared.</strong> Several tills sending at once is normal. Keep jobs short and put the order number big at the top.</li>
+    <li><strong>Test with a cheap printer.</strong> The expensive one in the office forgives mistakes the cheap one at the counter won't.</li>
+    <li><strong>Log bytes, not just errors.</strong> When a receipt looks wrong in the field, the hex dump of the exact job is the fastest way to find out why.</li>
+  </ul>
+</section>
+
+<section class="s" id="interview">
+  <div class="eyebrow">08.</div>
+  <h2>Interview questions</h2>
+  <p class="hint">Say your answer out loud first, then open the model answer.</p>
+  <details class="qa"><summary><span class="lvl">mid</span>How would you print a receipt from a Flutter app to a network printer?</summary><div><p>Build the receipt as ESC/POS bytes (reset, alignment, text lines with line feeds, cut), open a TCP socket to the printer's IP on port 9100, write the bytes, flush and close. Put it behind an interface and a per-printer queue so jobs don't interleave, and handle timeouts with a retry and a clear error for the user.</p></div></details>
+  <details class="qa"><summary><span class="lvl">mid</span>Why do Bangla or Arabic names print as junk, and how do you fix it?</summary><div><p>ESC/POS text uses single-byte code pages, not UTF-8, so characters outside the printer's code page can't be represented. Render that text to an image on the device (with proper shaping) and send it as a raster bitmap, only for the lines that need it, because bitmaps are slower to send and print.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>Half of each receipt goes missing over BLE. What do you check?</summary><div><p>Chunking and flow control. Confirm chunks fit the negotiated MTU minus 3 bytes, request a larger MTU on Android, and check whether writes without response are overflowing the printer's buffer. Add pacing or switch to acknowledged writes, and test on the slowest supported printer.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>How do you read weight from a serial scale reliably?</summary><div><p>Treat input as a byte stream, not messages. Buffer and split on the line terminator, validate the format with a strict pattern, ignore unstable readings, and require several identical stable readings before accepting. Store weight as integer grams. Guard the buffer size so garbage can't grow memory forever.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>A payment request times out after the customer tapped. What does your app do?</summary><div><p>It doesn't start a new charge. The intent was saved as pending with a unique reference before sending, so the app queries the terminal or provider for that reference until it gets a final state. Only if the first payment definitely failed or was cancelled does it offer a new attempt. The order isn't marked paid and no receipt prints until then.</p></div></details>
+  <details class="qa"><summary><span class="lvl">senior</span>What's a semi-integrated payment setup and why choose it?</summary><div><p>The terminal handles card data and talks to the payment network; the POS app sends amount and reference and receives the result. Card numbers never touch the app, which shrinks PCI scope and certification work. The trade-off is depending on the vendor's API and its failure modes.</p></div></details>
+  <details class="qa"><summary><span class="lvl">staff</span>Design printing for a 40-till stadium with 6 kitchen printers.</summary><div><p>Route jobs by station from the order (drinks, grill) to printer groups with a fallback printer each. Make each job a saved, idempotent record with a status, so reprints and outages are recoverable. Queue per printer, monitor printer health centrally, and alert staff when a printer stops accepting jobs rather than letting tickets silently pile up. Reserve IPs, and keep the job format short with a big order number.</p></div></details>
+</section>
+
+<section class="s quiz" id="quiz">
+  <div class="eyebrow">09.</div>
+  <h2>Self-check</h2>
+  <p class="hint" data-quiz-score>0 of 5 right so far</p>
+  <div class="q" data-answer="1"><p class="qt">Which bytes open a cash drawer connected to the printer?</p>
+    <label><input type="radio"> <code>1D 56 42 00</code></label>
+    <label><input type="radio"> <code>1B 70 00 19 FA</code></label>
+    <label><input type="radio"> <code>1B 40</code></label>
+    <p class="why"><code>ESC p</code> pulses the drawer pin. <code>GS V</code> cuts and <code>ESC @</code> resets.</p></div>
+  <div class="q" data-answer="2"><p class="qt">About how many characters fit on a line of 58 mm paper in the default font?</p>
+    <label><input type="radio"> 64</label>
+    <label><input type="radio"> 48</label>
+    <label><input type="radio"> 32</label>
+    <p class="why">About 32 on 58 mm and 48 on 80 mm, though it varies a little by model.</p></div>
+  <div class="q" data-answer="0"><p class="qt">With the default BLE MTU of 23, how many bytes of data fit in one write?</p>
+    <label><input type="radio"> 20</label>
+    <label><input type="radio"> 23</label>
+    <label><input type="radio"> 512</label>
+    <p class="why">3 bytes go to the protocol header, leaving 20 for your data.</p></div>
+  <div class="q" data-answer="1"><p class="qt">A scale reading is split across two Bluetooth packets. The best fix is:</p>
+    <label><input type="radio"> Wait 100 ms after each packet</label>
+    <label><input type="radio"> Buffer bytes and split only on the line ending</label>
+    <label><input type="radio"> Ignore packets shorter than 10 bytes</label>
+    <p class="why">Framing on the terminator works whatever size the pieces arrive in. Timing tricks break on a busy phone.</p></div>
+  <div class="q" data-answer="2"><p class="qt">A payment request times out after the card tap. What first?</p>
+    <label><input type="radio"> Send the same charge again</label>
+    <label><input type="radio"> Mark the order paid</label>
+    <label><input type="radio"> Look up the payment by your reference</label>
+    <p class="why">The charge may have succeeded. Find out before doing anything that could charge again.</p></div>
+</section>
+
+<div class="done-box">
+  <h3 style="margin-top:0">Finished?</h3>
+  <p>Your progress is saved in this browser only.</p>
+  <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
+  <p style="margin-top:18px">Next: <a href="../mobile-system-design/">Mobile system design interviews →</a></p>
+</div>
+</main>
+</div>
+
+<footer class="foot"><div class="foot-in"><span>Free to learn and share · by <a href="../../">Hasibul Hasan</a></span><span>From years of POS work with printers, scales and card terminals</span></div></footer>
+
+<script src="../learn.js"></script>
+<script>
+(function () {
+  'use strict';
+  var reduce = window.LEARN && window.LEARN.reduce;
+  var esc = function (s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+
+  /* ---------- receipt builder ---------- */
+  var rc = document.getElementById('rcDemo');
+  var W = 32;
+  function q(sel) { return rc.querySelector(sel); }
+  function build() {
+    var shop = q('[data-in="shop"]').value || 'SHOP';
+    var lines = q('[data-in="items"]').value.split('\n').map(function (l) { return l.split(',').map(function (x) { return x.trim(); }); }).filter(function (p) { return p[0]; });
+    var big = q('[data-in="big"]').checked, cut = q('[data-in="cut"]').checked, drawer = q('[data-in="drawer"]').checked;
+    var parts = []; // {cls, bytes, text?}
+    var paper = [];
+    var nonAscii = false;
+    function cmd(cls, bytes, label) { parts.push({ cls: cls, bytes: bytes, label: label }); }
+    function text(s, style) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c > 126 || c < 32) { nonAscii = true; c = 63; } bytes.push(c); }
+      parts.push({ cls: 'txt', bytes: bytes });
+      cmd('lf', [0x0A], 'LF');
+      paper.push({ s: s.replace(/[^\x20-\x7E]/g, '?'), style: style });
+    }
+    var pad = function (l, r, w) { var space = w - r.length - 1; if (l.length > space) l = l.slice(0, space); while (l.length + r.length < w) l += ' '; return l + r; };
+    cmd('cmd', [0x1B, 0x40], 'ESC @ reset');
+    cmd('fmt', [0x1B, 0x61, 0x01], 'ESC a 1 centre');
+    if (big) cmd('fmt', [0x1D, 0x21, 0x11], 'GS ! 11 double size');
+    cmd('fmt', [0x1B, 0x45, 0x01], 'ESC E 1 bold on');
+    text(shop, big ? 'big center' : 'b center');
+    cmd('fmt', [0x1B, 0x45, 0x00], 'ESC E 0 bold off');
+    if (big) cmd('fmt', [0x1D, 0x21, 0x00], 'GS ! 00 normal size');
+    var dt = new Date(); var p2 = function (x) { return ('0' + x).slice(-2); };
+    text(dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) + ' ' + p2(dt.getHours()) + ':' + p2(dt.getMinutes()), 'center');
+    cmd('fmt', [0x1B, 0x61, 0x00], 'ESC a 0 left');
+    text('-'.repeat(W));
+    var total = 0;
+    lines.forEach(function (p) {
+      var qty = parseInt(p[1], 10) || 1, price = parseInt(p[2], 10) || 0;
+      total += qty * price;
+      text(pad(p[0] + ' x' + qty, String(qty * price), W));
+    });
+    text('-'.repeat(W));
+    cmd('fmt', [0x1B, 0x45, 0x01], 'ESC E 1 bold on');
+    text(pad('TOTAL (tk)', String(total), W), 'b');
+    cmd('fmt', [0x1B, 0x45, 0x00], 'ESC E 0 bold off');
+    cmd('fmt', [0x1B, 0x61, 0x01], 'ESC a 1 centre');
+    text('Thank you!', 'center');
+    if (cut) { cmd('cut', [0x1D, 0x56, 0x42, 0x00], 'GS V feed + cut'); paper.push({ s: '- - - - - - - - cut - - - - - - - -'.slice(0, W), style: 'cut' }); }
+    if (drawer) cmd('cut', [0x1B, 0x70, 0x00, 0x19, 0xFA], 'ESC p kick drawer');
+    var n = 0;
+    q('[data-hex]').innerHTML = parts.map(function (p) {
+      n += p.bytes.length;
+      var hex = p.bytes.map(function (b) { return ('0' + b.toString(16).toUpperCase()).slice(-2); }).join(' ');
+      return '<span class="' + p.cls + '"' + (p.label ? ' title="' + esc(p.label) + '"' : '') + '>' + hex + '</span>';
+    }).join('');
+    q('[data-bytes]').textContent = n + ' bytes · ' + (drawer ? 'drawer opens' : 'drawer stays shut');
+    var paperEl = q('[data-paper]');
+    paperEl.style.width = (W * 7.3 + 24) + 'px';
+    paperEl.innerHTML = paper.map(function (l) {
+      var s = l.s;
+      if (/center/.test(l.style || '')) { var w = /big/.test(l.style) ? Math.floor(W / 2) : W; var sp = Math.max(0, Math.floor((w - s.length) / 2)); s = ' '.repeat(sp) + s; }
+      var cls = /big/.test(l.style || '') ? 'big' : /b/.test(l.style || '') ? 'b' : l.style === 'cut' ? 'cutline' : '';
+      return '<div class="' + cls + '">' + esc(s) + '</div>';
+    }).join('');
+    q('[data-warn]').textContent = nonAscii ? 'Some characters aren\'t in the printer\'s code page, so they print as "?". Send those lines as an image.' : '';
+    return paperEl;
+  }
+  rc.addEventListener('input', build);
+  rc.addEventListener('change', build);
+  rc.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.w) { W = Number(b.dataset.w); rc.querySelectorAll('[data-w]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); build(); }
+    if (b.dataset.act === 'print') { var p = build(); p.classList.remove('print'); void p.offsetWidth; if (!reduce) p.classList.add('print'); }
+  });
+  build();
+
+  /* ---------- BLE chunks ---------- */
+  var bd = document.getElementById('bleDemo');
+  function ble() {
+    var v = {};
+    bd.querySelectorAll('[data-r]').forEach(function (r) { v[r.dataset.r] = Number(r.value); bd.querySelector('[data-v="' + r.dataset.r + '"]').textContent = r.value; });
+    var payload = v.mtu - 3;
+    var writes = Math.ceil(v.size / payload);
+    var secs = (writes * v.ms / 1000);
+    bd.querySelector('[data-ble-out]').textContent = writes + ' writes of ' + payload + ' bytes · about ' + secs.toFixed(1) + ' s';
+    var shown = Math.min(writes, 300);
+    var html = '';
+    for (var i = 0; i < shown; i++) html += '<span class="pkt" style="width:' + Math.max(4, Math.min(60, payload / 8)) + 'px;animation-delay:' + (reduce ? 0 : Math.min(i * 4, 600)) + 'ms"></span>';
+    if (writes > shown) html += '<span class="hint">+' + (writes - shown) + ' more</span>';
+    bd.querySelector('[data-pkts]').innerHTML = html;
+  }
+  bd.addEventListener('input', ble);
+  ble();
+
+  /* ---------- scale stream ---------- */
+  var sd = document.getElementById('scaleDemo');
+  var target = 0, shown = 0, stableCount = 0, pending = '', naiveBad = 0, buf = '', last = null, same = 0, chunks = 0;
+  var naiveEl = sd.querySelector('[data-naive]'), framedEl = sd.querySelector('[data-framed]');
+  function push(el, msg, cls) { var d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; el.prepend(d); while (el.children.length > 14) el.lastChild.remove(); }
+  function frame() {
+    // the scale settles towards the target with some wobble
+    if (Math.abs(shown - target) > 0.004) { shown += (target - shown) * 0.45 + (Math.random() - 0.5) * 0.02; stableCount = 0; }
+    else { shown = target; stableCount++; }
+    var stable = stableCount >= 2;
+    var kg = Math.max(0, shown);
+    sd.querySelector('[data-face]').textContent = kg.toFixed(3) + ' kg';
+    sd.querySelector('[data-stab]').textContent = stable ? 'stable' : 'settling…';
+    var line = (stable ? 'ST' : 'US') + ',GS,+' + ('      ' + kg.toFixed(3)).slice(-7) + 'kg\r\n';
+    pending += line;
+    // deliver in random-sized chunks
+    while (pending.length) {
+      var size = 3 + Math.floor(Math.random() * 12);
+      var chunk = pending.slice(0, size);
+      pending = pending.slice(size);
+      chunks++;
+      naive(chunk);
+      framed(chunk);
+    }
+    sd.querySelector('[data-chunks]').textContent = chunks + ' chunks received';
+  }
+  function naive(chunk) {
+    var m = chunk.match(/(\d+\.\d*)/);
+    if (!m) return;
+    var v = parseFloat(m[1]);
+    var right = Math.abs(v - shown) < 0.01 && /\d\.\d{3}/.test(m[1]);
+    if (!right) { naiveBad++; sd.querySelector('[data-bad]').textContent = naiveBad; }
+    push(naiveEl, JSON.stringify(chunk.replace(/\r/g, '\\r').replace(/\n/g, '\\n')) + ' → ' + m[1], right ? '' : 'r');
+  }
+  function framed(chunk) {
+    buf += chunk;
+    var i;
+    while ((i = buf.indexOf('\r\n')) >= 0) {
+      var line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 2);
+      var m = line.match(/^(ST|US),(GS|NT),([+-])\s*(\d+\.\d+)\s*(kg|g)$/);
+      if (!m) { push(framedEl, 'rejected: ' + line, 'y'); continue; }
+      if (m[1] !== 'ST') { same = 0; push(framedEl, 'unstable, ignored', 'y'); continue; }
+      var g = Math.round(parseFloat(m[4]) * (m[5] === 'kg' ? 1000 : 1));
+      same = g === last ? same + 1 : 1;
+      last = g;
+      if (same === 3 && g > 0) { push(framedEl, 'ACCEPTED ' + g + ' g', 'g'); sd.querySelector('[data-accepted]').textContent = (g / 1000).toFixed(3) + ' kg'; }
+      else if (g === 0) { if (same === 1) push(framedEl, 'stable 0 g: scale is empty'); }
+      else if (same < 3) push(framedEl, 'stable ' + g + ' g (' + same + '/3)');
+    }
+    if (buf.length > 256) buf = '';
+  }
+  sd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.act === 'place') { target = Math.round((0.2 + Math.random() * 2.3) * 1000) / 1000; sd.querySelector('[data-accepted]').textContent = '—'; }
+    if (b.dataset.act === 'remove') { target = 0; sd.querySelector('[data-accepted]').textContent = '—'; }
+  });
+  setInterval(frame, 650);
+
+  /* ---------- payment ---------- */
+  var pd = document.getElementById('payDemo');
+  var pmode = 'safe', busy = false, charges = 0;
+  var plog = pd.querySelector('[data-log]');
+  function pl(msg, cls) { var d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; plog.appendChild(d); plog.scrollTop = plog.scrollHeight; }
+  function node(n, cls) { pd.querySelectorAll('.node').forEach(function (x) { x.classList.remove('on', 'err'); }); if (n) pd.querySelector('[data-n="' + n + '"]').classList.add(cls || 'on'); }
+  function run(outcome) {
+    if (busy) return;
+    busy = true; plog.innerHTML = ''; charges = 0;
+    var ref = 'PAY-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    var steps = [];
+    var d = reduce ? 10 : 650;
+    var add = function (fn) { steps.push(fn); };
+    add(function () { node('saved'); pl('saved payment ' + ref + ' as PENDING (450 tk) before sending'); });
+    add(function () { node('sent'); pl('sent charge 450 tk with reference ' + ref); });
+    add(function () { node('card'); pl('terminal: please tap card'); });
+    if (outcome === 'approve') add(function () { charges = 1; node('result'); pl('terminal: APPROVED ' + ref, 'g'); pl('order marked paid, receipt printed', 'g'); });
+    if (outcome === 'decline') add(function () { node('result', 'err'); pl('terminal: DECLINED ' + ref, 'r'); pl('payment marked failed, order stays open, offer another card', 'y'); });
+    if (outcome === 'timeout') {
+      add(function () { charges = 1; node('card', 'err'); pl('customer tapped. terminal approved it… but the reply never arrived', 'y'); pl('app: request timed out', 'r'); });
+      if (pmode === 'naive') {
+        add(function () { node('sent'); pl('app: "it failed, charge again" → new charge 450 tk'); });
+        add(function () { charges = 2; node('result', 'err'); pl('terminal: APPROVED (second time)', 'r'); pl('✗ customer charged 900 tk for a 450 tk order', 'r'); });
+      } else {
+        add(function () { node('sent'); pl('app: look up ' + ref + ' (no new charge)', 'bl'); });
+        add(function () { node('result'); pl('terminal: ' + ref + ' was APPROVED', 'g'); pl('✓ order marked paid once, receipt printed', 'g'); });
+      }
+    }
+    if (outcome === 'crash') {
+      add(function () { charges = 1; node(null); pl('customer tapped, terminal approved. app crashed before it saw the result', 'r'); });
+      add(function () { pl('app restarts, finds ' + ref + ' still PENDING in its database', 'bl'); });
+      if (pmode === 'naive') add(function () { pl('no recovery step: order looks unpaid, cashier charges again', 'r'); charges = 2; node('result', 'err'); pl('✗ customer charged twice', 'r'); });
+      else add(function () { node('result'); pl('app looks up ' + ref + ': APPROVED. order marked paid', 'g'); pl('✓ recovered with no double charge', 'g'); });
+    }
+    steps.forEach(function (fn, i) {
+      setTimeout(function () {
+        fn();
+        pd.querySelector('[data-charges]').textContent = 'customer charged: ' + (charges * 450) + ' tk';
+        if (i === steps.length - 1) busy = false;
+      }, d * (i + 1));
+    });
+  }
+  pd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.pmode) { pmode = b.dataset.pmode; pd.querySelectorAll('[data-pmode]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }
+    if (b.dataset.out) run(b.dataset.out);
+  });
+})();
+</script>
+</body>
+</html>

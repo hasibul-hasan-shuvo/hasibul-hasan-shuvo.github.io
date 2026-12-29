@@ -315,6 +315,21 @@ const beyond = !show.beyond ? '' : `
   <div class="grid-2">${ventures.map(ventureCard).join('\n')}${investorCard}</div>
 </section>`;
 
+const learnHtml = `
+<section id="learn" class="section">
+  <div class="eyebrow">// free_guides</div>
+  <h2>Learn what I've learned, free</h2>
+  <a class="card learn-card" href="learn/" data-reveal>
+    <div class="learn-copy">
+      <p>Interactive guides for mobile engineers: Flutter and Android interview prep, offline-first sync, POS hardware, mobile system design, going full stack and shipping with AI agents. Live demos, model answers and quizzes, shared as sadaqah.</p>
+      <span class="btn btn-primary">Start learning ${SVG_ARROW}</span>
+    </div>
+    <div class="learn-list" aria-hidden="true">
+      <span>offline-first-sync</span><span>pos-hardware</span><span>mobile-system-design</span><span>mobile-to-full-stack</span><span>ai-agents-for-mobile</span><span>flutter + kotlin prep</span>
+    </div>
+  </a>
+</section>`;
+
 const contact = `
 <section id="contact" class="contact">
   <div class="orb-c" aria-hidden="true"></div>
@@ -369,6 +384,7 @@ ${siteUrl ? `<meta property="og:url" content="${esc(siteUrl)}/">\n<link rel="can
   <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="nav-links" id="nav-links">
 ${navHtml}
+<a href="learn/" class="learn-link">free_guides<span class="new-dot" aria-hidden="true"></span></a>
 ${resume ? `<a class="btn-outline" href="${esc(resume)}"${ext(resume)}>resume.pdf ${SVG_DL}</a>` : ''}
   </div>
 </nav>
@@ -383,6 +399,7 @@ ${experience}
 ${stackEdu}
 ${talksHtml}
 ${beyond}
+${learnHtml}
 ${contact}
 <footer class="footer"><span>© ${yearNow} ${esc(P.fullName || P.name)} · Built by hand, hosted on GitHub Pages</span><span>git commit -m "thanks for scrolling"</span></footer>
 </div>
@@ -407,5 +424,7 @@ copyFileSync(join(ROOT, 'src', 'site.css'), join(OUT, 'assets', 'site.css'));
 copyFileSync(join(ROOT, 'src', 'site.js'), join(OUT, 'assets', 'site.js'));
 copyFileSync(join(ROOT, 'src', 'favicon.svg'), join(OUT, 'assets', 'favicon.svg'));
 if (existsSync(join(DATA_DIR, 'assets'))) copyDir(join(DATA_DIR, 'assets'), join(OUT, 'data', 'assets'));
+// free learning guides: static pages copied as they are, served at /learn/
+if (existsSync(join(ROOT, 'learn'))) copyDir(join(ROOT, 'learn'), join(OUT, 'learn'));
 writeFileSync(join(OUT, '.nojekyll'), '');
 console.log(`Built _site/index.html — ${projects.length} projects, ${jobs.length} roles, ${talks.length} talks, ${ventures.length} ventures.`);
