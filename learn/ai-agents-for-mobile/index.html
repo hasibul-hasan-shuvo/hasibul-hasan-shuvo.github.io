@@ -69,7 +69,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <aside class="toc" aria-label="On this page">
   <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
   <ol>
-    <li><a href="#shift"><span lang="en">What actually changed</span><span lang="bn">আসলে কী বদলালো</span></a></li>
+    <li><a href="#shift"><span lang="en">What actually changed</span><span lang="bn">আসলে বদলালটা কী</span></a></li>
     <li><a href="#loop"><span lang="en">The loop</span><span lang="bn">কাজের চক্র</span></a></li>
     <li><a href="#brief"><span lang="en">Write a good brief</span><span lang="bn">ভালো brief লেখা</span></a></li>
     <li><a href="#game"><span lang="en">Spot the bug</span><span lang="bn">বাগ খুঁজুন</span></a></li>
@@ -84,16 +84,16 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <div class="hero-g">
   <div class="crumb"><a href="../">learn</a> / ai-agents-for-mobile</div>
   <h1 lang="en">AI writes the code now. Can you tell when it's wrong?</h1>
-  <h1 lang="bn">এখন কোড লেখে AI। ভুল করলে আপনি ধরতে পারবেন তো?</h1>
+  <h1 lang="bn">কোড এখন AI লেখে। ভুল করলে ধরতে পারবেন তো?</h1>
   <p class="lead" lang="en">An AI agent can build a screen faster than you can type. But it can't feel what happens when that screen runs on a cheap phone, with bad internet, and the user switches apps halfway through. That's where most bugs live. This guide teaches you two things that now matter more than typing: how to explain the job to an agent, and how to catch what it gets wrong. There's a game, too.</p>
-  <p class="lead" lang="bn">একটা AI এজেন্ট আপনার টাইপ করার আগেই একটা স্ক্রিন বানিয়ে ফেলতে পারে। কিন্তু সেই স্ক্রিন যখন কম দামি ফোনে, দুর্বল ইন্টারনেটে চলে, আর ইউজার মাঝপথে অন্য অ্যাপে চলে যায়, তখন কী হয়, এটা সে টের পায় না। বেশিরভাগ বাগ লুকিয়ে থাকে ঠিক ওখানেই। এই গাইড আপনাকে দুটো জিনিস শেখাবে, যেগুলো এখন টাইপ করার চেয়ে বেশি দামি: এজেন্টকে কাজটা ঠিকমতো বুঝিয়ে বলা, আর সে কোথায় ভুল করলো সেটা ধরা। সাথে একটা খেলাও আছে।</p>
+  <p class="lead" lang="bn">আপনি টাইপ শুরু করার আগেই একটা AI এজেন্ট পুরো স্ক্রিন বানিয়ে ফেলতে পারে। কিন্তু সেই স্ক্রিন যখন কম দামি ফোনে, দুর্বল নেটে চলে, আর ইউজার মাঝপথে অন্য অ্যাপে চলে যান, তখন কী হয়, সেটা সে টের পায় না। বেশিরভাগ বাগ লুকিয়ে থাকে ঠিক সেখানেই। এই গাইড আপনাকে এমন দুটো দক্ষতা শেখাবে, যেগুলোর দাম এখন টাইপ করার চেয়ে অনেক বেশি: এজেন্টকে কাজটা ঠিকমতো বুঝিয়ে বলা, আর তার ভুল ধরা। সাথে একটা মজার খেলাও আছে।</p>
   <div class="meta-row"><span class="chip g"><span lang="en">all levels</span><span lang="bn">সব লেভেলের জন্য</span></span><span class="chip"><span lang="en">about 30 min</span><span lang="bn">প্রায় ৩০ মিনিট</span></span><span class="chip"><span lang="en">brief builder + bug game</span><span lang="bn">brief বিল্ডার + বাগ খেলা</span></span><span class="chip">Flutter / Dart</span></div>
 </div>
 
 <section class="s" id="shift">
   <div class="eyebrow">01.</div>
   <h2 lang="en">What actually changed</h2>
-  <h2 lang="bn">আসলে কী বদলালো</h2>
+  <h2 lang="bn">আসলে বদলালটা কী</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Imagine a super-fast new teammate. They never get tired and type at lightning speed, but it's their first day: they don't know your app, your users or your rules. Would you merge their code without reading it? That's an AI agent.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ভাবুন একজন ভীষণ দ্রুত নতুন সহকর্মী এসেছে। কখনো ক্লান্ত হয় না, বিদ্যুতের গতিতে টাইপ করে, কিন্তু আজ তার প্রথম দিন: আপনার অ্যাপ, ইউজার বা নিয়ম কিছুই জানে না। তার কোড না পড়েই কি merge করে দেবেন? AI এজেন্ট ঠিক এমন।</p></div>
   <p lang="en">Typing code got cheap. Three skills got more valuable:</p>
@@ -126,7 +126,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <section class="s" id="loop">
   <div class="eyebrow">02.</div>
   <h2 lang="en">The loop that works</h2>
-  <h2 lang="bn">যে চক্রটা কাজ করে</h2>
+  <h2 lang="bn">যে চক্রে কাজ হয়</h2>
   <p lang="en">Press Next to walk through one feature, from idea to merged.</p>
   <p lang="bn">Next চেপে একটা ফিচার আইডিয়া থেকে merge পর্যন্ত হেঁটে দেখুন।</p>
   <div class="demo" id="loopDemo">
@@ -140,7 +140,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <section class="s" id="brief">
   <div class="eyebrow">03.</div>
   <h2 lang="en">Write a brief that actually works</h2>
-  <h2 lang="bn">এমন brief লিখুন, যেটা আসলেই কাজ করে</h2>
+  <h2 lang="bn">এমন brief লিখুন, যাতে আসলেই কাজ হয়</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Telling a tailor "make me a nice shirt" gets you a surprise. Giving your size, the fabric, the colour, and "no pocket, please" gets you the shirt you wanted. A brief is your measurements.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>দর্জিকে "একটা সুন্দর শার্ট বানিয়ে দেন" বললে একটা চমক পাবেন। মাপ, কাপড়, রং, আর "পকেট লাগবে না" বললে পাবেন ঠিক যে শার্টটা চেয়েছিলেন। Brief হলো আপনার মাপ।</p></div>
   <p lang="en">Tick what your brief includes and watch it grow from a wish into something an agent can really deliver.</p>
@@ -157,7 +157,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <section class="s" id="game">
   <div class="eyebrow">04.</div>
   <h2 lang="en">Spot the bug: code an agent might write</h2>
-  <h2 lang="bn">বাগ খুঁজুন: এজেন্ট লিখতে পারে এমন কোড</h2>
+  <h2 lang="bn">বাগ খুঁজুন: এজেন্টের হাতে লেখা হতে পারে এমন কোড</h2>
   <p lang="en">Each snippet compiles and looks fine. One line causes a real problem on real phones. Tap the line you'd point at in a review. Six rounds. Ready?</p>
   <p lang="bn">প্রতিটা কোড compile হয় আর দেখতে ঠিকঠাক। কিন্তু একটা লাইন আসল ফোনে আসল সমস্যা করে। রিভিউতে যে লাইনে আঙুল দেবেন, সেটায় ট্যাপ করুন। ছয় রাউন্ড। রেডি?</p>
   <div class="demo" id="gameDemo">
@@ -172,7 +172,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <section class="s" id="review">
   <div class="eyebrow">05.</div>
   <h2 lang="en">The review checklist for AI-written mobile code</h2>
-  <h2 lang="bn">AI এর লেখা মোবাইল কোডের রিভিউ চেকলিস্ট</h2>
+  <h2 lang="bn">AI এর লেখা মোবাইল কোড রিভিউয়ের চেকলিস্ট</h2>
   <p lang="en">Keep this open next to every agent change. Your ticks are saved in this browser.</p>
   <p lang="bn">এজেন্টের প্রতিটা পরিবর্তনের পাশে এটা খুলে রাখুন। আপনার টিকগুলো এই ব্রাউজারেই সেভ থাকে।</p>
   <div data-review></div>
@@ -185,7 +185,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <section class="s" id="memory">
   <div class="eyebrow">06.</div>
   <h2 lang="en">Teach the agent your project once</h2>
-  <h2 lang="bn">এজেন্টকে আপনার প্রজেক্ট একবারই শেখান</h2>
+  <h2 lang="bn">এজেন্টকে আপনার প্রজেক্ট একবারই শিখিয়ে দিন</h2>
   <p lang="en">Most coding agents read an instructions file in your repository (often called <code>AGENTS.md</code> or similar; check your tool's docs). Put the rules you'd otherwise repeat in every brief there. It's like the welcome note you'd leave for a new teammate.</p>
   <p lang="bn">বেশিরভাগ কোডিং এজেন্ট আপনার repository তে একটা নির্দেশনা ফাইল পড়ে (প্রায়ই নাম <code>AGENTS.md</code> বা এমন কিছু; আপনার টুলের docs দেখুন)। যে নিয়মগুলো প্রতিটা brief এ বারবার লিখতেন, সেগুলো এখানে রাখুন। নতুন সহকর্মীর জন্য রেখে যাওয়া স্বাগত নোটের মতো।</p>
   <div class="walk" data-walk><figure class="code"><figcaption>AGENTS.md (example)</figcaption><pre><code># How we build this app

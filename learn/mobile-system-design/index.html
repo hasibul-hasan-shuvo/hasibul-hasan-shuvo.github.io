@@ -62,7 +62,7 @@ html[data-lang="bn"] .reco { font-family: 'Hind Siliguri', sans-serif; }
 <aside class="toc" aria-label="On this page">
   <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
   <ol>
-    <li><a href="#graded"><span lang="en">What they're really checking</span><span lang="bn">আসলে কী দেখা হয়</span></a></li>
+    <li><a href="#graded"><span lang="en">What they're really checking</span><span lang="bn">আসলে কী যাচাই করা হয়</span></a></li>
     <li><a href="#method"><span lang="en">The 45-minute game plan</span><span lang="bn">৪৫ মিনিটের প্ল্যান</span></a></li>
     <li><a href="#example"><span lang="en">Worked design: a chat app</span><span lang="bn">উদাহরণ: চ্যাট অ্যাপ</span></a></li>
     <li><a href="#paging"><span lang="en">Why feeds show posts twice</span><span lang="bn">পোস্ট কেন দুইবার দেখায়</span></a></li>
@@ -78,16 +78,16 @@ html[data-lang="bn"] .reco { font-family: 'Hind Siliguri', sans-serif; }
 <div class="hero-g">
   <div class="crumb"><a href="../">learn</a> / mobile-system-design</div>
   <h1 lang="en">"Design WhatsApp." You have 45 minutes. Where do you even start?</h1>
-  <h1 lang="bn">"WhatsApp ডিজাইন করুন।" হাতে ৪৫ মিনিট। শুরুটা করবেন কোথা থেকে?</h1>
+  <h1 lang="bn">"WhatsApp ডিজাইন করুন।" হাতে মাত্র ৪৫ মিনিট। শুরু করবেন কোথা থেকে?</h1>
   <p class="lead" lang="en">Most system design guides are written for backend engineers. Mobile interviews ask something different: what happens on a slow network, a dying battery, a phone that kills your app, and a 3-year-old Android. Here's a simple game plan, one full worked answer, and demos of the traps interviewers love.</p>
-  <p class="lead" lang="bn">বেশিরভাগ system design গাইড ব্যাকএন্ড ইঞ্জিনিয়ারদের জন্য লেখা। মোবাইল ইন্টারভিউতে প্রশ্ন একটু আলাদা: স্লো নেটে কী হবে, ব্যাটারি শেষ হলে কী হবে, ফোন যখন আপনার অ্যাপ মেরে ফেলে তখন কী হবে, আর ৩ বছরের পুরনো Android এ কেমন চলবে। এখানে আছে একটা সহজ প্ল্যান, একটা পুরো উদাহরণ, আর ইন্টারভিউয়াররা যে ফাঁদগুলো পছন্দ করেন সেগুলোর ডেমো।</p>
+  <p class="lead" lang="bn">বেশিরভাগ system design গাইড লেখা ব্যাকএন্ড ইঞ্জিনিয়ারদের কথা ভেবে। মোবাইল ইন্টারভিউর প্রশ্ন একটু অন্যরকম: নেট ধীর হলে কী হবে, ব্যাটারি ফুরালে কী হবে, ফোন যখন আপনার অ্যাপ বন্ধ করে দেয় তখন কী হবে, আর তিন বছরের পুরনো Android এ অ্যাপটা কেমন চলবে। এখানে পাবেন একটা সহজ প্ল্যান, পুরো একটা উদাহরণ, আর ইন্টারভিউয়ারদের প্রিয় ফাঁদগুলোর ডেমো।</p>
   <div class="meta-row"><span class="chip g"><span lang="en">mid → staff</span><span lang="bn">মিড → স্টাফ লেভেল</span></span><span class="chip"><span lang="en">about 35 min</span><span lang="bn">প্রায় ৩৫ মিনিট</span></span><span class="chip"><span lang="en">4 live demos</span><span lang="bn">৪টা লাইভ ডেমো</span></span><span class="chip"><span lang="en">any mobile stack</span><span lang="bn">যেকোনো মোবাইল stack</span></span></div>
 </div>
 
 <section class="s" id="graded">
   <div class="eyebrow">01.</div>
   <h2 lang="en">What they're really checking</h2>
-  <h2 lang="bn">আসলে কী দেখা হয়</h2>
+  <h2 lang="bn">আসলে কী যাচাই করা হয়</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Imagine you're hired to design a house. A good architect doesn't start drawing walls. They ask: how many people live here? Do they work from home? Is it hot or rainy? The interviewer is watching whether you ask those questions too.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ধরুন আপনাকে একটা বাড়ি ডিজাইন করতে ডাকা হলো। ভালো আর্কিটেক্ট সাথে সাথে দেয়াল আঁকা শুরু করেন না। আগে জিজ্ঞেস করেন: কয়জন থাকবে? কেউ কি বাসা থেকে কাজ করে? এলাকাটা গরম না বৃষ্টির? ইন্টারভিউয়ার দেখছেন আপনিও এই প্রশ্নগুলো করেন কিনা।</p></div>
   <p lang="en">There's no single right answer. The interviewer is quietly collecting evidence on five things:</p>
@@ -127,7 +127,7 @@ html[data-lang="bn"] .reco { font-family: 'Hind Siliguri', sans-serif; }
 <section class="s" id="example">
   <div class="eyebrow">03.</div>
   <h2 lang="en">Worked design: the mobile app for a chat product</h2>
-  <h2 lang="bn">পুরো উদাহরণ: একটা চ্যাট অ্যাপের মোবাইল অংশ</h2>
+  <h2 lang="bn">পুরো উদাহরণ: একটা চ্যাট অ্যাপের মোবাইল দিক</h2>
   <p class="hint"><span lang="en">The prompt: "Design the mobile app for a messaging product like WhatsApp."</span><span lang="bn">প্রশ্ন: "WhatsApp এর মতো একটা মেসেজিং অ্যাপের মোবাইল অংশ ডিজাইন করুন।"</span></p>
 
   <h3 lang="en">Step 1. Agree what you're building (5 minutes, out loud)</h3>
@@ -229,9 +229,9 @@ sync_state(conversation_id, last_seq)   -- bookmark for catching up</code></pre>
 <section class="s" id="paging">
   <div class="eyebrow">04.</div>
   <h2 lang="en">Why some feeds show you the same post twice</h2>
-  <h2 lang="bn">কিছু ফিডে কেন একই পোস্ট দুইবার দেখায়</h2>
+  <h2 lang="bn">ফিডে একই পোস্ট কেন দুইবার আসে</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>You're reading a queue of people: "skip the first 5, show me the next 5". While you're reading, 3 people push in at the front. Now "skip 5" lands on people you've already seen. That's <strong>offset</strong> pagination. A <strong>cursor</strong> says "show me the 5 after <em>this person</em>", so new arrivals don't matter.</p></div>
-  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একটা লাইনের মানুষ গুনছেন: "প্রথম ৫ জন বাদ, পরের ৫ জন দেখাও"। গোনার মাঝেই সামনে এসে ঢুকে পড়লো আরো ৩ জন। এখন "৫ জন বাদ" দিলে আগে দেখা মানুষই আবার আসে। এটা <strong>offset</strong> pagination। <strong>Cursor</strong> বলে "<em>এই লোকটার</em> পরের ৫ জন দেখাও", তাই নতুন কেউ ঢুকলেও সমস্যা নেই।</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একটা লাইনের মানুষ গুনছেন: "প্রথম ৫ জন বাদ, পরের ৫ জন দেখাও"। গোনার মাঝেই সামনে এসে ঢুকে পড়ল আরো ৩ জন। এখন "৫ জন বাদ" দিলে আগে দেখা মানুষই আবার আসে। এটা <strong>offset</strong> pagination। <strong>Cursor</strong> বলে "<em>এই লোকটার</em> পরের ৫ জন দেখাও", তাই নতুন কেউ ঢুকলেও সমস্যা নেই।</p></div>
   <p lang="en">Try it: load page 1, let new posts arrive, then load page 2. Then switch to cursor and do the same.</p>
   <p lang="bn">চালিয়ে দেখুন: পেজ ১ লোড করুন, নতুন পোস্ট আসতে দিন, তারপর পেজ ২ লোড করুন। এরপর cursor এ বদলে একই কাজ করুন।</p>
   <div class="demo" id="pageDemo">
@@ -239,7 +239,7 @@ sync_state(conversation_id, last_seq)   -- bookmark for catching up</code></pre>
     <div class="ctl">
       <span class="seg" role="group" aria-label="Pagination type"><button type="button" data-pg="offset" aria-pressed="true">offset</button><button type="button" data-pg="cursor" aria-pressed="false">cursor</button></span>
       <button class="b" type="button" data-act="p1"><span lang="en">1. Load page 1</span><span lang="bn">১. পেজ ১ লোড</span></button>
-      <button class="b" type="button" data-act="new"><span lang="en">2. 3 new posts arrive</span><span lang="bn">২. ৩টা নতুন পোস্ট এলো</span></button>
+      <button class="b" type="button" data-act="new"><span lang="en">2. 3 new posts arrive</span><span lang="bn">২. ৩টা নতুন পোস্ট এল</span></button>
       <button class="b" type="button" data-act="p2"><span lang="en">3. Load page 2</span><span lang="bn">৩. পেজ ২ লোড</span></button>
       <button class="b" type="button" data-act="reset">Reset</button>
     </div>
@@ -254,7 +254,7 @@ sync_state(conversation_id, last_seq)   -- bookmark for catching up</code></pre>
 <section class="s" id="realtime">
   <div class="eyebrow">05.</div>
   <h2 lang="en">Live updates: which pipe should you use?</h2>
-  <h2 lang="bn">লাইভ আপডেট: কোন পথ ব্যবহার করবেন?</h2>
+  <h2 lang="bn">লাইভ আপডেট: কোন পথটা বেছে নেবেন?</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p><strong>Polling</strong> is calling your friend every 5 minutes: "any news?" <strong>SSE</strong> is a radio: the station talks, you just listen. A <strong>WebSocket</strong> is a phone call that stays open: both sides talk any time. A <strong>push notification</strong> is a doorbell: it wakes you even when you're asleep.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p><strong>Polling</strong> মানে প্রতি ৫ মিনিটে বন্ধুকে ফোন করে জিজ্ঞেস করা: "নতুন কিছু?" <strong>SSE</strong> হলো রেডিও: স্টেশন বলে যায়, আপনি শুধু শোনেন। <strong>WebSocket</strong> হলো খোলা থাকা একটা ফোন কল: দুজনেই যখন খুশি কথা বলে। <strong>Push notification</strong> হলো কলিং বেল: ঘুমিয়ে থাকলেও জাগিয়ে দেয়।</p></div>
   <p lang="en">Tick what your feature needs:</p>
@@ -305,7 +305,7 @@ Image.network(
 <section class="s" id="mistakes">
   <div class="eyebrow">07.</div>
   <h2 lang="en">Mistakes that sink an otherwise good answer</h2>
-  <h2 lang="bn">যে ভুলগুলো ভালো উত্তরকেও ডুবিয়ে দেয়</h2>
+  <h2 lang="bn">যে ভুলে ভালো উত্তরও ডুবে যায়</h2>
   <p class="flip-hint"><span lang="en">// each card is a mistake. Tap to see the fix</span><span lang="bn">// প্রতিটা কার্ড একটা ভুল। ঠিক করার উপায় দেখতে ট্যাপ করুন</span></p><div class="flips"><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🖥️</span><span class="f-t"><span lang="en">Designing the server instead of the app</span><span lang="bn">অ্যাপের বদলে সার্ভার ডিজাইন করা</span></span></span><span class="f-back"><span class="f-ico">💡</span><span class="f-s"><span lang="en">A little server context is fine, but they want the phone side. Ask if unsure.</span><span lang="bn">একটু সার্ভারের কথা ঠিক আছে, কিন্তু ওনারা ফোনের অংশটা চান। নিশ্চিত না হলে জিজ্ঞেস করুন।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">💀</span><span class="f-t"><span lang="en">Forgetting the phone kills apps</span><span lang="bn">ভুলে যাওয়া যে ফোন অ্যাপ মেরে ফেলে</span></span></span><span class="f-back"><span class="f-ico">💡</span><span class="f-s"><span lang="en">Anything only in memory is gone. Say where data survives.</span><span lang="bn">শুধু মেমোরিতে থাকা জিনিস হারিয়ে যায়। ডেটা কোথায় টিকে থাকবে বলুন।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">📦</span><span class="f-t"><span lang="en">Assuming everyone updates</span><span lang="bn">ধরে নেওয়া সবাই আপডেট করবে</span></span></span><span class="f-back"><span class="f-ico">💡</span><span class="f-s"><span lang="en">Old versions will call your API for years. Plan for them.</span><span lang="bn">পুরনো ভার্সন বছরের পর বছর আপনার API কল করবে। তাদের কথা মাথায় রাখুন।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">⏰</span><span class="f-t"><span lang="en">Trusting the phone’s clock</span><span lang="bn">ফোনের ঘড়ির উপর ভরসা</span></span></span><span class="f-back"><span class="f-ico">💡</span><span class="f-s"><span lang="en">Phone clocks are often wrong. Order things by the server’s number.</span><span lang="bn">ফোনের ঘড়ি প্রায়ই ভুল থাকে। সার্ভারের নম্বর দিয়ে ক্রম ঠিক করুন।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🔌</span><span class="f-t"><span lang="en">"We’ll add offline later"</span><span lang="bn">"অফলাইন পরে যোগ করবো"</span></span></span><span class="f-back"><span class="f-ico">💡</span><span class="f-s"><span lang="en">Offline changes how you store everything. Decide it early.</span><span lang="bn">অফলাইন ডেটা রাখার পুরো ধরন বদলে দেয়। শুরুতেই ঠিক করুন।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🔢</span><span class="f-t"><span lang="en">No numbers at all</span><span lang="bn">কোনো সংখ্যাই না বলা</span></span></span><span class="f-back"><span class="f-ico">💡</span><span class="f-s"><span lang="en">Rough ones help: "50 messages a screen, about 1 KB each, so 50 KB a page".</span><span lang="bn">মোটামুটি হিসাবও কাজে দেয়: "এক স্ক্রিনে ৫০টা মেসেজ, প্রতিটা প্রায় ১ KB, তাই এক পেজে ৫০ KB"।</span></span></span></span></button></div>
 </section>
 
@@ -353,7 +353,7 @@ Image.network(
     <label><input type="radio"> <span lang="en">A push notification, then a quick catch-up</span><span lang="bn">Push notification, তারপর দ্রুত catch-up</span></label>
     <label><input type="radio"> <span lang="en">Check every 10 seconds</span><span lang="bn">প্রতি ১০ সেকেন্ডে চেক করে</span></label>
     <p class="why"><span lang="en">Phones don't allow background connections for long, and constant checking drains the battery.</span><span lang="bn">ফোন বেশিক্ষণ background কানেকশন রাখতে দেয় না, আর বারবার চেক করলে ব্যাটারি শেষ।</span></p></div>
-  <div class="q" data-answer="2"><p class="qt"><span lang="en">Messages from two friends arrive out of order. What decides the order on screen?</span><span lang="bn">দুই বন্ধুর মেসেজ এলোমেলো ক্রমে এলো। স্ক্রিনে ক্রম ঠিক করবে কে?</span></p>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">Messages from two friends arrive out of order. What decides the order on screen?</span><span lang="bn">দুই বন্ধুর মেসেজ এলোমেলো ক্রমে এল। স্ক্রিনে ক্রম ঠিক করবে কে?</span></p>
     <label><input type="radio"> <span lang="en">Each sender's phone clock</span><span lang="bn">প্রত্যেক প্রেরকের ফোনের ঘড়ি</span></label>
     <label><input type="radio"> <span lang="en">The order they reached this phone</span><span lang="bn">এই ফোনে যে ক্রমে পৌঁছেছে</span></label>
     <label><input type="radio"> <span lang="en">The server's sequence number</span><span lang="bn">সার্ভারের sequence নম্বর</span></label>
@@ -427,7 +427,7 @@ Image.network(
       p1o: ['GET /feed?offset=0&limit=5', 'GET /feed?offset=0&limit=5'],
       p1c: ['GET /feed?limit=5', 'GET /feed?limit=5'],
       nw: ['3 posts were added at the top on the server', 'সার্ভারে উপরে ৩টা পোস্ট যোগ হলো'],
-      p2o: ['GET /feed?offset=5&limit=5 → skips 5 from the NEW top', 'GET /feed?offset=5&limit=5 → নতুন উপর থেকে ৫টা বাদ দিলো'],
+      p2o: ['GET /feed?offset=5&limit=5 → skips 5 from the NEW top', 'GET /feed?offset=5&limit=5 → নতুন উপর থেকে ৫টা বাদ দিল'],
       p2c: ['GET /feed?before=' + (seen[4] || '') + '&limit=5 → tied to the last post you saw', 'GET /feed?before=' + (seen[4] || '') + '&limit=5 → আপনার দেখা শেষ পোস্টের সাথে বাঁধা'],
       first: ['Load page 1 first', 'আগে পেজ ১ লোড করুন']
     };
