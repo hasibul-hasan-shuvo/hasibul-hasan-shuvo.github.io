@@ -457,7 +457,17 @@ ${body}
 </html>
 `;
 
+// a LinkedIn post or YouTube link becomes a player; anything else is ignored
+const videoEmbed = (u) => {
+  const s = String(u || '');
+  const li = /linkedin\.com\/.*?(activity|ugcPost|share)[:-](\d{10,})/.exec(s);
+  if (li) return { src: `https://www.linkedin.com/embed/feed/update/urn:li:${li[1]}:${li[2]}?compact=1`, cls: 'tall', link: `https://www.linkedin.com/feed/update/urn:li:${li[1]}:${li[2]}/`, site: 'LinkedIn' };
+  const yt = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/.exec(s);
+  return yt ? { src: `https://www.youtube-nocookie.com/embed/${yt[1]}`, cls: '', link: `https://youtu.be/${yt[1]}`, site: 'YouTube' } : null;
+};
+
 const projectPage = (p) => {
+  const video = videoEmbed(p.csVideo);
   const c = readable(p.color);
   const tools = (Array.isArray(p.csTools) ? p.csTools : []).filter(Boolean);
   const link = url(p.url);
@@ -476,6 +486,7 @@ const projectPage = (p) => {
     <h1>${esc(p.name)}</h1>
     <p class="lead">${esc(fill(p.description))}</p>
   </header>
+  ${video ? `<section class="cs-block"><h2>See it</h2><iframe class="cs-video ${video.cls}" src="${esc(video.src)}" title="${esc(p.name)} video" loading="lazy" allowfullscreen></iframe><p class="cs-alt"><a href="${esc(video.link)}" target="_blank" rel="noopener">watch on ${video.site} ↗</a></p></section>` : ''}
   ${block('The problem', p.csProblem)}
   ${block('My role', p.csRole)}
   <section class="cs-block"><h2>How it works</h2>

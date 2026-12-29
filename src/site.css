@@ -186,6 +186,9 @@ img { max-width: 100%; }
 .cs-steps h3 { font-size: 19px; margin-bottom: 4px; }
 .cs-tools { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 13px; }
 .cs-tools li { border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 14px; background: var(--card); color: var(--ink-2); }
+.cs-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.cs-video.tall { max-width: 520px; aspect-ratio: 4 / 5; }
+.cs-block > p.cs-alt { margin-top: 10px; font-family: var(--mono); font-size: 13px; }
 .cs .ctas { margin-top: 56px; }
 
 /* experience timeline */
