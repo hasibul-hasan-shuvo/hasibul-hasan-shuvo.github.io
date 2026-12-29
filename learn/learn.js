@@ -111,14 +111,13 @@
     var right = done.filter(function (q) { var l = q.querySelectorAll('label')[Number(q.getAttribute('data-answer'))]; return l && l.querySelector('input').checked; });
     var bnq = getLang() === 'bn';
     out.textContent = bnq ? (qs.length + 'টার মধ্যে ' + right.length + 'টা ঠিক' + (done.length < qs.length ? ' (এখন পর্যন্ত)' : '')) : (right.length + ' of ' + qs.length + ' right' + (done.length < qs.length ? ' so far' : ''));
-    if (done.length === qs.length && !out.getAttribute('data-shown')) {
-      out.setAttribute('data-shown', '1');
-      var msg = right.length === qs.length ? (bnq ? 'ফুল মার্কস! এখন আপনি অন্যকে শেখাতে পারবেন।' : 'Perfect score. You could teach this now.') : right.length >= qs.length - 1 ? (bnq ? 'চমৎকার! যেটা ভুল হলো সেটা আরেকবার পড়ে নিন, ব্যস।' : 'Strong result. Re-read the one you missed and it\'s yours.') : (bnq ? 'ভালো শুরু। ভুলগুলোর অংশ আরেকবার পড়ে আবার চেষ্টা করুন।' : 'Good start. Go back to the sections behind the misses, then try again.');
-      var big = document.createElement('span');
-      big.className = 'score-big'; big.textContent = msg;
-      out.after(big);
-      if (right.length >= qs.length - 1) confetti();
-    }
+    var big = out.parentNode.querySelector('.score-big');
+    if (done.length < qs.length) { if (big) big.remove(); return; }
+    var msg = right.length === qs.length ? (bnq ? 'ফুল মার্কস! এখন আপনি অন্যকে শেখাতে পারবেন।' : 'Perfect score. You could teach this now.') : right.length >= qs.length - 1 ? (bnq ? 'চমৎকার! যেটা ভুল হলো সেটা আরেকবার পড়ে নিন, ব্যস।' : 'Strong result. Re-read the one you missed and it\'s yours.') : (bnq ? 'ভালো শুরু। ভুলগুলোর অংশ আরেকবার পড়ে আবার চেষ্টা করুন।' : 'Good start. Go back to the sections behind the misses, then try again.');
+    if (!big) { big = document.createElement('span'); big.className = 'score-big'; out.after(big); }
+    big.textContent = msg;
+    // confetti once per page, the first time the score is high
+    if (right.length >= qs.length - 1 && !out.getAttribute('data-confetti')) { out.setAttribute('data-confetti', '1'); confetti(); }
   }
   function confetti() {
     if (reduce) return;
@@ -253,7 +252,15 @@
   }
 
   // hub: show finished guides
+  // The two interview guides keep their own per-topic progress, so count their learned topics.
+  var topicGuides = { 'flutter-interview': ['flutter-prep-progress-v1', 19], 'android-kotlin-interview': ['kotlin-prep-progress-v1', 19] };
   [].slice.call(document.querySelectorAll('[data-guide-card]')).forEach(function (card) {
-    if (store('learn:done:' + card.getAttribute('data-guide-card')) === '1') card.classList.add('finished');
+    var slug = card.getAttribute('data-guide-card'), fin = store('learn:done:' + slug) === '1', tg = topicGuides[slug];
+    if (tg) {
+      var prog = {};
+      try { prog = JSON.parse(store(tg[0]) || '{}') || {}; } catch (e) { prog = {}; }
+      fin = Object.keys(prog).filter(function (k) { return prog[k]; }).length >= tg[1];
+    }
+    card.classList.toggle('finished', fin);
   });
 })();
