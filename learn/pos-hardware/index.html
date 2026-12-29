@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POS hardware for mobile developers · Free guide by Hasibul Hasan</title>
+<meta name="description" content="Receipt printers, cash drawers, scales and card terminals from a mobile app, explained simply: printer bytes, Bluetooth chunks, reading a scale and payments that never charge twice. Live demos, Flutter code and quizzes, in English and Bangla.">
+<meta property="og:title" content="POS hardware for mobile developers">
+<meta property="og:description" content="Type a receipt and watch the real printer bytes. Read a live scale. Survive a payment timeout. Free, in English and Bangla.">
+<meta property="og:url" content="https://hasibul-hasan-shuvo.github.io/learn/pos-hardware/">
+<meta property="og:site_name" content="Hasibul Hasan · free guides">
+<meta property="og:image" content="https://hasibul-hasan-shuvo.github.io/learn/og/pos-hardware.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="POS hardware for mobile developers: a free interactive guide by Hasibul Hasan">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hasibul-hasan-shuvo.github.io/learn/og/pos-hardware.png">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0B1118">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+<style>
+.rc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; }
+@media (max-width: 760px) { .rc-wrap { grid-template-columns: 1fr; } }
+.paper-slot { background: #0A111A; border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow: hidden; display: flex; justify-content: center; }
+.paper { background: #F4F1EA; color: #111; font: 12px/1.35 'JetBrains Mono', monospace; padding: 14px 12px 22px; white-space: pre; box-shadow: 0 10px 30px rgba(0,0,0,.5); position: relative; max-width: 100%; overflow-x: auto; }
+.paper.print { animation: feed 1.1s steps(18) both; }
+@keyframes feed { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.paper .b { font-weight: 700; } .paper .big { font-size: 22px; line-height: 1.2; font-weight: 700; }
+.paper .cutline { color: #999; }
+.hex { font: 12px/1.9 var(--mono); background: #0C141E; border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 260px; overflow: auto; word-break: break-all; }
+.hex span { padding: 1px 3px; border-radius: 4px; margin-right: 2px; }
+.hex .cmd, .legend .cmd { background: rgba(125,211,252,.18); color: #BAE6FD; }
+.hex .fmt, .legend .fmt { background: rgba(196,181,253,.18); color: #DDD6FE; }
+.hex .lf, .legend .lf { background: rgba(249,199,132,.16); color: #FDE1B8; }
+.hex .cut, .legend .cut { background: rgba(248,161,161,.18); color: #FECACA; }
+.hex .txt { color: #8796A7; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; font: 12px var(--mono); margin: 8px 0; }
+.legend span { padding: 2px 8px; border-radius: 6px; }
+.pkts { display: flex; flex-wrap: wrap; gap: 3px; margin: 10px 0; min-height: 26px; }
+.pkt { height: 22px; border-radius: 4px; background: #7DD3FC; opacity: .85; animation: pop .2s ease-out both; }
+.sm { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0; }
+.sm .node { font: 12px var(--mono); padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; color: var(--muted); background: #0E1621; transition: all .25s; }
+.sm .node.on { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .15); }
+.sm .node.err { border-color: var(--red); color: var(--red); }
+.sm .arrow { color: var(--sub); font-family: var(--mono); }
+.scale-face { font: 600 34px var(--mono); color: #8EF0C7; background: #0A1A17; border: 1px solid #23483F; border-radius: 10px; padding: 10px 16px; text-align: right; letter-spacing: .05em; text-shadow: 0 0 12px rgba(142,240,199,.35); }
+.scale-face small { font-size: 12px; color: #5B9C86; display: block; text-align: left; letter-spacing: 0; }
+.lane-box { display: grid; gap: 10px; }
+.lane { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; }
+.lane .pr { font: 12.5px var(--mono); color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+html[data-lang="bn"] .lane .pr { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+.lane .pr i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(110,231,183,.2); }
+.lane.off .pr i { background: var(--red); box-shadow: 0 0 0 3px rgba(248,161,161,.2); }
+.lane .jobs { display: flex; gap: 6px; min-height: 34px; align-items: center; padding: 4px 8px; border-radius: 10px; background: #0C141E; border: 1px dashed var(--line-2); overflow: hidden; }
+.job { font: 600 11.5px var(--mono); padding: 5px 9px; border-radius: 8px; background: #1A2633; color: var(--ink-2); border: 1px solid var(--line-2); animation: pop .3s ease-out; white-space: nowrap; }
+.job.now { background: var(--accent); color: #062014; border-color: var(--accent); animation: printing .9s ease-in-out infinite; }
+.lane.off .job.now { background: var(--amber); border-color: var(--amber); animation: none; }
+@keyframes printing { 50% { transform: translateY(-3px); } }
+</style>
+</head>
+<body data-guide="pos-hardware">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
+    <div class="top-r"><nav aria-label="Site"><a href="../"><span lang="en">all guides</span><span lang="bn">সব গাইড</span></a><a href="../../"><span lang="en">portfolio</span><span lang="bn">পোর্টফোলিও</span></a></nav><button class="lang-btn" type="button" data-lang-btn>বাংলা</button></div>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="page">
+<aside class="toc" aria-label="On this page">
+  <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
+  <ol>
+    <li><a href="#map"><span lang="en">Meet the machines</span><span lang="bn">যন্ত্রগুলোর সাথে পরিচয়</span></a></li>
+    <li><a href="#escpos"><span lang="en">Printers speak bytes</span><span lang="bn">প্রিন্টার বোঝে byte</span></a></li>
+    <li><a href="#transport"><span lang="en">Getting bytes there</span><span lang="bn">byte পৌঁছানো</span></a></li>
+    <li><a href="#scale"><span lang="en">Reading a scale</span><span lang="bn">ওজন মাপার যন্ত্র</span></a></li>
+    <li><a href="#pay"><span lang="en">The double charge</span><span lang="bn">দুইবার টাকা কাটা</span></a></li>
+    <li><a href="#arch"><span lang="en">The Flutter code</span><span lang="bn">Flutter কোড</span></a></li>
+    <li><a href="#field"><span lang="en">Lessons from the shop floor</span><span lang="bn">দোকান থেকে শেখা</span></a></li>
+    <li><a href="#interview"><span lang="en">Interview questions</span><span lang="bn">ইন্টারভিউ প্রশ্ন</span></a></li>
+    <li><a href="#quiz"><span lang="en">Quick quiz</span><span lang="bn">ছোট্ট কুইজ</span></a></li>
+  </ol>
+</aside>
+
+<main id="main">
+<div class="hero-g">
+  <div class="crumb"><a href="../">learn</a> / pos-hardware</div>
+  <h1 lang="en">Your app can talk to a printer. But does it speak the printer's language?</h1>
+  <h1 lang="bn">আপনার অ্যাপ প্রিন্টারের সাথে কথা বলতে পারে। কিন্তু প্রিন্টারের ভাষা কি বোঝে?</h1>
+  <p class="lead" lang="en">Receipt printers, cash drawers, weighing scales and card machines don't care how pretty your screen is. They only understand bytes, timing and "did it work or not". This guide shows you what really travels down the wire, so the first time you plug in a real printer, you already know what to expect.</p>
+  <p class="lead" lang="bn">রিসিট প্রিন্টার, ক্যাশ ড্রয়ার, ওজন মাপার মেশিন আর কার্ড মেশিন, এদের কাছে আপনার স্ক্রিন কত সুন্দর তাতে কিছু যায় আসে না। এরা বোঝে শুধু byte, টাইমিং আর "কাজ হলো কি হলো না"। এই গাইডে দেখবেন তারের ভেতর দিয়ে আসলে কী যায়, যেন প্রথমবার আসল প্রিন্টার লাগানোর আগেই জানা থাকে কী হতে যাচ্ছে।</p>
+  <div class="meta-row"><span class="chip g"><span lang="en">beginner friendly → senior</span><span lang="bn">নতুনদের জন্যও → সিনিয়র লেভেল</span></span><span class="chip"><span lang="en">about 35 min</span><span lang="bn">প্রায় ৩৫ মিনিট</span></span><span class="chip"><span lang="en">4 live demos</span><span lang="bn">৪টা লাইভ ডেমো</span></span><span class="chip"><span lang="en">rarely taught</span><span lang="bn">খুব কম শেখানো হয়</span></span></div>
+</div>
+
+<section class="s" id="map">
+  <div class="eyebrow">01.</div>
+  <h2 lang="en">Meet the machines</h2>
+  <h2 lang="bn">যন্ত্রগুলোর সাথে পরিচয়</h2>
+  <p class="flip-hint"><span lang="en">// tap a machine to see what goes wrong with it</span><span lang="bn">// কোন যন্ত্রে কী ঝামেলা হয়, দেখতে ট্যাপ করুন</span></p><div class="flips"><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🧾</span><span class="f-t"><span lang="en">Receipt printer · Wi-Fi, Bluetooth or USB</span><span lang="bn">রিসিট প্রিন্টার · Wi-Fi, Bluetooth বা USB</span></span></span><span class="f-back"><span class="f-ico">⚠️</span><span class="f-s"><span lang="en">Speaks ESC/POS bytes. Goes wrong: out of paper, lid open, asleep, its IP address changed.</span><span lang="bn">ESC/POS byte এ কথা বলে। ঝামেলা: কাগজ শেষ, ঢাকনা খোলা, ঘুমিয়ে আছে, IP ঠিকানা বদলে গেছে।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">💰</span><span class="f-t"><span lang="en">Cash drawer · a cable into the printer</span><span lang="bn">ক্যাশ ড্রয়ার · প্রিন্টারের সাথে একটা তার</span></span></span><span class="f-back"><span class="f-ico">⚠️</span><span class="f-s"><span lang="en">Understands one tiny "kick" signal sent through the printer. Goes wrong: pops open on every reprint by mistake.</span><span lang="bn">প্রিন্টারের মাধ্যমে আসা ছোট্ট একটা "ধাক্কা" সিগন্যাল বোঝে। ঝামেলা: ভুল করে প্রতিবার reprint এ খুলে যায়।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">⚖️</span><span class="f-t"><span lang="en">Weighing scale · USB or Bluetooth</span><span lang="bn">ওজন মাপার মেশিন · USB বা Bluetooth</span></span></span><span class="f-back"><span class="f-ico">⚠️</span><span class="f-s"><span lang="en">Sends a non-stop stream of text readings. Goes wrong: wobbly numbers, half messages.</span><span lang="bn">একটানা লেখা (reading) পাঠাতে থাকে। ঝামেলা: সংখ্যা কাঁপে, অর্ধেক মেসেজ আসে।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">💳</span><span class="f-t"><span lang="en">Card machine · local network or the vendor’s cloud</span><span lang="bn">কার্ড মেশিন · লোকাল নেটওয়ার্ক বা কোম্পানির cloud</span></span></span><span class="f-back"><span class="f-ico">⚠️</span><span class="f-s"><span lang="en">Understands "charge 450" and answers "approved" or "declined". Goes wrong: timeouts, lost results, double charges.</span><span lang="bn">"৪৫০ চার্জ করো" বোঝে, উত্তর দেয় "approved" বা "declined"। ঝামেলা: timeout, রেজাল্ট হারানো, দুইবার টাকা কাটা।</span></span></span></span></button></div>
+  <div class="insight" lang="en"><p>Every machine here is <strong>shared, slow and has a mind of its own</strong>. Two tills can print to one kitchen printer at the same time. A scale keeps sending numbers even when your screen is closed. A card machine keeps a payment going even if your app crashes. Plan for the machine's state, not just your app's.</p></div>
+  <div class="insight" lang="bn"><p>এখানকার প্রতিটা যন্ত্র <strong>শেয়ার করা, স্লো, আর নিজের মর্জিমতো চলে</strong>। দুটো কাউন্টার একসাথে একই কিচেন প্রিন্টারে প্রিন্ট পাঠাতে পারে। আপনার স্ক্রিন বন্ধ থাকলেও ওজন মেশিন সংখ্যা পাঠাতেই থাকে। আপনার অ্যাপ crash করলেও কার্ড মেশিন পেমেন্ট চালিয়েই যায়। শুধু অ্যাপের অবস্থা না, যন্ত্রের অবস্থা মাথায় রেখে ডিজাইন করুন।</p></div>
+</section>
+
+<section class="s" id="escpos">
+  <div class="eyebrow">02.</div>
+  <h2 lang="en">Printers speak bytes: build a receipt</h2>
+  <h2 lang="bn">প্রিন্টার বোঝে byte: একটা রিসিট বানান</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A receipt printer is like a very fast typist who only understands secret hand signals. "ESC E 1" means "start writing in bold". "GS V" means "cut the paper now". Everything else is just letters to type. This family of signals is called <strong>ESC/POS</strong>, and almost every receipt printer understands it.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>রিসিট প্রিন্টার যেন একজন খুব দ্রুত টাইপিস্ট, যে শুধু কিছু গোপন ইশারা বোঝে। "ESC E 1" মানে "এখন থেকে bold এ লেখো"। "GS V" মানে "এখনই কাগজ কাটো"। বাকি সব শুধু টাইপ করার অক্ষর। এই ইশারাগুলোর নাম <strong>ESC/POS</strong>, আর প্রায় সব রিসিট প্রিন্টার এটা বোঝে।</p></div>
+  <p lang="en">Change anything below and watch the exact bytes change. Hover a coloured block to see what it means.</p>
+  <p lang="bn">নিচে যেকোনো কিছু বদলান আর দেখুন byte গুলো কীভাবে বদলায়। রঙিন ব্লকের উপর মাউস রাখলে মানে দেখাবে।</p>
+  <div class="demo" id="rcDemo">
+    <div class="demo-h"><span class="live"><span lang="en">receipt builder</span><span lang="bn">রিসিট বানানোর যন্ত্র</span></span><span data-bytes>0 bytes</span></div>
+    <div class="rc-wrap">
+      <div>
+        <label class="f"><span lang="en">Shop name</span><span lang="bn">দোকানের নাম</span> <input type="text" data-in="shop" value="CORNER CAFE"></label>
+        <label class="f" style="margin-top:10px"><span lang="en">Items, one per line: name, qty, price</span><span lang="bn">আইটেম, প্রতি লাইনে একটা: নাম, সংখ্যা, দাম</span>
+          <textarea data-in="items" rows="4">Latte, 2, 220
+Chicken roll, 1, 180
+Water, 3, 30</textarea></label>
+        <div class="ctl">
+          <span class="seg" role="group" aria-label="Paper width"><button type="button" data-w="32" aria-pressed="true">58 mm</button><button type="button" data-w="48" aria-pressed="false">80 mm</button></span>
+        </div>
+        <div class="ctl" style="gap:16px">
+          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="big" checked> <span lang="en">big title</span><span lang="bn">বড় টাইটেল</span></label>
+          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="cut" checked> <span lang="en">cut paper</span><span lang="bn">কাগজ কাটো</span></label>
+          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="drawer"> <span lang="en">open cash drawer</span><span lang="bn">ক্যাশ ড্রয়ার খোলো</span></label>
+        </div>
+        <button class="b pri" type="button" data-act="print"><span lang="en">Print it! 🖨️</span><span lang="bn">প্রিন্ট করো! 🖨️</span></button>
+        <p class="hint" data-warn style="color:var(--amber)"></p>
+      </div>
+      <div class="paper-slot"><div class="paper" data-paper aria-label="Receipt preview"></div></div>
+    </div>
+    <div class="legend"><span class="cmd"><span lang="en">setup</span><span lang="bn">শুরু</span></span><span class="fmt"><span lang="en">style</span><span lang="bn">স্টাইল</span></span><span class="lf"><span lang="en">new line</span><span lang="bn">নতুন লাইন</span></span><span class="cut"><span lang="en">cut / drawer</span><span lang="bn">কাটা / ড্রয়ার</span></span><span style="color:var(--sub)"><span lang="en">grey = your text</span><span lang="bn">ধূসর = আপনার লেখা</span></span></div>
+    <div class="hex" data-hex aria-label="Bytes sent to the printer"></div>
+  </div>
+  <h3 lang="en">The signals you'll use 90% of the time</h3>
+  <h3 lang="bn">৯০% সময় যে ইশারাগুলো লাগবে</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Bytes (hex)</th><th>Name</th><th><span lang="en">What it does</span><span lang="bn">কী করে</span></th></tr></thead>
+    <tbody>
+      <tr><td><code>1B 40</code></td><td>ESC @</td><td><span lang="en">Reset the printer. Send it first, every time.</span><span lang="bn">প্রিন্টার রিসেট। প্রতিবার সবার আগে পাঠান।</span></td></tr>
+      <tr><td><code>1B 61 n</code></td><td>ESC a</td><td><span lang="en">Align: 0 left, 1 centre, 2 right</span><span lang="bn">সাজানো: 0 বামে, 1 মাঝে, 2 ডানে</span></td></tr>
+      <tr><td><code>1B 45 n</code></td><td>ESC E</td><td><span lang="en">Bold on (1) or off (0)</span><span lang="bn">Bold চালু (1) বা বন্ধ (0)</span></td></tr>
+      <tr><td><code>1D 21 n</code></td><td>GS !</td><td><span lang="en">Text size. <code>11</code> = double width and height</span><span lang="bn">লেখার সাইজ। <code>11</code> = দ্বিগুণ চওড়া আর লম্বা</span></td></tr>
+      <tr><td><code>0A</code></td><td>LF</td><td><span lang="en">Print this line, move down</span><span lang="bn">এই লাইন প্রিন্ট করো, নিচে নামো</span></td></tr>
+      <tr><td><code>1D 56 42 00</code></td><td>GS V</td><td><span lang="en">Feed to the cutter and cut</span><span lang="bn">কাটার পর্যন্ত কাগজ এনে কেটে দাও</span></td></tr>
+      <tr><td><code>1B 70 00 19 FA</code></td><td>ESC p</td><td><span lang="en">Send the kick: the cash drawer pops open</span><span lang="bn">ধাক্কা পাঠাও: ক্যাশ ড্রয়ার খুলে যায়</span></td></tr>
+      <tr><td><code>10 04 n</code></td><td>DLE EOT</td><td><span lang="en">"How are you?" The printer replies with paper and lid status</span><span lang="bn">"কেমন আছো?" প্রিন্টার কাগজ আর ঢাকনার অবস্থা জানায়</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="insight" lang="en"><p><strong>The printer has no idea what a "column" is.</strong> A 58 mm printer fits about 32 letters per line, and an 80 mm one about 48. Putting the price neatly on the right edge is your job: add spaces until the line is exactly the right width. Get the width wrong and every line wraps into a mess.</p></div>
+  <div class="insight" lang="bn"><p><strong>প্রিন্টার "কলাম" কী জিনিস জানেই না।</strong> ৫৮ মিমি প্রিন্টারে এক লাইনে প্রায় ৩২টা অক্ষর ধরে, ৮০ মিমিতে প্রায় ৪৮টা। দামটা সুন্দর করে ডান কিনারে বসানো আপনার কাজ: লাইনটা ঠিক মাপে না আসা পর্যন্ত স্পেস দিন। মাপ ভুল হলে প্রতিটা লাইন ভেঙে এলোমেলো হয়ে যাবে।</p></div>
+  <div class="warn" lang="en"><p>Printers don't understand Bangla, Arabic or emoji text directly: those print as junk or "?". Try typing a Bangla word in the shop name above. The fix: draw that text as a picture in your app and send it as an image (the <code>GS v 0</code> command). It's slower, so use it only where you need it.</p></div>
+  <div class="warn" lang="bn"><p>প্রিন্টার সরাসরি বাংলা, আরবি বা emoji বোঝে না: এগুলো আবর্জনা বা "?" হয়ে প্রিন্ট হয়। উপরে দোকানের নামে একটা বাংলা শব্দ লিখে দেখুন। সমাধান: অ্যাপে ওই লেখাটা ছবি হিসেবে আঁকুন, তারপর image হিসেবে পাঠান (<code>GS v 0</code> কমান্ড)। এটা একটু স্লো, তাই শুধু যেখানে দরকার সেখানেই ব্যবহার করুন।</p></div>
+</section>
+
+<section class="s" id="transport">
+  <div class="eyebrow">03.</div>
+  <h2 lang="en">Getting the bytes to the printer</h2>
+  <h2 lang="bn">Byte গুলো প্রিন্টারে পৌঁছানো</h2>
+  <div class="tbl" lang="en"><table>
+    <thead><tr><th>Way</th><th>How</th><th>The catch</th></tr></thead>
+    <tbody>
+      <tr><td>Network (Wi-Fi/LAN)</td><td>Open a connection to the printer's IP on port 9100, write the bytes, close</td><td>The router can give the printer a new IP overnight. Reserve its IP on the router.</td></tr>
+      <tr><td>Bluetooth Classic</td><td>A simple stream of bytes</td><td>On iPhone, Classic Bluetooth accessories generally need Apple's MFi programme. Many teams use BLE or network printers on iOS.</td></tr>
+      <tr><td>Bluetooth Low Energy (BLE)</td><td>Write in small packets</td><td>You must cut the receipt into small pieces and send them at a steady pace.</td></tr>
+      <tr><td>USB (Android)</td><td>Android's USB host API</td><td>The user must allow each device, and some tablets cut USB power when the screen sleeps.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl" lang="bn"><table>
+    <thead><tr><th>উপায়</th><th>কীভাবে</th><th>সমস্যা কোথায়</th></tr></thead>
+    <tbody>
+      <tr><td>নেটওয়ার্ক (Wi-Fi/LAN)</td><td>প্রিন্টারের IP-তে port 9100 এ কানেকশন খুলুন, byte লিখুন, বন্ধ করুন</td><td>রাউটার রাতারাতি প্রিন্টারকে নতুন IP দিয়ে দিতে পারে। রাউটারে IP টা রিজার্ভ করে রাখুন।</td></tr>
+      <tr><td>Bluetooth Classic</td><td>সাধারণ byte স্ট্রিম</td><td>iPhone এ Classic Bluetooth যন্ত্রের জন্য সাধারণত Apple-এর MFi প্রোগ্রাম লাগে। তাই iOS এ অনেকে BLE বা নেটওয়ার্ক প্রিন্টার ব্যবহার করে।</td></tr>
+      <tr><td>Bluetooth Low Energy (BLE)</td><td>ছোট ছোট প্যাকেটে লেখা</td><td>রিসিটটা ছোট টুকরো করে কেটে, ধীরে ধীরে পাঠাতে হয়।</td></tr>
+      <tr><td>USB (Android)</td><td>Android-এর USB host API</td><td>প্রতিটা যন্ত্রের জন্য ইউজারকে অনুমতি দিতে হয়, আর কিছু ট্যাবলেট স্ক্রিন ঘুমালে USB পাওয়ার বন্ধ করে দেয়।</td></tr>
+    </tbody>
+  </table></div>
+  <h3 lang="en">Why Bluetooth printing feels slow: watch the packets</h3>
+  <h3 lang="bn">Bluetooth প্রিন্টিং কেন স্লো লাগে: প্যাকেটগুলো দেখুন</h3>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Moving house with a tiny scooter instead of a truck. Same furniture, many more trips. BLE's default "scooter" carries only 20 bytes per trip. Ask for a bigger one (a bigger MTU) and the same receipt needs far fewer trips.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ট্রাকের বদলে ছোট্ট একটা স্কুটার দিয়ে বাসা বদলাচ্ছেন। একই ফার্নিচার, কিন্তু অনেক বেশি ট্রিপ। BLE-এর ডিফল্ট "স্কুটার" প্রতি ট্রিপে মাত্র ২০ byte নেয়। বড় স্কুটার (বড় MTU) চাইলে একই রিসিটে অনেক কম ট্রিপ লাগে।</p></div>
+  <div class="demo" id="bleDemo">
+    <div class="demo-h"><span class="live"><span lang="en">cutting a receipt into BLE packets</span><span lang="bn">রিসিটকে BLE প্যাকেটে কাটা</span></span><span data-ble-out></span></div>
+    <div class="ctl" style="gap:16px">
+      <label class="f"><span lang="en">receipt size:</span><span lang="bn">রিসিটের সাইজ:</span> <span data-v="size"></span> bytes <input type="range" min="200" max="6000" step="100" value="1200" data-r="size"></label>
+      <label class="f">MTU: <span data-v="mtu"></span> <input type="range" min="23" max="517" step="1" value="23" data-r="mtu"></label>
+      <label class="f"><span lang="en">ms per trip:</span><span lang="bn">প্রতি ট্রিপে ms:</span> <span data-v="ms"></span> <input type="range" min="7" max="50" step="1" value="15" data-r="ms"></label>
+    </div>
+    <div class="pkts" data-pkts aria-hidden="true"></div>
+    <p class="hint"><span lang="en">Each block is one trip of up to (MTU − 3) bytes. The time is a rough guess from your ms-per-trip setting.</span><span lang="bn">প্রতিটা ব্লক একটা ট্রিপ, সর্বোচ্চ (MTU − ৩) byte। সময়টা আপনার দেওয়া ms-per-trip থেকে মোটামুটি হিসাব।</span></p>
+  </div>
+  <div class="insight" lang="en"><p>Sending BLE pieces as fast as the phone allows can overflow a cheap printer's memory, and it silently drops bytes from the <em>middle</em> of the receipt. If you ever see half-printed receipts, add a small pause between pieces, then test on the slowest printer you support.</p></div>
+  <div class="insight" lang="bn"><p>ফোন যত দ্রুত পারে তত দ্রুত BLE টুকরো পাঠালে সস্তা প্রিন্টারের মেমোরি ভরে যেতে পারে, আর রিসিটের <em>মাঝখান</em> থেকে চুপচাপ byte হারিয়ে যায়। কখনো অর্ধেক প্রিন্ট হওয়া রিসিট দেখলে, টুকরোগুলোর মাঝে একটু বিরতি দিন, তারপর সবচেয়ে স্লো প্রিন্টারে টেস্ট করুন।</p></div>
+</section>
+
+<section class="s" id="scale">
+  <div class="eyebrow">04.</div>
+  <h2 lang="en">Reading a scale: wait for the full sentence</h2>
+  <h2 lang="bn">ওজন মেশিন পড়া: পুরো বাক্য আসা পর্যন্ত অপেক্ষা</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Your friend sends a voice message, but it arrives chopped into random pieces: "one point", "two five", "zero kilo". If you react to each piece, you'll get it wrong. Wait for the full sentence, then listen. A scale's data arrives exactly like that.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>বন্ধু একটা ভয়েস মেসেজ পাঠালো, কিন্তু সেটা এলো এলোমেলো টুকরোয়: "এক দশমিক", "দুই পাঁচ", "শূন্য কেজি"। প্রতিটা টুকরো শুনেই উত্তর দিলে ভুল বুঝবেন। পুরো বাক্যটা আসা পর্যন্ত অপেক্ষা করুন, তারপর শুনুন। ওজন মেশিনের ডেটা ঠিক এভাবেই আসে।</p></div>
+  <p lang="en">Many scales send lines like <code>ST,GS,+  1.250kg</code> several times a second. <code>ST</code> means "stable", <code>US</code> means "still wobbling". (Each brand differs a little, so check the manual.) Put an item on the scale and compare the two readers:</p>
+  <p lang="bn">অনেক ওজন মেশিন সেকেন্ডে কয়েকবার <code>ST,GS,+  1.250kg</code> এর মতো লাইন পাঠায়। <code>ST</code> মানে "স্থির", <code>US</code> মানে "এখনো কাঁপছে"। (ব্র্যান্ডভেদে একটু আলাদা হয়, তাই ম্যানুয়াল দেখে নেবেন।) মেশিনে একটা জিনিস রাখুন আর দুই রকম পড়ার পদ্ধতি তুলনা করুন:</p>
+  <div class="demo" id="scaleDemo">
+    <div class="demo-h"><span class="live"><span lang="en">scale data, arriving in random pieces</span><span lang="bn">ওজনের ডেটা, এলোমেলো টুকরোয় আসছে</span></span><span data-chunks></span></div>
+    <div class="ctl">
+      <button class="b pri" type="button" data-act="place"><span lang="en">Put a mango on the scale 🥭</span><span lang="bn">একটা আম রাখুন 🥭</span></button>
+      <button class="b" type="button" data-act="remove"><span lang="en">Take it off</span><span lang="bn">সরিয়ে নিন</span></button>
+    </div>
+    <div class="cols">
+      <div class="pane"><h4><span><span lang="en">the scale's screen</span><span lang="bn">মেশিনের স্ক্রিন</span></span></h4><div class="scale-face"><small data-stab>stable</small><span data-face>0.000 kg</span></div></div>
+      <div class="pane"><h4><span><span lang="en">reads every piece</span><span lang="bn">প্রতিটা টুকরো পড়ে</span></span><span>✗</span></h4><div data-naive class="log" style="max-height:150px"></div></div>
+      <div class="pane"><h4><span><span lang="en">waits for the full line</span><span lang="bn">পুরো লাইনের অপেক্ষা করে</span></span><span>✓</span></h4><div data-framed class="log" style="max-height:150px"></div></div>
+    </div>
+    <div class="stat-row"><div class="stat bad"><b data-bad>0</b><span lang="en">wrong weights read</span><span lang="bn">ভুল ওজন পড়েছে</span></div><div class="stat good"><b data-accepted>—</b><span lang="en">weight accepted</span><span lang="bn">গ্রহণ করা ওজন</span></div></div>
+  </div>
+  <p lang="en">The careless reader sees half-lines and reports nonsense like <code>1.2</code> or <code>50kg</code>. The careful one collects pieces until the line ends, checks the format, ignores wobbly readings, and only accepts a weight after seeing the same stable number three times.</p>
+  <p lang="bn">অসাবধান পদ্ধতি অর্ধেক লাইন দেখে <code>1.2</code> বা <code>50kg</code> এর মতো আজগুবি ওজন বলে দেয়। সাবধান পদ্ধতি লাইন শেষ না হওয়া পর্যন্ত টুকরো জমায়, ফরম্যাট চেক করে, কাঁপা ওজন বাদ দেয়, আর একই স্থির সংখ্যা তিনবার দেখার পরেই ওজনটা নেয়।</p>
+  <figure class="code"><figcaption>lib/hardware/scale_parser.dart</figcaption><pre><code>import 'dart:async';
+import 'dart:convert';
+
+/// Turns raw bytes from a scale into confirmed, stable weights (in grams).
+class ScaleParser {
+  ScaleParser({this.confirmations = 3});
+  final int confirmations;
+  final _out = StreamController&lt;int&gt;.broadcast();
+  final _buffer = StringBuffer();
+  int? _last;
+  int _same = 0;
+
+  Stream&lt;int&gt; get stableGrams =&gt; _out.stream;
+  static final _line = RegExp(r'^(ST|US),(GS|NT),([+-])\s*(\d+\.\d+)\s*(kg|g)$');
+
+  void add(List&lt;int&gt; chunk) {
+    _buffer.write(latin1.decode(chunk));
+    var text = _buffer.toString();
+    var end = text.indexOf('\r\n');
+    while (end &gt;= 0) {
+      _handle(text.substring(0, end).trim());
+      text = text.substring(end + 2);
+      end = text.indexOf('\r\n');
+    }
+    _buffer
+      ..clear()
+      ..write(text); // keep the unfinished part for next time
+    if (_buffer.length &gt; 256) _buffer.clear(); // safety: garbage never grows forever
+  }
+
+  void _handle(String line) {
+    final m = _line.firstMatch(line);
+    if (m == null || m.group(1) != 'ST') { _same = 0; return; }
+    final value = double.parse(m.group(4)!);
+    final grams = (m.group(5) == 'kg' ? value * 1000 : value).round();
+    final signed = m.group(3) == '-' ? -grams : grams;
+    _same = signed == _last ? _same + 1 : 1;
+    _last = signed;
+    if (_same == confirmations &amp;&amp; signed &gt; 0) _out.add(signed);
+  }
+}</code></pre></figure>
+  <div class="insight" lang="en"><p>Store weight as a <strong>whole number of grams</strong>, and money as a whole number of paisa or cents. Computers can't store <code>0.1 + 0.2</code> exactly, and a price that's one paisa off on a receipt is an angry customer.</p></div>
+  <div class="insight" lang="bn"><p>ওজন রাখুন <strong>পূর্ণসংখ্যার গ্রামে</strong>, আর টাকা রাখুন পূর্ণসংখ্যার পয়সায়। কম্পিউটার <code>0.1 + 0.2</code> একদম ঠিকঠাক রাখতে পারে না, আর রিসিটে এক পয়সার ভুল মানে একজন রাগী কাস্টমার।</p></div>
+</section>
+
+<section class="s" id="pay">
+  <div class="eyebrow">05.</div>
+  <h2 lang="en">The double charge: when the Wi-Fi drops mid-payment</h2>
+  <h2 lang="bn">দুইবার টাকা কাটা: পেমেন্টের মাঝে Wi-Fi চলে গেলে</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>You send money on bKash and the screen freezes. Did it go? If you just send it again, your friend might get double. The smart move is to check your transaction history first. Card payments work the same way, and so should your app.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>bKash এ টাকা পাঠালেন, আর স্ক্রিন আটকে গেল। টাকা কি গেছে? আবার পাঠিয়ে দিলে বন্ধু হয়তো দ্বিগুণ পেয়ে যাবে। বুদ্ধিমানের কাজ হলো আগে transaction history চেক করা। কার্ড পেমেন্টও ঠিক এভাবেই কাজ করে, আর আপনার অ্যাপেরও তাই করা উচিত।</p></div>
+  <p lang="en">Pick how the app reacts, then try each outcome. Watch the "customer charged" number.</p>
+  <p lang="bn">অ্যাপ কীভাবে সাড়া দেবে বেছে নিন, তারপর প্রতিটা ঘটনা চালিয়ে দেখুন। "কাস্টমারের কাটা গেছে" সংখ্যাটার দিকে খেয়াল রাখুন।</p>
+  <div class="demo" id="payDemo">
+    <div class="demo-h"><span class="live"><span lang="en">a 450 tk card payment</span><span lang="bn">৪৫০ টাকার কার্ড পেমেন্ট</span></span><span data-charges></span></div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="How the app reacts to a timeout">
+        <button type="button" data-pmode="naive" aria-pressed="false"><span lang="en">if unsure: charge again</span><span lang="bn">নিশ্চিত না হলে: আবার চার্জ</span></button>
+        <button type="button" data-pmode="safe" aria-pressed="true"><span lang="en">if unsure: check first</span><span lang="bn">নিশ্চিত না হলে: আগে চেক</span></button>
+      </span>
+    </div>
+    <div class="ctl">
+      <button class="b" type="button" data-out="approve"><span lang="en">✅ Card approved</span><span lang="bn">✅ কার্ড approved</span></button>
+      <button class="b" type="button" data-out="decline"><span lang="en">❌ Card declined</span><span lang="bn">❌ কার্ড declined</span></button>
+      <button class="b" type="button" data-out="timeout"><span lang="en">📶 Wi-Fi drops after the tap</span><span lang="bn">📶 ট্যাপের পর Wi-Fi চলে গেল</span></button>
+      <button class="b" type="button" data-out="crash"><span lang="en">💥 App crashes mid-payment</span><span lang="bn">💥 পেমেন্টের মাঝে অ্যাপ crash</span></button>
+    </div>
+    <div class="sm" data-sm aria-live="polite">
+      <span class="node" data-n="saved"><span lang="en">saved first</span><span lang="bn">আগে সেভ</span></span><span class="arrow">→</span>
+      <span class="node" data-n="sent"><span lang="en">sent to machine</span><span lang="bn">মেশিনে পাঠানো</span></span><span class="arrow">→</span>
+      <span class="node" data-n="card"><span lang="en">waiting for card</span><span lang="bn">কার্ডের অপেক্ষা</span></span><span class="arrow">→</span>
+      <span class="node" data-n="result"><span lang="en">result</span><span lang="bn">ফলাফল</span></span>
+    </div>
+    <div class="log" data-log></div>
+  </div>
+  <h3 lang="en">Four rules that prevent it</h3>
+  <h3 lang="bn">যে চারটা নিয়ম এটা আটকায়</h3>
+  <ol lang="en">
+    <li><strong>Save the payment before you send it,</strong> with your own reference number and the status <code>pending</code>. After a crash, the app finds pending payments on startup and finishes them.</li>
+    <li><strong>Send that reference with the request,</strong> so you can ask about it later.</li>
+    <li><strong>If unsure, ask "what happened to payment X?"</strong> Only charge again once you know the first one failed.</li>
+    <li><strong>Don't print the receipt on "probably".</strong> Wait for a final answer.</li>
+  </ol>
+  <ol lang="bn">
+    <li><strong>পাঠানোর আগেই পেমেন্টটা সেভ করুন,</strong> নিজের একটা রেফারেন্স নম্বর আর <code>pending</code> স্ট্যাটাস দিয়ে। crash এর পর অ্যাপ চালু হয়ে pending পেমেন্টগুলো খুঁজে বের করে শেষ করবে।</li>
+    <li><strong>রিকোয়েস্টের সাথে সেই রেফারেন্স পাঠান,</strong> যেন পরে এটা নিয়ে জিজ্ঞেস করা যায়।</li>
+    <li><strong>নিশ্চিত না হলে জিজ্ঞেস করুন "পেমেন্ট X এর কী হলো?"</strong> প্রথমটা যে ফেইল করেছে, সেটা নিশ্চিত হলেই কেবল আবার চার্জ করুন।</li>
+    <li><strong>"মনে হয় হয়ে গেছে" ভেবে রিসিট প্রিন্ট করবেন না।</strong> চূড়ান্ত উত্তরের অপেক্ষা করুন।</li>
+  </ol>
+  <div class="note" lang="en"><p>In a <strong>semi-integrated</strong> setup, the card number never touches your app: the card machine handles the card and only tells you the result. That keeps most of the heavy card-security work (PCI) away from your app, which is why most POS apps work this way.</p></div>
+  <div class="note" lang="bn"><p><strong>Semi-integrated</strong> সেটআপে কার্ড নম্বর কখনো আপনার অ্যাপ ছোঁয় না: কার্ড মেশিন কার্ড সামলায় আর শুধু ফলাফল জানায়। এতে কার্ড-সিকিউরিটির (PCI) ভারী কাজগুলোর বেশিরভাগ আপনার অ্যাপের ঘাড়ে পড়ে না, তাই বেশিরভাগ POS অ্যাপ এভাবেই কাজ করে।</p></div>
+</section>
+
+<section class="s" id="arch">
+  <div class="eyebrow">06.</div>
+  <h2 lang="en">The Flutter code: one queue per machine</h2>
+  <h2 lang="bn">Flutter কোড: প্রতিটা মেশিনের জন্য একটা লাইন</h2>
+  <p lang="en">Keep the hardware behind a small, simple door, so the rest of the app just says "print this receipt" and never cares whether it goes over Wi-Fi or Bluetooth.</p>
+  <p lang="bn">হার্ডওয়্যারকে একটা ছোট্ট, সহজ দরজার পেছনে রাখুন, যেন অ্যাপের বাকি অংশ শুধু বলে "এই রিসিটটা প্রিন্ট করো", আর Wi-Fi না Bluetooth দিয়ে যাবে তা নিয়ে মাথা না ঘামায়।</p>
+  <div class="demo" id="laneDemo">
+    <div class="demo-h"><span class="live"><span lang="en">rush hour: one line per printer</span><span lang="bn">ভিড়ের সময়: প্রতিটা প্রিন্টারের আলাদা লাইন</span></span><span data-lane-out></span></div>
+    <div class="lane-box" data-lanes></div>
+    <div class="ctl">
+      <button class="b pri" type="button" data-lane="order"><span lang="en">🍔 New order</span><span lang="bn">🍔 নতুন অর্ডার</span></button>
+      <button class="b" type="button" data-lane="rush"><span lang="en">🔥 Lunch rush (5 orders)</span><span lang="bn">🔥 দুপুরের ভিড় (৫টা অর্ডার)</span></button>
+      <button class="b" type="button" data-lane="paper" aria-pressed="false"><span lang="en">📄 Kitchen printer out of paper</span><span lang="bn">📄 কিচেন প্রিন্টারে কাগজ শেষ</span></button>
+    </div>
+    <p class="hint" data-lane-note></p>
+  </div>
+  <figure class="code"><figcaption>lib/hardware/escpos.dart</figcaption><pre><code>import 'dart:convert';
+import 'dart:typed_data';
+
+class EscPos {
+  final _b = BytesBuilder();
+
+  EscPos init() =&gt; _add([0x1B, 0x40]);
+  EscPos align(int n) =&gt; _add([0x1B, 0x61, n]); // 0 left, 1 centre, 2 right
+  EscPos bold(bool on) =&gt; _add([0x1B, 0x45, on ? 1 : 0]);
+  EscPos size(int w, int h) =&gt; _add([0x1D, 0x21, ((w - 1) &lt;&lt; 4) | (h - 1)]);
+  EscPos feed(int lines) =&gt; _add([0x1B, 0x64, lines]);
+  EscPos cut() =&gt; _add([0x1D, 0x56, 0x42, 0x00]);
+  EscPos openDrawer() =&gt; _add([0x1B, 0x70, 0x00, 0x19, 0xFA]);
+
+  /// latin1 throws on letters it can't encode: send those lines as an image.
+  EscPos line(String text) {
+    _b.add(latin1.encode(text));
+    _b.addByte(0x0A);
+    return this;
+  }
+
+  /// "Latte x2" on the left, "440" on the right, exactly [width] characters.
+  EscPos row(String left, String right, int width) {
+    final space = width - right.length - 1;
+    final l = left.length &gt; space ? left.substring(0, space) : left;
+    return line(l.padRight(width - right.length) + right);
+  }
+
+  Uint8List bytes() =&gt; _b.toBytes();
+  EscPos _add(List&lt;int&gt; b) { _b.add(b); return this; }
+}</code></pre></figure>
+  <div class="walk" data-walk><figure class="code"><figcaption>lib/hardware/printer.dart</figcaption><pre><code>import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+abstract interface class PrinterTransport {
+  Future&lt;void&gt; send(Uint8List bytes);
+}
+
+class NetworkPrinter implements PrinterTransport {
+  NetworkPrinter(this.host, {this.port = 9100});
+  final String host;
+  final int port;
+
+  @override
+  Future&lt;void&gt; send(Uint8List bytes) async {
+    final socket = await Socket.connect(host, port, timeout: const Duration(seconds: 3));
+    try {
+      socket.add(bytes);
+      await socket.flush();
+    } finally {
+      await socket.close();
+    }
+  }
+}
+
+/// Jobs for one printer go one at a time, in order, so two receipts never mix.
+class PrintQueue {
+  PrintQueue(this.transport);
+  final PrinterTransport transport;
+  Future&lt;void&gt; _tail = Future.value();
+
+  Future&lt;void&gt; enqueue(Uint8List job) {
+    final next = _tail.then((_) =&gt; transport.send(job));
+    _tail = next.catchError((_) {}); // one failed job doesn't block the next
+    return next;
+  }
+}</code></pre></figure><ol class="walk-steps"><li data-lines="5-7"><span lang="en"><b>One small door.</b> The rest of the app only knows "send these bytes". Wi-Fi, Bluetooth or USB is hidden behind it.</span><span lang="bn"><b>একটা ছোট্ট দরজা।</b> অ্যাপের বাকি অংশ শুধু জানে "এই byte গুলো পাঠাও"। Wi-Fi, Bluetooth না USB, সেটা এর পেছনে লুকানো।</span></li><li data-lines="16"><span lang="en"><b>Connect with a short timeout.</b> A sleeping or missing printer fails in 3 seconds, not 75.</span><span lang="bn"><b>অল্প timeout দিয়ে connect।</b> ঘুমন্ত বা হারানো প্রিন্টার ৭৫ না, ৩ সেকেন্ডেই ফেইল করে।</span></li><li data-lines="20-22"><span lang="en"><b>Always close the socket</b>, even when sending fails. Cheap printers accept only one or two connections.</span><span lang="bn"><b>সবসময় socket বন্ধ করুন</b>, পাঠানো ফেইল করলেও। সস্তা প্রিন্টার একসাথে মাত্র এক-দুটো কানেকশন নেয়।</span></li><li data-lines="30-33"><span lang="en"><b>The queue is a chain.</b> Each job waits for the one before it, so two receipts never get mixed into one strip of paper.</span><span lang="bn"><b>Queue টা একটা শিকল।</b> প্রতিটা কাজ আগেরটার জন্য অপেক্ষা করে, তাই দুটো রিসিট কখনো এক কাগজে মিশে যায় না।</span></li><li data-lines="34"><span lang="en"><b>One broken job doesn’t block the line.</b> The error goes back to the caller, and the next receipt still prints.</span><span lang="bn"><b>একটা ভাঙা কাজ লাইন আটকায় না।</b> Error ফেরত যায় যে ডেকেছিল তার কাছে, আর পরের রিসিট ঠিকই প্রিন্ট হয়।</span></li></ol></div>
+  <div class="insight" lang="en"><p>Treat every print like an order: give it an id, save it before sending, mark it done after. Then "reprint the last receipt" and "the kitchen printer was off for 10 minutes" become normal features, not emergencies. And <strong>never send the drawer kick on a reprint</strong>, or the till pops open every time someone asks for a copy.</p></div>
+  <div class="insight" lang="bn"><p>প্রতিটা প্রিন্টকে একটা অর্ডারের মতো দেখুন: একটা id দিন, পাঠানোর আগে সেভ করুন, পরে done মার্ক করুন। তাহলে "শেষ রিসিটটা আবার প্রিন্ট করো" আর "কিচেন প্রিন্টার ১০ মিনিট বন্ধ ছিল" সাধারণ ফিচার হয়ে যায়, ইমার্জেন্সি না। আর <strong>reprint এ কখনো ড্রয়ারের ধাক্কা পাঠাবেন না</strong>, নাহলে কেউ কপি চাইলেই ক্যাশ ড্রয়ার খুলে যাবে।</p></div>
+</section>
+
+<section class="s" id="field">
+  <div class="eyebrow">07.</div>
+  <h2 lang="en">Lessons you only learn in a real shop</h2>
+  <h2 lang="bn">যে শিক্ষা শুধু আসল দোকানেই পাওয়া যায়</h2><div class="demo sorter" data-sorter><div class="demo-h"><span class="live"><span lang="en">true or myth? test your shop sense</span><span lang="bn">সত্যি না গুজব? দোকানের জ্ঞান যাচাই করুন</span></span><span data-sort-score></span></div><div class="sort-b"><button type="button" data-b="0"><span lang="en">✅ True</span><span lang="bn">✅ সত্যি</span></button><button type="button" data-b="1"><span lang="en">🙅 Myth</span><span lang="bn">🙅 গুজব</span></button></div><div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">If the printer accepted the bytes, the receipt is printed.</span><span lang="bn">প্রিন্টার byte নিয়ে নিলে মানেই রিসিট প্রিন্ট হয়ে গেছে।</span></p><p class="si-why"><span lang="en">Myth. "Sent" isn’t "on paper". The paper may be out or the lid open. Ask with <code>DLE EOT</code> when it matters.</span><span lang="bn">গুজব। "পাঠানো" মানে "কাগজে উঠেছে" না। কাগজ শেষ বা ঢাকনা খোলা থাকতে পারে। দরকার হলে <code>DLE EOT</code> দিয়ে জিজ্ঞেস করুন।</span></p></div><div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">The first print after a quiet hour can fail even when nothing is broken.</span><span lang="bn">এক ঘণ্টা চুপ থাকার পর প্রথম প্রিন্ট ফেইল করতে পারে, কিছু না ভাঙলেও।</span></p><p class="si-why"><span lang="en">True. Printers fall asleep. Retry once quickly before showing an error.</span><span lang="bn">সত্যি। প্রিন্টার ঘুমিয়ে পড়ে। এরর দেখানোর আগে একবার দ্রুত আবার চেষ্টা করুন।</span></p></div><div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">If it prints fine on the office printer, it will print fine at the counter.</span><span lang="bn">অফিসের প্রিন্টারে ঠিক প্রিন্ট হলে কাউন্টারেও ঠিক হবে।</span></p><p class="si-why"><span lang="en">Myth. The expensive office printer forgives mistakes the cheap counter one won’t. Test on the cheapest.</span><span lang="bn">গুজব। অফিসের দামি প্রিন্টার যে ভুল মাফ করে, কাউন্টারের সস্তাটা করে না। সবচেয়ে সস্তাটায় টেস্ট করুন।</span></p></div><div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">Several tills printing to one kitchen printer at the same time is normal.</span><span lang="bn">কয়েকটা কাউন্টার একসাথে একই কিচেন প্রিন্টারে প্রিন্ট পাঠানো স্বাভাবিক।</span></p><p class="si-why"><span lang="en">True. Keep tickets short, with the order number big at the top, and give each printer its own queue.</span><span lang="bn">সত্যি। টিকেট ছোট রাখুন, উপরে বড় করে অর্ডার নম্বর, আর প্রতিটা প্রিন্টারকে আলাদা queue দিন।</span></p></div><div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">When a receipt comes out broken, a photo of it is all you need to debug.</span><span lang="bn">রিসিট ভাঙা এলে ডিবাগ করতে শুধু তার একটা ছবিই যথেষ্ট।</span></p><p class="si-why"><span lang="en">Myth. Save the exact bytes. They show the cause in seconds; a photo only shows the symptom.</span><span lang="bn">গুজব। আসল byte গুলো সেভ করুন। ওগুলো কয়েক সেকেন্ডে কারণ দেখায়; ছবি শুধু লক্ষণটা দেখায়।</span></p></div></div>
+  <ul lang="en">
+    <li><strong>Printers fall asleep.</strong> The first print after a quiet hour may fail. Retry once quickly before showing an error.</li>
+    <li><strong>"Sent" isn't "on paper".</strong> The printer got the bytes, but is there paper? Ask it with <code>DLE EOT</code> if it matters.</li>
+    <li><strong>Kitchen printers are shared.</strong> Many tills printing at once is normal. Keep tickets short, with the order number big at the top.</li>
+    <li><strong>Test on the cheapest printer.</strong> The expensive one in the office forgives mistakes the cheap one at the counter won't.</li>
+    <li><strong>Save the bytes when something looks wrong.</strong> The exact bytes of a broken receipt tell you the cause in seconds.</li>
+  </ul>
+  <ul lang="bn">
+    <li><strong>প্রিন্টার ঘুমিয়ে পড়ে।</strong> এক ঘণ্টা চুপ থাকার পর প্রথম প্রিন্ট ফেইল করতে পারে। এরর দেখানোর আগে একবার দ্রুত আবার চেষ্টা করুন।</li>
+    <li><strong>"পাঠানো হয়েছে" মানে "কাগজে উঠেছে" না।</strong> প্রিন্টার byte পেয়েছে, কিন্তু কাগজ আছে তো? দরকার হলে <code>DLE EOT</code> দিয়ে জিজ্ঞেস করুন।</li>
+    <li><strong>কিচেন প্রিন্টার শেয়ার করা।</strong> অনেক কাউন্টার একসাথে প্রিন্ট পাঠানো স্বাভাবিক। টিকেট ছোট রাখুন, উপরে বড় করে অর্ডার নম্বর।</li>
+    <li><strong>সবচেয়ে সস্তা প্রিন্টারে টেস্ট করুন।</strong> অফিসের দামি প্রিন্টার যে ভুল মাফ করে দেয়, কাউন্টারের সস্তাটা তা করবে না।</li>
+    <li><strong>কিছু ভুল দেখালে byte গুলো সেভ করুন।</strong> ভাঙা রিসিটের আসল byte দেখলেই কয়েক সেকেন্ডে কারণ বোঝা যায়।</li>
+  </ul>
+</section>
+
+<section class="s" id="interview">
+  <div class="eyebrow">08.</div>
+  <h2 lang="en">Interview questions</h2>
+  <h2 lang="bn">ইন্টারভিউ প্রশ্ন</h2>
+  <p class="hint"><span lang="en">Say your answer out loud first. Then open mine.</span><span lang="bn">আগে নিজে জোরে উত্তরটা বলুন, তারপর আমারটা খুলুন।</span></p>
+  <div lang="en">
+    <details class="qa"><summary><span class="lvl">mid</span>How would you print a receipt from Flutter to a network printer?</summary><div><p>Build the receipt as ESC/POS bytes (reset, alignment, text lines with line feeds, cut). Open a socket to the printer's IP on port 9100, write, flush, close. Put it behind an interface with a queue per printer so jobs never mix, and handle timeouts with one quick retry and a clear message.</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>Why do Bangla names print as junk, and how do you fix it?</summary><div><p>ESC/POS text uses single-byte code pages, not UTF-8, so letters outside the printer's code page can't be sent as text. Draw that text into an image on the phone and send it as a bitmap, only for the lines that need it, because images are slower.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>Receipts print half-empty over BLE. What do you check?</summary><div><p>Chunk size and pacing. Make sure pieces fit the negotiated MTU minus 3, ask for a bigger MTU on Android, and check if fast writes are overflowing the printer's buffer. Add small delays or use acknowledged writes, then test on the slowest printer.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>How do you read a serial scale reliably?</summary><div><p>Treat input as a stream, not messages. Buffer and split on the line ending, check the format strictly, ignore unstable readings, and accept only after several identical stable readings. Store integer grams. Cap the buffer so garbage can't grow forever.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>A payment times out after the customer tapped. What does your app do?</summary><div><p>It doesn't charge again. The payment was saved as pending with a reference before sending, so the app asks the machine or provider about that reference until it gets a final answer. Only if the first definitely failed does it offer a new try. No receipt and no "paid" until then.</p></div></details>
+    <details class="qa"><summary><span class="lvl">staff</span>Design printing for a stadium with 40 tills and 6 kitchen printers.</summary><div><p>Route each order line to a station (drinks, grill) with a backup printer per group. Make each print job a saved record with a status so outages and reprints are recoverable. One queue per printer, central health monitoring, and an alert to staff when a printer stops accepting jobs, so tickets don't silently pile up.</p></div></details>
+  </div>
+  <div lang="bn">
+    <details class="qa"><summary><span class="lvl">mid</span>Flutter থেকে নেটওয়ার্ক প্রিন্টারে কীভাবে রিসিট প্রিন্ট করবেন?</summary><div><p>রিসিটটা ESC/POS byte হিসেবে বানান (রিসেট, সাজানো, line feed সহ লেখা, কাটা)। প্রিন্টারের IP তে port 9100 এ socket খুলুন, লিখুন, flush করুন, বন্ধ করুন। প্রতিটা প্রিন্টারের জন্য একটা queue সহ interface এর পেছনে রাখুন যেন জব মিশে না যায়, আর timeout হলে একবার দ্রুত retry আর পরিষ্কার মেসেজ দেখান।</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>বাংলা নাম কেন আবর্জনা হয়ে প্রিন্ট হয়, আর সমাধান কী?</summary><div><p>ESC/POS লেখা পাঠায় single-byte code page এ, UTF-8 এ না, তাই প্রিন্টারের code page এর বাইরের অক্ষর লেখা হিসেবে পাঠানো যায় না। ফোনেই লেখাটাকে ছবিতে আঁকুন, তারপর bitmap হিসেবে পাঠান, শুধু যে লাইনগুলোতে দরকার, কারণ ছবি পাঠানো স্লো।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>BLE দিয়ে রিসিট অর্ধেক ফাঁকা প্রিন্ট হচ্ছে। কী চেক করবেন?</summary><div><p>টুকরোর সাইজ আর গতি। টুকরোগুলো negotiated MTU থেকে ৩ কম কিনা দেখুন, Android এ বড় MTU চান, আর দ্রুত লেখার কারণে প্রিন্টারের buffer উপচে পড়ছে কিনা দেখুন। একটু বিরতি দিন বা acknowledged write ব্যবহার করুন, তারপর সবচেয়ে স্লো প্রিন্টারে টেস্ট করুন।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>Serial ওজন মেশিন থেকে নির্ভরযোগ্যভাবে কীভাবে পড়বেন?</summary><div><p>ইনপুটকে মেসেজ না, একটা স্রোত হিসেবে দেখুন। জমিয়ে রাখুন আর line ending দেখে ভাগ করুন, ফরম্যাট কড়াভাবে চেক করুন, অস্থির reading বাদ দিন, আর পরপর কয়েকবার একই স্থির reading এলে তবেই নিন। গ্রাম রাখুন পূর্ণসংখ্যায়। Buffer এর একটা সীমা দিন যেন আবর্জনা চিরকাল না বাড়ে।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>কাস্টমার ট্যাপ করার পর পেমেন্ট timeout হলো। আপনার অ্যাপ কী করবে?</summary><div><p>আবার চার্জ করবে না। পাঠানোর আগেই পেমেন্টটা রেফারেন্স সহ pending হিসেবে সেভ ছিল, তাই অ্যাপ চূড়ান্ত উত্তর না পাওয়া পর্যন্ত মেশিন বা provider কে ওই রেফারেন্স নিয়ে জিজ্ঞেস করবে। প্রথমটা নিশ্চিতভাবে ফেইল করলে তবেই নতুন চেষ্টার সুযোগ দেবে। তার আগে রিসিট নয়, "paid" ও নয়।</p></div></details>
+    <details class="qa"><summary><span class="lvl">staff</span>৪০টা কাউন্টার আর ৬টা কিচেন প্রিন্টারের স্টেডিয়ামের জন্য প্রিন্টিং ডিজাইন করুন।</summary><div><p>প্রতিটা অর্ডারের আইটেমকে স্টেশন অনুযায়ী (ড্রিংকস, গ্রিল) পাঠান, প্রতিটা গ্রুপে একটা ব্যাকআপ প্রিন্টার রাখুন। প্রতিটা প্রিন্ট জব স্ট্যাটাসসহ সেভ করা রেকর্ড হোক, যেন প্রিন্টার বন্ধ থাকলে বা reprint এ ঠিক করা যায়। প্রতি প্রিন্টারে একটা queue, কেন্দ্রীয়ভাবে প্রিন্টারের অবস্থা দেখা, আর কোনো প্রিন্টার জব নেওয়া বন্ধ করলে স্টাফকে alert, যেন টিকেট চুপচাপ জমে না যায়।</p></div></details>
+  </div>
+</section>
+
+<section class="s quiz" id="quiz">
+  <div class="eyebrow">09.</div>
+  <h2 lang="en">Quick quiz</h2>
+  <h2 lang="bn">ছোট্ট কুইজ</h2>
+  <p class="hint" data-quiz-score>0 of 5 right so far</p>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">Which bytes open the cash drawer?</span><span lang="bn">কোন byte গুলো ক্যাশ ড্রয়ার খোলে?</span></p>
+    <label><input type="radio"> <code>1D 56 42 00</code></label>
+    <label><input type="radio"> <code>1B 70 00 19 FA</code></label>
+    <label><input type="radio"> <code>1B 40</code></label>
+    <p class="why"><span lang="en"><code>ESC p</code> sends the kick. <code>GS V</code> cuts and <code>ESC @</code> resets.</span><span lang="bn"><code>ESC p</code> ধাক্কা পাঠায়। <code>GS V</code> কাটে আর <code>ESC @</code> রিসেট করে।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">About how many letters fit on one line of 58 mm paper?</span><span lang="bn">৫৮ মিমি কাগজের এক লাইনে মোটামুটি কয়টা অক্ষর ধরে?</span></p>
+    <label><input type="radio"> 64</label>
+    <label><input type="radio"> 48</label>
+    <label><input type="radio"> 32</label>
+    <p class="why"><span lang="en">About 32 on 58 mm and 48 on 80 mm, give or take by model.</span><span lang="bn">৫৮ মিমিতে প্রায় ৩২, ৮০ মিমিতে প্রায় ৪৮, মডেলভেদে একটু কমবেশি।</span></p></div>
+  <div class="q" data-answer="0"><p class="qt"><span lang="en">With BLE's default MTU of 23, how many bytes of your data fit in one write?</span><span lang="bn">BLE-এর ডিফল্ট MTU ২৩ হলে এক লেখায় আপনার কত byte ডেটা যায়?</span></p>
+    <label><input type="radio"> 20</label>
+    <label><input type="radio"> 23</label>
+    <label><input type="radio"> 512</label>
+    <p class="why"><span lang="en">3 bytes are used by the protocol, leaving 20 for you.</span><span lang="bn">৩ byte প্রোটোকল নিজে নেয়, আপনার জন্য থাকে ২০।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">A scale reading is split across two Bluetooth packets. Best fix?</span><span lang="bn">একটা ওজনের reading দুটো Bluetooth প্যাকেটে ভাগ হয়ে এলো। সেরা সমাধান?</span></p>
+    <label><input type="radio"> <span lang="en">Wait 100 ms after each packet</span><span lang="bn">প্রতি প্যাকেটের পর ১০০ ms অপেক্ষা</span></label>
+    <label><input type="radio"> <span lang="en">Collect bytes and split only at the line ending</span><span lang="bn">byte জমিয়ে শুধু line ending এ ভাগ করা</span></label>
+    <label><input type="radio"> <span lang="en">Ignore short packets</span><span lang="bn">ছোট প্যাকেট বাদ দেওয়া</span></label>
+    <p class="why"><span lang="en">Waiting for the full line works whatever size the pieces are. Timing tricks break on a busy phone.</span><span lang="bn">পুরো লাইনের অপেক্ষা করলে টুকরো যত বড়ই হোক কাজ করে। সময় নিয়ে কৌশল ব্যস্ত ফোনে ভেঙে পড়ে।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">A payment times out after the card tap. What first?</span><span lang="bn">কার্ড ট্যাপের পর পেমেন্ট timeout। প্রথমে কী করবেন?</span></p>
+    <label><input type="radio"> <span lang="en">Charge again</span><span lang="bn">আবার চার্জ করবো</span></label>
+    <label><input type="radio"> <span lang="en">Mark the order paid</span><span lang="bn">অর্ডার paid মার্ক করবো</span></label>
+    <label><input type="radio"> <span lang="en">Look it up by your reference</span><span lang="bn">রেফারেন্স দিয়ে খোঁজ নেবো</span></label>
+    <p class="why"><span lang="en">The charge may have worked. Find out before doing anything that could charge twice.</span><span lang="bn">চার্জ হয়তো হয়ে গেছে। দুইবার কাটতে পারে এমন কিছু করার আগে আগে জেনে নিন।</span></p></div>
+</section>
+
+<div class="done-box">
+  <h3 style="margin-top:0"><span lang="en">You made it to the end 🎉</span><span lang="bn">শেষ পর্যন্ত চলে এসেছেন 🎉</span></h3>
+  <p><span lang="en">Your progress is saved in this browser only.</span><span lang="bn">আপনার প্রোগ্রেস শুধু এই ব্রাউজারেই সেভ থাকে।</span></p>
+  <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
+  <p style="margin-top:18px"><span lang="en">Next:</span><span lang="bn">এরপর:</span> <a href="../mobile-system-design/"><span lang="en">Mobile system design interviews →</span><span lang="bn">মোবাইল সিস্টেম ডিজাইন ইন্টারভিউ →</span></a></p>
+</div>
+</main>
+</div>
+
+<footer class="foot"><div class="foot-in"><span><span lang="en">Free to learn and share</span><span lang="bn">ফ্রি, শিখুন আর শেয়ার করুন</span> · <a href="../../">Hasibul Hasan</a></span><span><span lang="en">From years of POS work with printers, scales and card machines</span><span lang="bn">প্রিন্টার, ওজন মেশিন আর কার্ড মেশিন নিয়ে বছরের পর বছর POS কাজের অভিজ্ঞতা থেকে</span></span></div></footer>
+
+<script src="../learn.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.LEARN, T = L.T, reduce = L.reduce;
+  var bnNum = function (n) { return L.lang() === 'bn' ? String(n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(n); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  /* ---------- receipt builder ---------- */
+  var rc = document.getElementById('rcDemo');
+  var W = 32;
+  function q(sel) { return rc.querySelector(sel); }
+  function build() {
+    var shop = q('[data-in="shop"]').value || 'SHOP';
+    var lines = q('[data-in="items"]').value.split('\n').map(function (l) { return l.split(',').map(function (x) { return x.trim(); }); }).filter(function (p) { return p[0]; });
+    var big = q('[data-in="big"]').checked, cut = q('[data-in="cut"]').checked, drawer = q('[data-in="drawer"]').checked;
+    var parts = [], paper = [], nonAscii = false;
+    function cmd(cls, bytes, label) { parts.push({ cls: cls, bytes: bytes, label: label }); }
+    function text(s, style) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c > 126 || c < 32) { nonAscii = true; c = 63; } bytes.push(c); }
+      parts.push({ cls: 'txt', bytes: bytes });
+      cmd('lf', [0x0A], 'LF: ' + T('new line', 'নতুন লাইন'));
+      paper.push({ s: s.replace(/[^\x20-\x7E]/g, '?'), style: style });
+    }
+    var pad = function (l, r, w) { var space = w - r.length - 1; if (l.length > space) l = l.slice(0, space); while (l.length + r.length < w) l += ' '; return l + r; };
+    cmd('cmd', [0x1B, 0x40], 'ESC @: ' + T('reset', 'রিসেট'));
+    cmd('fmt', [0x1B, 0x61, 0x01], 'ESC a 1: ' + T('centre', 'মাঝে'));
+    if (big) cmd('fmt', [0x1D, 0x21, 0x11], 'GS ! 11: ' + T('double size', 'দ্বিগুণ সাইজ'));
+    cmd('fmt', [0x1B, 0x45, 0x01], 'ESC E 1: ' + T('bold on', 'bold চালু'));
+    text(shop, big ? 'big center' : 'b center');
+    cmd('fmt', [0x1B, 0x45, 0x00], 'ESC E 0: ' + T('bold off', 'bold বন্ধ'));
+    if (big) cmd('fmt', [0x1D, 0x21, 0x00], 'GS ! 00: ' + T('normal size', 'সাধারণ সাইজ'));
+    var dt = new Date(), p2 = function (x) { return ('0' + x).slice(-2); };
+    text(dt.getFullYear() + '-' + p2(dt.getMonth() + 1) + '-' + p2(dt.getDate()) + ' ' + p2(dt.getHours()) + ':' + p2(dt.getMinutes()), 'center');
+    cmd('fmt', [0x1B, 0x61, 0x00], 'ESC a 0: ' + T('left', 'বামে'));
+    text('-'.repeat(W));
+    var total = 0;
+    lines.forEach(function (p) {
+      var qty = parseInt(p[1], 10) || 1, price = parseInt(p[2], 10) || 0;
+      total += qty * price;
+      text(pad(p[0] + ' x' + qty, String(qty * price), W));
+    });
+    text('-'.repeat(W));
+    cmd('fmt', [0x1B, 0x45, 0x01], 'ESC E 1: ' + T('bold on', 'bold চালু'));
+    text(pad('TOTAL (tk)', String(total), W), 'b');
+    cmd('fmt', [0x1B, 0x45, 0x00], 'ESC E 0: ' + T('bold off', 'bold বন্ধ'));
+    cmd('fmt', [0x1B, 0x61, 0x01], 'ESC a 1: ' + T('centre', 'মাঝে'));
+    text('Thank you!', 'center');
+    if (cut) { cmd('cut', [0x1D, 0x56, 0x42, 0x00], 'GS V: ' + T('feed + cut', 'কাগজ এনে কাটো')); paper.push({ s: '- - - - - - - - cut - - - - - - - -'.slice(0, W), style: 'cut' }); }
+    if (drawer) cmd('cut', [0x1B, 0x70, 0x00, 0x19, 0xFA], 'ESC p: ' + T('kick the drawer open', 'ড্রয়ার খুলতে ধাক্কা'));
+    var n = 0;
+    q('[data-hex]').innerHTML = parts.map(function (p) {
+      n += p.bytes.length;
+      var hex = p.bytes.map(function (b) { return ('0' + b.toString(16).toUpperCase()).slice(-2); }).join(' ');
+      return '<span class="' + p.cls + '"' + (p.label ? ' title="' + esc(p.label) + '"' : '') + '>' + hex + '</span>';
+    }).join('');
+    q('[data-bytes]').textContent = T(n + ' bytes · ' + (drawer ? 'drawer opens 💰' : 'drawer stays shut'), bnNum(n) + ' byte · ' + (drawer ? 'ড্রয়ার খুলবে 💰' : 'ড্রয়ার বন্ধ থাকবে'));
+    var paperEl = q('[data-paper]');
+    paperEl.style.width = (W * 7.3 + 24) + 'px';
+    paperEl.innerHTML = paper.map(function (l) {
+      var s = l.s;
+      if (/center/.test(l.style || '')) { var w = /big/.test(l.style) ? Math.floor(W / 2) : W; var sp = Math.max(0, Math.floor((w - s.length) / 2)); s = ' '.repeat(sp) + s; }
+      var cls = /big/.test(l.style || '') ? 'big' : /b/.test(l.style || '') ? 'b' : l.style === 'cut' ? 'cutline' : '';
+      return '<div class="' + cls + '">' + esc(s) + '</div>';
+    }).join('');
+    q('[data-warn]').textContent = nonAscii ? T('Some letters aren\'t in the printer\'s alphabet, so they print as "?". Send those lines as an image instead.', 'কিছু অক্ষর প্রিন্টারের বর্ণমালায় নেই, তাই "?" হয়ে প্রিন্ট হবে। ওই লাইনগুলো ছবি হিসেবে পাঠান।') : '';
+    return paperEl;
+  }
+  rc.addEventListener('input', build);
+  rc.addEventListener('change', build);
+  rc.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.w) { W = Number(b.dataset.w); rc.querySelectorAll('[data-w]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); build(); }
+    if (b.dataset.act === 'print') { var p = build(); p.classList.remove('print'); void p.offsetWidth; if (!reduce) p.classList.add('print'); }
+  });
+  build();
+  L.onLang(build);
+
+  /* ---------- BLE chunks ---------- */
+  var bd = document.getElementById('bleDemo');
+  function ble() {
+    var v = {};
+    bd.querySelectorAll('[data-r]').forEach(function (r) { v[r.dataset.r] = Number(r.value); bd.querySelector('[data-v="' + r.dataset.r + '"]').textContent = bnNum(r.value); });
+    var payload = v.mtu - 3, writes = Math.ceil(v.size / payload), secs = writes * v.ms / 1000;
+    bd.querySelector('[data-ble-out]').textContent = T(writes + ' trips of ' + payload + ' bytes · about ' + secs.toFixed(1) + ' s', bnNum(writes) + 'টা ট্রিপ, প্রতিটায় ' + bnNum(payload) + ' byte · প্রায় ' + bnNum(secs.toFixed(1)) + ' সেকেন্ড');
+    var shown = Math.min(writes, 300), html = '';
+    for (var i = 0; i < shown; i++) html += '<span class="pkt" style="width:' + Math.max(4, Math.min(60, payload / 8)) + 'px;animation-delay:' + (reduce ? 0 : Math.min(i * 4, 600)) + 'ms"></span>';
+    if (writes > shown) html += '<span class="hint">+' + (writes - shown) + '</span>';
+    bd.querySelector('[data-pkts]').innerHTML = html;
+  }
+  bd.addEventListener('input', ble);
+  ble();
+  L.onLang(ble);
+
+  /* ---------- scale stream ---------- */
+  var sd = document.getElementById('scaleDemo');
+  var target = 0, shown = 0, stableCount = 0, pending = '', naiveBad = 0, buf = '', last = null, same = 0, chunks = 0;
+  var naiveEl = sd.querySelector('[data-naive]'), framedEl = sd.querySelector('[data-framed]');
+  function push(el, msg, cls) { var d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; el.prepend(d); while (el.children.length > 14) el.lastChild.remove(); }
+  function frame() {
+    if (Math.abs(shown - target) > 0.004) { shown += (target - shown) * 0.45 + (Math.random() - 0.5) * 0.02; stableCount = 0; }
+    else { shown = target; stableCount++; }
+    var stable = stableCount >= 2, kg = Math.max(0, shown);
+    sd.querySelector('[data-face]').textContent = kg.toFixed(3) + ' kg';
+    sd.querySelector('[data-stab]').textContent = stable ? T('stable', 'স্থির') : T('settling…', 'স্থির হচ্ছে…');
+    pending += (stable ? 'ST' : 'US') + ',GS,+' + ('      ' + kg.toFixed(3)).slice(-7) + 'kg\r\n';
+    while (pending.length) {
+      var size = 3 + Math.floor(Math.random() * 12), chunk = pending.slice(0, size);
+      pending = pending.slice(size); chunks++;
+      naive(chunk); framed(chunk);
+    }
+    sd.querySelector('[data-chunks]').textContent = T(chunks + ' pieces received', bnNum(chunks) + 'টা টুকরো এসেছে');
+  }
+  function naive(chunk) {
+    var m = chunk.match(/(\d+\.\d*)/);
+    if (!m) return;
+    var right = Math.abs(parseFloat(m[1]) - shown) < 0.01 && /\d\.\d{3}/.test(m[1]);
+    if (!right) { naiveBad++; sd.querySelector('[data-bad]').textContent = bnNum(naiveBad); }
+    push(naiveEl, JSON.stringify(chunk.replace(/\r/g, '\\r').replace(/\n/g, '\\n')) + ' → ' + m[1], right ? '' : 'r');
+  }
+  function framed(chunk) {
+    buf += chunk;
+    var i;
+    while ((i = buf.indexOf('\r\n')) >= 0) {
+      var line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 2);
+      var m = line.match(/^(ST|US),(GS|NT),([+-])\s*(\d+\.\d+)\s*(kg|g)$/);
+      if (!m) { push(framedEl, T('rejected: ', 'বাতিল: ') + line, 'y'); continue; }
+      if (m[1] !== 'ST') { same = 0; push(framedEl, T('still wobbling, ignored', 'এখনো কাঁপছে, বাদ'), 'y'); continue; }
+      var g = Math.round(parseFloat(m[4]) * (m[5] === 'kg' ? 1000 : 1));
+      same = g === last ? same + 1 : 1;
+      last = g;
+      if (same === 3 && g > 0) { push(framedEl, T('ACCEPTED ', 'গ্রহণ করা হলো ') + g + ' g ✓', 'g'); sd.querySelector('[data-accepted]').textContent = (g / 1000).toFixed(3) + ' kg'; }
+      else if (g === 0) { if (same === 1) push(framedEl, T('stable 0 g: the scale is empty', 'স্থির ০ গ্রাম: মেশিন খালি')); }
+      else if (same < 3) push(framedEl, T('stable ', 'স্থির ') + g + ' g (' + same + '/3)');
+    }
+    if (buf.length > 256) buf = '';
+  }
+  sd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.act === 'place') { target = Math.round((0.2 + Math.random() * 1.3) * 1000) / 1000; sd.querySelector('[data-accepted]').textContent = '—'; }
+    if (b.dataset.act === 'remove') { target = 0; sd.querySelector('[data-accepted]').textContent = '—'; }
+  });
+  setInterval(frame, 650);
+
+  /* ---------- payment ---------- */
+  var pd = document.getElementById('payDemo');
+  var pmode = 'safe', busy = false, charges = 0;
+  var plog = pd.querySelector('[data-log]');
+  function pl(msg, cls) { var d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; plog.appendChild(d); plog.scrollTop = plog.scrollHeight; }
+  function node(n, cls) { pd.querySelectorAll('.node').forEach(function (x) { x.classList.remove('on', 'err'); }); if (n) pd.querySelector('[data-n="' + n + '"]').classList.add(cls || 'on'); }
+  function chargeText() { pd.querySelector('[data-charges]').textContent = T('customer charged: ' + (charges * 450) + ' tk', 'কাস্টমারের কাটা গেছে: ' + bnNum(charges * 450) + ' টাকা') + (charges > 1 ? ' 😱' : ''); }
+  function run(outcome) {
+    if (busy) return;
+    busy = true; plog.innerHTML = ''; charges = 0;
+    var ref = 'PAY-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    var steps = [], d = reduce ? 10 : 650;
+    var add = function (fn) { steps.push(fn); };
+    add(function () { node('saved'); pl(T('saved payment ' + ref + ' as PENDING (450 tk) before sending', 'পাঠানোর আগে পেমেন্ট ' + ref + ' PENDING হিসেবে সেভ হলো (৪৫০ টাকা)')); });
+    add(function () { node('sent'); pl(T('sent "charge 450 tk" with reference ' + ref, 'রেফারেন্স ' + ref + ' সহ "৪৫০ টাকা চার্জ করো" পাঠানো হলো')); });
+    add(function () { node('card'); pl(T('card machine: please tap your card', 'কার্ড মেশিন: কার্ড ট্যাপ করুন')); });
+    if (outcome === 'approve') add(function () { charges = 1; node('result'); pl(T('card machine: APPROVED ✓', 'কার্ড মেশিন: APPROVED ✓'), 'g'); pl(T('order marked paid, receipt printed', 'অর্ডার paid, রিসিট প্রিন্ট হলো'), 'g'); });
+    if (outcome === 'decline') add(function () { node('result', 'err'); pl(T('card machine: DECLINED', 'কার্ড মেশিন: DECLINED'), 'r'); pl(T('payment marked failed. Order stays open, ask for another card', 'পেমেন্ট ফেইল মার্ক হলো। অর্ডার খোলা থাকলো, অন্য কার্ড চাওয়া হলো'), 'y'); });
+    if (outcome === 'timeout') {
+      add(function () { charges = 1; node('card', 'err'); pl(T('customer tapped. The machine approved it... but the reply never arrived', 'কাস্টমার ট্যাপ করলেন। মেশিন approve করলো... কিন্তু উত্তর আর পৌঁছালো না'), 'y'); pl(T('app: request timed out 🤔', 'অ্যাপ: রিকোয়েস্ট timeout 🤔'), 'r'); });
+      if (pmode === 'naive') {
+        add(function () { node('sent'); pl(T('app: "it failed, let\'s charge again" → new charge 450 tk', 'অ্যাপ: "ফেইল হয়েছে, আবার চার্জ করি" → নতুন ৪৫০ টাকা চার্জ')); });
+        add(function () { charges = 2; node('result', 'err'); pl(T('card machine: APPROVED (again)', 'কার্ড মেশিন: APPROVED (আবার)'), 'r'); pl(T('✗ customer paid 900 tk for a 450 tk order', '✗ ৪৫০ টাকার অর্ডারে কাস্টমারের গেল ৯০০ টাকা'), 'r'); });
+      } else {
+        add(function () { node('sent'); pl(T('app: "what happened to ' + ref + '?" (no new charge)', 'অ্যাপ: "' + ref + ' এর কী হলো?" (নতুন চার্জ নেই)'), 'bl'); });
+        add(function () { node('result'); pl(T('card machine: ' + ref + ' was APPROVED', 'কার্ড মেশিন: ' + ref + ' APPROVED হয়েছিল'), 'g'); pl(T('✓ paid once, receipt printed. Customer happy 😊', '✓ একবারই কাটা হলো, রিসিট প্রিন্ট হলো। কাস্টমার খুশি 😊'), 'g'); });
+      }
+    }
+    if (outcome === 'crash') {
+      add(function () { charges = 1; node(null); pl(T('customer tapped, machine approved. The app crashed before it saw the result 💥', 'কাস্টমার ট্যাপ করলেন, মেশিন approve করলো। ফলাফল দেখার আগেই অ্যাপ crash 💥'), 'r'); });
+      add(function () { pl(T('app restarts and finds ' + ref + ' still PENDING in its database', 'অ্যাপ আবার চালু হয়ে database এ ' + ref + ' এখনো PENDING দেখলো'), 'bl'); });
+      if (pmode === 'naive') add(function () { pl(T('no recovery step: the order looks unpaid, the cashier charges again', 'কোনো recovery নেই: অর্ডার unpaid দেখাচ্ছে, ক্যাশিয়ার আবার চার্জ করলেন'), 'r'); charges = 2; node('result', 'err'); pl(T('✗ customer charged twice', '✗ কাস্টমারের দুইবার টাকা কাটা গেল'), 'r'); });
+      else add(function () { node('result'); pl(T('app checks ' + ref + ': APPROVED. Order marked paid', 'অ্যাপ ' + ref + ' চেক করলো: APPROVED। অর্ডার paid'), 'g'); pl(T('✓ recovered with no double charge', '✓ দুইবার না কেটেই সব ঠিক হয়ে গেল'), 'g'); });
+    }
+    steps.forEach(function (fn, i) {
+      setTimeout(function () { fn(); chargeText(); if (i === steps.length - 1) busy = false; }, d * (i + 1));
+    });
+  }
+  pd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.pmode) { pmode = b.dataset.pmode; pd.querySelectorAll('[data-pmode]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }
+    if (b.dataset.out) run(b.dataset.out);
+  });
+  chargeText();
+  L.onLang(chargeText);
+
+  /* ---------- one queue per printer ---------- */
+  (function () {
+    var d = document.getElementById('laneDemo'); if (!d) return;
+    var lanes = [{ id: 'r', name: ['🧾 receipt', '🧾 রিসিট'], q: [], off: false }, { id: 'k', name: ['🍳 kitchen', '🍳 কিচেন'], q: [], off: false }];
+    var n = 40, done = 0, msg = ['Tap "New order". Each order sends one receipt and one kitchen ticket, each to its own line.', '"নতুন অর্ডার" চাপুন। প্রতিটা অর্ডার একটা রিসিট আর একটা কিচেন টিকেট পাঠায়, প্রত্যেকটা নিজের লাইনে।'];
+    function paint() {
+      d.querySelector('[data-lanes]').innerHTML = lanes.map(function (l) {
+        return '<div class="lane' + (l.off ? ' off' : '') + '"><span class="pr"><i></i>' + T(l.name[0], l.name[1]) + '</span><div class="jobs">' +
+          (l.q.length ? l.q.map(function (j, k) { return '<span class="job' + (k === 0 ? ' now' : '') + '">#' + L.bnNum(j) + '</span>'; }).join('') : '<span class="hint">' + T('idle', 'ফাঁকা') + '</span>') + '</div></div>';
+      }).join('');
+      d.querySelector('[data-lane-out]').textContent = T('printed: ' + done, 'প্রিন্ট হয়েছে: ' + L.bnNum(done));
+      d.querySelector('[data-lane-note]').textContent = T(msg[0], msg[1]);
+    }
+    function add(k) { for (var i = 0; i < k; i++) { n++; lanes[0].q.push(n); lanes[1].q.push(n); } }
+    setInterval(function () {
+      var moved = false;
+      lanes.forEach(function (l) { if (!l.off && l.q.length) { l.q.shift(); done++; moved = true; } });
+      if (moved) paint();
+    }, L.reduce ? 300 : 1100);
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lane]'); if (!b) return;
+      var k = b.getAttribute('data-lane');
+      if (k === 'order') { add(1); msg = ['Order #' + n + ' joined both lines. Each printer works through its own line, one job at a time.', 'অর্ডার #' + L.bnNum(n) + ' দুই লাইনেই ঢুকলো। প্রতিটা প্রিন্টার নিজের লাইন ধরে একটা একটা করে কাজ করে।']; }
+      if (k === 'rush') { add(5); msg = ['Five orders at once. Nothing gets mixed up: each line keeps its order.', 'একসাথে পাঁচটা অর্ডার। কিছুই মিশে যায় না: প্রতিটা লাইন নিজের ক্রম ধরে রাখে।']; }
+      if (k === 'paper') {
+        var kl = lanes[1]; kl.off = !kl.off; b.setAttribute('aria-pressed', kl.off ? 'true' : 'false');
+        msg = kl.off ? ['The kitchen printer stopped. Its tickets wait safely in line, and receipts keep printing. Now add a few orders.', 'কিচেন প্রিন্টার থেমে গেছে। তার টিকেটগুলো নিরাপদে লাইনে অপেক্ষা করছে, আর রিসিট প্রিন্ট হতেই থাকছে। এবার কয়েকটা অর্ডার দিন।'] : ['Paper’s back. The waiting tickets print in order, and none were lost.', 'কাগজ ফিরে এসেছে। অপেক্ষার টিকেটগুলো ক্রমমতো প্রিন্ট হচ্ছে, একটাও হারায়নি।'];
+      }
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+})();
+</script>
+</body>
+</html>
