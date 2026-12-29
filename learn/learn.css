@@ -279,3 +279,10 @@ html[data-lang="bn"] .actor { font-family: 'Hind Siliguri', sans-serif; font-siz
 .rows-mini div { animation: pop .3s ease-out; }
 .rows-mini .t { color: var(--sub); }
 @media (prefers-reduced-motion: reduce) { .pkt.r { left: 100%; } .pkt.l { left: 0; } .pkt { animation: none !important; } .f-in { transition: none; } }
+
+/* "This helped" button */
+button.b.like { margin-left: 8px; }
+button.b.like .lk-on { display: none; }
+button.b.like.liked { border-color: #2E6B5C; color: var(--accent); cursor: default; }
+button.b.like.liked .lk-off { display: none; }
+button.b.like.liked .lk-on { display: inline; }
