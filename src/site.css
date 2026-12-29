@@ -83,6 +83,7 @@ img { max-width: 100%; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
 .dot.pulse { animation: pulse 1.8s infinite; }
 .hero h1 { margin: 0; font-family: var(--display); font-size: clamp(42px, 6.2vw, 70px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; }
+.h1-name { display: block; margin-bottom: 16px; font-size: clamp(20px, 2.2vw, 26px); line-height: 1.2; letter-spacing: -0.01em; font-weight: 600; color: var(--ink-2); }
 .ship { font-family: var(--mono); font-size: 18px; color: var(--ink-2); min-height: 28px; }
 .ship .k { color: var(--sub); }
 .lead { margin: 0; font-size: 18px; line-height: 1.65; color: var(--muted); max-width: 580px; }
