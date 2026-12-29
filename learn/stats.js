@@ -10,7 +10,7 @@
      topic     {topic}          interview guides: a topic opened
      learned   {topic}          interview guides: "Mark as learned" pressed */
 (function () {
-  var UMAMI_ID = '';                                   // paste the Website ID here
+  var UMAMI_ID = '84076794-ade9-499c-9aad-437fde3744b2';                                   // Website ID from Umami
   var UMAMI_SRC = 'https://cloud.umami.is/script.js';  // from the Umami tracking code
   var HOST = 'hasibulshuvo.com';
 
