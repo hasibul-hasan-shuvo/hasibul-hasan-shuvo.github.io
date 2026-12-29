@@ -6,6 +6,31 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.LEARN = { reduce: reduce };
 
+  // ----- language: English or Bangla, remembered per browser -----
+  var langCbs = [];
+  function getLang() { return doc.getAttribute('data-lang') === 'bn' ? 'bn' : 'en'; }
+  function setLang(l, save) {
+    doc.setAttribute('data-lang', l);
+    doc.setAttribute('lang', l === 'bn' ? 'bn' : 'en');
+    if (save) { try { localStorage.setItem('learn:lang', l); } catch (e) {} }
+    [].slice.call(document.querySelectorAll('[data-lang-btn]')).forEach(function (b) {
+      b.textContent = l === 'bn' ? 'English' : 'বাংলা';
+      b.setAttribute('aria-label', l === 'bn' ? 'Switch to English' : 'বাংলায় পড়ুন');
+    });
+    langCbs.forEach(function (f) { try { f(l); } catch (e) {} });
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('learn:lang'); } catch (e) {}
+  if (!saved && /^bn/i.test(navigator.language || '')) saved = 'bn';
+  window.LEARN.lang = getLang;
+  window.LEARN.T = function (en, bn) { return getLang() === 'bn' && bn != null ? bn : en; };
+  window.LEARN.onLang = function (f) { langCbs.push(f); };
+  window.LEARN.setLang = setLang;
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-lang-btn]')) setLang(getLang() === 'bn' ? 'en' : 'bn', true);
+  });
+  setLang(saved === 'bn' ? 'bn' : 'en', false);
+
   function store(key, val) {
     try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch (e) { return null; }
   }
@@ -44,9 +69,10 @@
     b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
     b.addEventListener('click', function () {
       var text = pre.innerText;
-      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { b.textContent = 'Select and copy'; });
-      else b.textContent = 'Select and copy';
+      var bn = function () { return document.documentElement.getAttribute('data-lang') === 'bn'; };
+      var done = function () { b.textContent = bn() ? 'কপি হয়েছে' : 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { b.textContent = bn() ? 'সিলেক্ট করে কপি করুন' : 'Select and copy'; });
+      else b.textContent = bn() ? 'সিলেক্ট করে কপি করুন' : 'Select and copy';
     });
     fig.appendChild(b);
   });
@@ -66,8 +92,9 @@
         q.classList.add('done');
         var old = q.querySelector('.cheer'); if (old) old.remove();
         var c = document.createElement('span');
-        var good = ['Nice one!', 'Spot on.', 'Exactly right.', 'You got it!', 'Sharp.'];
-        var meh = ['Close. Here\'s the catch:', 'Not quite, and that\'s how we learn:', 'Tricky one:'];
+        var bn = getLang() === 'bn';
+        var good = bn ? ['দারুণ!', 'একদম ঠিক!', 'বাহ, পারফেক্ট!', 'জিতে গেলেন!'] : ['Nice one!', 'Spot on.', 'Exactly right.', 'You got it!', 'Sharp.'];
+        var meh = bn ? ['কাছাকাছি! আসল কথাটা হলো:', 'উঁহু, তবে এভাবেই শেখা হয়:', 'একটু প্যাঁচানো ছিল:'] : ['Close. Here\'s the catch:', 'Not quite, and that\'s how we learn:', 'Tricky one:'];
         c.className = 'cheer' + (i === ans ? '' : ' no');
         c.textContent = i === ans ? good[Math.floor(Math.random() * good.length)] : meh[Math.floor(Math.random() * meh.length)];
         q.querySelector('.qt').appendChild(c);
@@ -75,16 +102,18 @@
       });
     });
   });
+  langCbs.push(function () { scoreQuiz(true); });
   function scoreQuiz() {
     var out = document.querySelector('[data-quiz-score]');
     if (!out) return;
     var qs = [].slice.call(document.querySelectorAll('.quiz .q'));
     var done = qs.filter(function (q) { return q.classList.contains('done'); });
     var right = done.filter(function (q) { var l = q.querySelectorAll('label')[Number(q.getAttribute('data-answer'))]; return l && l.querySelector('input').checked; });
-    out.textContent = right.length + ' of ' + qs.length + ' right' + (done.length < qs.length ? ' so far' : '');
+    var bnq = getLang() === 'bn';
+    out.textContent = bnq ? (qs.length + 'টার মধ্যে ' + right.length + 'টা ঠিক' + (done.length < qs.length ? ' (এখন পর্যন্ত)' : '')) : (right.length + ' of ' + qs.length + ' right' + (done.length < qs.length ? ' so far' : ''));
     if (done.length === qs.length && !out.getAttribute('data-shown')) {
       out.setAttribute('data-shown', '1');
-      var msg = right.length === qs.length ? 'Perfect score. You could teach this now.' : right.length >= qs.length - 1 ? 'Strong result. Re-read the one you missed and it\'s yours.' : 'Good start. Go back to the sections behind the misses, then try again.';
+      var msg = right.length === qs.length ? (bnq ? 'ফুল মার্কস! এখন আপনি অন্যকে শেখাতে পারবেন।' : 'Perfect score. You could teach this now.') : right.length >= qs.length - 1 ? (bnq ? 'চমৎকার! যেটা ভুল হলো সেটা আরেকবার পড়ে নিন, ব্যস।' : 'Strong result. Re-read the one you missed and it\'s yours.') : (bnq ? 'ভালো শুরু। ভুলগুলোর অংশ আরেকবার পড়ে আবার চেষ্টা করুন।' : 'Good start. Go back to the sections behind the misses, then try again.');
       var big = document.createElement('span');
       big.className = 'score-big'; big.textContent = msg;
       out.after(big);
@@ -108,6 +137,7 @@
     document.body.appendChild(box);
     setTimeout(function () { box.remove(); }, 3400);
   }
+  window.LEARN.confetti = confetti;
 
   // mark guide as finished
   var slug = document.body.getAttribute('data-guide');
@@ -117,10 +147,12 @@
     var paint = function () {
       var on = store(key) === '1';
       doneBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      doneBtn.textContent = on ? '✓ Marked as finished' : 'Mark this guide as finished';
+      var bnd = getLang() === 'bn';
+      doneBtn.textContent = on ? (bnd ? '✓ শেষ করেছি' : '✓ Marked as finished') : (bnd ? 'গাইডটা শেষ করেছি' : 'Mark this guide as finished');
     };
     doneBtn.addEventListener('click', function () { store(key, store(key) === '1' ? '0' : '1'); paint(); });
     paint();
+    langCbs.push(paint);
   }
 
   // hub: show finished guides

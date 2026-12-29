@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Offline-first sync that survives the rush · Free guide by Hasibul Hasan</title>
-<meta name="description" content="A hands-on guide to offline-first sync for mobile apps: the outbox pattern, idempotency keys, retries with jitter, conflicts and pull sync, with live demos, Flutter code and interview questions.">
+<meta name="description" content="Why apps lose or double orders on bad Wi-Fi, and how to stop it: the outbox, idempotency keys, retries with jitter and conflicts, with live demos, Flutter code and interview questions. In English and Bangla.">
 <meta property="og:title" content="Offline-first sync that survives the rush">
-<meta property="og:description" content="Cut the network in a live demo and watch the outbox, retries and conflicts play out. Free guide for mobile engineers.">
+<meta property="og:description" content="Cut the network in a live demo and watch your orders survive. Free guide in English and Bangla.">
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#0B1118">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../learn.css">
 </head>
 <body data-guide="offline-first-sync">
@@ -20,105 +20,148 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
-    <nav aria-label="Site"><a href="../">all guides</a><a href="../../">portfolio</a></nav>
+    <div class="top-r"><nav aria-label="Site"><a href="../"><span lang="en">all guides</span><span lang="bn">সব গাইড</span></a><a href="../../"><span lang="en">portfolio</span><span lang="bn">পোর্টফোলিও</span></a></nav><button class="lang-btn" type="button" data-lang-btn>বাংলা</button></div>
   </div>
   <div class="progress-bar" aria-hidden="true"></div>
 </header>
 
 <div class="page">
 <aside class="toc" aria-label="On this page">
-  <p class="toc-h">// on this page</p>
+  <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
   <ol>
-    <li><a href="#why">Why online-first breaks</a></li>
-    <li><a href="#model">The mental model</a></li>
-    <li><a href="#outbox">The outbox, live</a></li>
-    <li><a href="#retry">Retries and jitter</a></li>
-    <li><a href="#conflicts">Conflicts</a></li>
-    <li><a href="#pull">Pulling changes</a></li>
-    <li><a href="#flutter">Flutter code</a></li>
-    <li><a href="#test">Testing the ugly cases</a></li>
-    <li><a href="#interview">Interview questions</a></li>
-    <li><a href="#quiz">Self-check</a></li>
+    <li><a href="#why"><span lang="en">The lost order</span><span lang="bn">হারিয়ে যাওয়া অর্ডার</span></a></li>
+    <li><a href="#model"><span lang="en">The big idea</span><span lang="bn">মূল আইডিয়া</span></a></li>
+    <li><a href="#outbox"><span lang="en">Break the network</span><span lang="bn">নেটওয়ার্ক ভেঙে দেখুন</span></a></li>
+    <li><a href="#retry"><span lang="en">Don't all shout at once</span><span lang="bn">সবাই একসাথে না</span></a></li>
+    <li><a href="#conflicts"><span lang="en">Two people, one shelf</span><span lang="bn">দুজন মানুষ, এক তাক</span></a></li>
+    <li><a href="#pull"><span lang="en">Catching up</span><span lang="bn">পিছিয়ে পড়লে</span></a></li>
+    <li><a href="#flutter"><span lang="en">The Flutter code</span><span lang="bn">Flutter কোড</span></a></li>
+    <li><a href="#test"><span lang="en">Test the ugly cases</span><span lang="bn">খারাপ পরিস্থিতি টেস্ট</span></a></li>
+    <li><a href="#interview"><span lang="en">Interview questions</span><span lang="bn">ইন্টারভিউ প্রশ্ন</span></a></li>
+    <li><a href="#quiz"><span lang="en">Quick quiz</span><span lang="bn">ছোট্ট কুইজ</span></a></li>
   </ol>
 </aside>
 
 <main id="main">
 <div class="hero-g">
   <div class="crumb"><a href="../">learn</a> / offline-first-sync</div>
-  <h1>Offline-first sync that survives the rush</h1>
-  <p class="lead">At a stadium at half-time, a till takes an order every few seconds and the Wi-Fi drops every few minutes. This guide shows how to build sync that never loses an order and never sends one twice. Every idea comes with a live demo you can break.</p>
-  <div class="meta-row"><span class="chip g">intermediate → senior</span><span class="chip">about 35 min</span><span class="chip">3 live demos</span><span class="chip">Flutter / Dart</span></div>
+  <h1 lang="en">Your app just lost an order. Here's how to make sure it never happens again.</h1>
+  <h1 lang="bn">আপনার অ্যাপ এইমাত্র একটা অর্ডার হারিয়ে ফেললো। চলুন শিখি, কীভাবে এটা আর কখনো হবে না।</h1>
+  <p class="lead" lang="en">Picture a stadium at half-time. Thousands of people, one weak Wi-Fi, and a cashier taking an order every few seconds. The network drops. Did that order go through? Did it go through <em>twice</em>? This guide answers that, with demos you can break with your own hands.</p>
+  <p class="lead" lang="bn">ভাবুন, খেলার বিরতিতে স্টেডিয়ামে হাজার হাজার মানুষ, Wi-Fi একদম দুর্বল, আর ক্যাশিয়ার কয়েক সেকেন্ড পরপর অর্ডার নিচ্ছেন। হঠাৎ নেট চলে গেল। অর্ডারটা কি গেল? নাকি <em>দুইবার</em> চলে গেল? এই গাইডে এর উত্তর আছে, আর এমন ডেমো আছে যেটা আপনি নিজের হাতে ভেঙে দেখতে পারবেন।</p>
+  <div class="meta-row"><span class="chip g"><span lang="en">beginner friendly → senior</span><span lang="bn">নতুনদের জন্যও → সিনিয়র লেভেল</span></span><span class="chip"><span lang="en">about 30 min</span><span lang="bn">প্রায় ৩০ মিনিট</span></span><span class="chip"><span lang="en">3 live demos</span><span lang="bn">৩টা লাইভ ডেমো</span></span><span class="chip">Flutter / Dart</span></div>
 </div>
 
 <section class="s" id="why">
   <div class="eyebrow">01.</div>
-  <h2>Why online-first breaks at the counter</h2>
-  <p>Most apps are written <strong>online-first</strong>: tap a button, call the API, wait, then update the screen. That works on office Wi-Fi. It fails exactly when the business needs it most, because busy places have the worst networks: thousands of phones fighting for the same access points.</p>
-  <p>When the request hangs, the cashier sees a spinner, the queue grows, and someone taps the button again. Now you have two problems: a slow screen and, possibly, a duplicate order.</p>
-  <div class="insight"><p>Offline-first is not a feature for "when there's no internet". It's a design for <strong>bad</strong> internet, which is far more common than no internet. A connection that is up but slow, or that drops the response after the server already did the work, is the hard case.</p></div>
+  <h2 lang="en">The lost order</h2>
+  <h2 lang="bn">হারিয়ে যাওয়া অর্ডার</h2>
+  <div lang="en">
+    <p>Most apps work like this: you tap a button, the app asks the server, and then it <strong>waits</strong>. On good Wi-Fi you never notice. In a crowded place, that wait turns into a spinning circle.</p>
+    <p>The cashier gets nervous and taps again. Now there are two problems: a slow screen, and maybe a <strong>duplicate order</strong>.</p>
+    <div class="story"><span class="tag">// think of it like this</span><p>You post a letter. Days pass, no reply. Did it arrive? You don't know, so you post it again. Now your friend gets two letters. Apps have exactly the same problem, just faster.</p></div>
+    <div class="insight"><p>"Offline-first" isn't only for when there's no internet. It's for <strong>bad</strong> internet, which is far more common. The nastiest case: the server <em>did</em> save your order, but the reply got lost on the way back. Your phone thinks it failed. It didn't.</p></div>
+  </div>
+  <div lang="bn">
+    <p>বেশিরভাগ অ্যাপ এভাবে কাজ করে: আপনি বাটনে চাপ দিলেন, অ্যাপ সার্ভারকে জিজ্ঞেস করলো, তারপর <strong>অপেক্ষা</strong>। ভালো Wi-Fi-তে টেরই পাবেন না। কিন্তু ভিড়ের মধ্যে এই অপেক্ষাটাই হয়ে যায় একটা ঘুরতে থাকা চাকা।</p>
+    <p>ক্যাশিয়ার অস্থির হয়ে আবার চাপ দিলেন। এখন সমস্যা দুটো: স্ক্রিন স্লো, আর হয়তো একই অর্ডার <strong>দুইবার</strong> হয়ে গেছে।</p>
+    <div class="story"><span class="tag">// সহজ করে ভাবুন</span><p>আপনি বন্ধুকে একটা চিঠি পাঠালেন। কয়েকদিন কোনো উত্তর নেই। চিঠিটা কি পৌঁছেছে? জানেন না, তাই আরেকটা পাঠালেন। এখন বন্ধু পেল দুটো চিঠি। অ্যাপেও ঠিক একই ঘটনা ঘটে, শুধু অনেক দ্রুত।</p></div>
+    <div class="insight"><p>"Offline-first" মানে শুধু নেট না থাকলে কী হবে তা না। এটা <strong>খারাপ</strong> নেটের জন্য, যেটা আসলে অনেক বেশি ঘটে। সবচেয়ে ঝামেলার ব্যাপার হলো: সার্ভার আপনার অর্ডার <em>ঠিকই</em> সেভ করেছে, কিন্তু উত্তরটা ফেরার পথে হারিয়ে গেছে। ফোন ভাবছে ফেইল হয়েছে, অথচ হয়নি।</p></div>
+  </div>
 </section>
 
 <section class="s" id="model">
   <div class="eyebrow">02.</div>
-  <h2>The mental model: the phone is the source of truth for the screen</h2>
-  <p>Flip the flow around. The UI never waits for the network:</p>
-  <ol>
-    <li><strong>Write locally first.</strong> The order goes into the local database, and the screen updates from there, instantly.</li>
-    <li><strong>Record the intent.</strong> In the <em>same transaction</em>, add a row to an <code>outbox</code> table: "send this order to the server".</li>
-    <li><strong>Replicate in the background.</strong> A worker drains the outbox whenever it can, retrying until the server says yes.</li>
-    <li><strong>Pull the rest.</strong> Separately, the app pulls changes made elsewhere (menu, prices, other tills) and merges them locally.</li>
-  </ol>
-  <figure class="code"><figcaption>the shape of it</figcaption><pre><code>  tap ──▶ [ local DB ] ──▶ UI updates now
+  <h2 lang="en">The big idea: write it down first, send it later</h2>
+  <h2 lang="bn">মূল আইডিয়া: আগে খাতায় লিখুন, পরে পাঠান</h2>
+  <div lang="en">
+    <div class="story"><span class="tag">// think of it like this</span><p>A smart shopkeeper writes every sale in a notebook first, then sends the day's list to head office when there's a chance. If the phone line is down, no sale is lost. It's all in the notebook.</p></div>
+    <p>Your app can do the same thing, in four steps:</p>
+    <ol>
+      <li><strong>Save on the phone first.</strong> The order goes into the phone's own database, and the screen updates instantly.</li>
+      <li><strong>Add a "to send" note.</strong> At the same moment, add a row to a list called the <code>outbox</code>: "send this order to the server".</li>
+      <li><strong>Send quietly in the background.</strong> A helper keeps trying to send the outbox until the server says "got it".</li>
+      <li><strong>Fetch what others changed.</strong> Separately, download new prices, menu changes and other tills' updates.</li>
+    </ol>
+  </div>
+  <div lang="bn">
+    <div class="story"><span class="tag">// সহজ করে ভাবুন</span><p>একজন বুদ্ধিমান দোকানদার প্রতিটা বিক্রি আগে খাতায় লিখে রাখেন, তারপর সুযোগমতো দিনের হিসাব হেড অফিসে পাঠান। ফোনের লাইন বন্ধ থাকলেও কোনো বিক্রি হারায় না, সব খাতায় লেখা আছে।</p></div>
+    <p>আপনার অ্যাপও ঠিক এটাই করতে পারে, চার ধাপে:</p>
+    <ol>
+      <li><strong>আগে ফোনেই সেভ করুন।</strong> অর্ডারটা ফোনের নিজের database-এ যায়, আর স্ক্রিন সাথে সাথে আপডেট হয়।</li>
+      <li><strong>"পাঠাতে হবে" নোট রাখুন।</strong> একই মুহূর্তে <code>outbox</code> নামের একটা লিস্টে লিখে রাখুন: "এই অর্ডারটা সার্ভারে পাঠাতে হবে"।</li>
+      <li><strong>পেছনে চুপচাপ পাঠান।</strong> একজন হেল্পার বারবার চেষ্টা করতে থাকে, যতক্ষণ না সার্ভার বলে "পেয়েছি"।</li>
+      <li><strong>অন্যদের পরিবর্তন নিয়ে আসুন।</strong> আলাদাভাবে নতুন দাম, মেনু আর অন্য কাউন্টারের আপডেট ডাউনলোড করুন।</li>
+    </ol>
+  </div>
+  <figure class="code"><figcaption>the shape of it</figcaption><pre><code>  tap ──▶ [ phone DB ] ──▶ screen updates now
               │
-              └── same transaction ──▶ [ outbox ] ──▶ worker ──▶ server
-                                                     ▲   │
-                                       retry later ──┘   └── delete row on 2xx</code></pre></figure>
-  <div class="insight"><p>The rule that makes this safe is boring and absolute: <strong>the outbox row is deleted only after the server confirms</strong>. If the app is killed, the phone reboots or the battery dies mid-request, the row is still there and gets sent again. That gives you <em>at-least-once</em> delivery. The next section turns "at least once" into "exactly once, as far as anyone can tell".</p></div>
+              └── same moment ──▶ [ outbox ] ──▶ helper ──▶ server
+                                                  ▲   │
+                                    try later ────┘   └── delete note only on "got it"</code></pre></figure>
+  <div class="insight" lang="en"><p>One rule makes all of this safe: <strong>only cross the note off after the server says "got it"</strong>. If the app crashes or the battery dies halfway, the note is still there and gets sent again. Nothing is ever lost. The next demo shows how we stop "sent again" from becoming "ordered twice".</p></div>
+  <div class="insight" lang="bn"><p>পুরো ব্যাপারটা নিরাপদ রাখে একটাই নিয়ম: <strong>সার্ভার "পেয়েছি" বলার পরেই নোটটা কাটবেন, তার আগে না</strong>। মাঝপথে অ্যাপ crash করুক বা ব্যাটারি শেষ হয়ে যাক, নোটটা থেকেই যায় আর আবার পাঠানো হয়। কিছুই হারায় না। "আবার পাঠানো" যেন "দুইবার অর্ডার" না হয়ে যায়, সেটা কীভাবে আটকাই, পরের ডেমোতে দেখুন।</p></div>
 </section>
 
 <section class="s" id="outbox">
   <div class="eyebrow">03.</div>
-  <h2>The outbox, live: break the network and watch</h2>
-  <p>Take orders, then switch the network to <strong>flaky</strong>. In flaky mode, some requests fail outright and some reach the server but the <em>response</em> is lost, so the phone thinks it failed. Then turn idempotency keys off and see what happens to the server.</p>
+  <h2 lang="en">Your turn: break the network</h2>
+  <h2 lang="bn">এবার আপনার পালা: নেটওয়ার্ক ভেঙে দিন</h2>
+  <p lang="en">Take a few orders. Then switch the network to <strong>flaky</strong>: some requests fail, and some reach the server but the reply gets lost. Finally, turn <strong>duplicate guard</strong> off and watch the server.</p>
+  <p lang="bn">কয়েকটা অর্ডার নিন। তারপর নেটওয়ার্ক <strong>flaky</strong> (ঝামেলাপূর্ণ) করে দিন: কিছু রিকোয়েস্ট ফেইল করবে, আর কিছু সার্ভারে পৌঁছাবে কিন্তু উত্তর ফেরার পথে হারাবে। শেষে <strong>duplicate guard</strong> বন্ধ করে দেখুন সার্ভারে কী হয়।</p>
 
   <div class="demo" id="outboxDemo">
-    <div class="demo-h"><span class="live">outbox simulator</span><span>each order: local write → outbox → worker → server</span></div>
+    <div class="demo-h"><span class="live"><span lang="en">outbox simulator</span><span lang="bn">outbox সিমুলেটর</span></span><span lang="en">phone → outbox → helper → server</span><span lang="bn">ফোন → outbox → হেল্পার → সার্ভার</span></div>
     <div class="ctl">
-      <button class="b pri" type="button" data-act="order">+ Take an order</button>
-      <button class="b" type="button" data-act="burst">+ Rush of 5</button>
+      <button class="b pri" type="button" data-act="order"><span lang="en">+ Take an order</span><span lang="bn">+ অর্ডার নিন</span></button>
+      <button class="b" type="button" data-act="burst"><span lang="en">+ Rush of 5</span><span lang="bn">+ একসাথে ৫টা</span></button>
       <span class="seg" role="group" aria-label="Network">
-        <button type="button" data-net="online" aria-pressed="true">online</button>
+        <button type="button" data-net="online" aria-pressed="true"><span lang="en">online</span><span lang="bn">অনলাইন</span></button>
         <button type="button" data-net="flaky" aria-pressed="false">flaky</button>
-        <button type="button" data-net="offline" aria-pressed="false">offline</button>
+        <button type="button" data-net="offline" aria-pressed="false"><span lang="en">offline</span><span lang="bn">অফলাইন</span></button>
       </span>
-      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-keys checked> idempotency keys</label>
+      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-keys checked> duplicate guard (idempotency key)</label>
       <button class="b" type="button" data-act="reset">Reset</button>
     </div>
     <div class="stat-row" aria-live="polite">
-      <div class="stat"><b data-s="local">0</b>orders on the till</div>
-      <div class="stat"><b data-s="pending">0</b>waiting in outbox</div>
-      <div class="stat good"><b data-s="server">0</b>orders on server</div>
-      <div class="stat good"><b data-s="dedup">0</b>duplicates stopped</div>
-      <div class="stat bad"><b data-s="dupes">0</b>duplicate orders</div>
+      <div class="stat"><b data-s="local">0</b><span lang="en">orders on the phone</span><span lang="bn">ফোনে অর্ডার</span></div>
+      <div class="stat"><b data-s="pending">0</b><span lang="en">waiting to send</span><span lang="bn">পাঠানোর অপেক্ষায়</span></div>
+      <div class="stat good"><b data-s="server">0</b><span lang="en">orders on server</span><span lang="bn">সার্ভারে অর্ডার</span></div>
+      <div class="stat good"><b data-s="dedup">0</b><span lang="en">duplicates stopped</span><span lang="bn">ডুপ্লিকেট আটকানো</span></div>
+      <div class="stat bad"><b data-s="dupes">0</b><span lang="en">orders made twice</span><span lang="bn">দুইবার হওয়া অর্ডার</span></div>
     </div>
     <div class="cols">
-      <div class="pane"><h4><span>till · local DB</span><span>instant</span></h4><div data-pane="local"></div></div>
+      <div class="pane"><h4><span><span lang="en">phone</span><span lang="bn">ফোন</span></span><span><span lang="en">instant</span><span lang="bn">সাথে সাথে</span></span></h4><div data-pane="local"></div></div>
       <div class="pane"><h4><span>outbox</span><span data-net-label>online</span></h4><div data-pane="outbox"></div></div>
-      <div class="pane"><h4><span>server</span><span>unique on key</span></h4><div data-pane="server"></div></div>
+      <div class="pane"><h4><span><span lang="en">server</span><span lang="bn">সার্ভার</span></span><span><span lang="en">one per key</span><span lang="bn">এক key, এক অর্ডার</span></span></h4><div data-pane="server"></div></div>
     </div>
-    <p class="hint" style="margin:12px 0 6px">worker log</p>
+    <p class="hint" style="margin:12px 0 6px"><span lang="en">what's happening</span><span lang="bn">কী ঘটছে</span></p>
     <div class="log" data-log aria-live="polite"></div>
   </div>
 
-  <h3>What you just saw</h3>
-  <ul>
-    <li>The till count goes up <strong>immediately</strong>, whatever the network does. The cashier never waits.</li>
-    <li>With keys on, a lost response leads to a retry, and the server answers "already have it". The order exists once.</li>
-    <li>With keys off, the same retry creates a <strong>second order</strong>. In a payments flow, that's a second charge.</li>
-  </ul>
-  <h3>Idempotency keys, properly</h3>
-  <p>The phone generates a unique key (a UUID) <strong>when the order is created</strong>, stores it with the outbox row, and sends it on every attempt. The server keeps a unique index on that key. A repeat is answered with the original result instead of doing the work again.</p>
-  <figure class="code"><figcaption>server side (PostgreSQL)</figcaption><pre><code>CREATE UNIQUE INDEX orders_idem ON orders (idempotency_key);
+  <div lang="en">
+    <h3>What you just saw</h3>
+    <ul>
+      <li>The phone's count goes up <strong>instantly</strong>, whatever the network does. The cashier never waits.</li>
+      <li>With the guard on, a lost reply leads to a retry, and the server says "I already have this one". One order.</li>
+      <li>With the guard off, that same retry creates a <strong>second order</strong>. If this were a card payment, that's charging someone twice.</li>
+    </ul>
+    <h3>The duplicate guard: a token number</h3>
+    <div class="story"><span class="tag">// think of it like this</span><p>At a bank, you get a token number. If you walk up to the counter twice with the same token, the clerk says "I already served this token". The <strong>idempotency key</strong> is that token. The phone creates it once, when the order is made, and sends it with every try.</p></div>
+    <p>On the server, the database refuses to store two orders with the same key:</p>
+  </div>
+  <div lang="bn">
+    <h3>এইমাত্র কী দেখলেন</h3>
+    <ul>
+      <li>নেট যা-ই করুক, ফোনের হিসাব <strong>সাথে সাথে</strong> বাড়ে। ক্যাশিয়ারকে কখনো অপেক্ষা করতে হয় না।</li>
+      <li>Guard চালু থাকলে, উত্তর হারালে আবার চেষ্টা হয়, আর সার্ভার বলে "এটা তো আমার কাছে আছেই"। অর্ডার একটাই।</li>
+      <li>Guard বন্ধ থাকলে, ঠিক সেই চেষ্টাতেই <strong>দ্বিতীয় অর্ডার</strong> তৈরি হয়। কার্ড পেমেন্ট হলে, কারো কাছ থেকে দুইবার টাকা কাটা।</li>
+    </ul>
+    <h3>Duplicate guard: একটা টোকেন নম্বর</h3>
+    <div class="story"><span class="tag">// সহজ করে ভাবুন</span><p>ব্যাংকে গেলে একটা টোকেন নম্বর দেয়। একই টোকেন নিয়ে দুইবার কাউন্টারে গেলে ক্লার্ক বলেন "এই টোকেনের কাজ তো হয়ে গেছে"। <strong>Idempotency key</strong> হলো সেই টোকেন। অর্ডার তৈরির সময় ফোন একবারই এটা বানায়, তারপর প্রতিবার চেষ্টার সাথে পাঠায়।</p></div>
+    <p>সার্ভারে database একই key দিয়ে দুটো অর্ডার রাখতে রাজি হয় না:</p>
+  </div>
+  <figure class="code"><figcaption>server (PostgreSQL)</figcaption><pre><code>CREATE UNIQUE INDEX orders_idem ON orders (idempotency_key);
 
 INSERT INTO orders (idempotency_key, till_id, total_cents, payload)
 VALUES ($1, $2, $3, $4)
@@ -126,92 +169,132 @@ ON CONFLICT (idempotency_key) DO NOTHING;
 
 -- then return the stored order either way
 SELECT id, status FROM orders WHERE idempotency_key = $1;</code></pre></figure>
-  <div class="warn"><p>Generate the key when the <em>intent</em> is created, never inside the retry loop. A new key per attempt defeats the whole point, and it's the most common bug in real code reviews.</p></div>
+  <div class="warn" lang="en"><p>Make the key <strong>once</strong>, when the order is created. Never inside the retry loop. A new key every try means the server sees a "new" order every time. This is the most common bug I see in code reviews.</p></div>
+  <div class="warn" lang="bn"><p>Key টা অর্ডার তৈরির সময় <strong>একবারই</strong> বানাবেন। retry loop-এর ভেতরে কখনো না। প্রতিবার নতুন key মানে সার্ভার প্রতিবার একটা "নতুন" অর্ডার দেখবে। কোড রিভিউতে এই ভুলটাই সবচেয়ে বেশি দেখি।</p></div>
 </section>
 
 <section class="s" id="retry">
   <div class="eyebrow">04.</div>
-  <h2>Retries: back off, and add jitter</h2>
-  <p>When the network comes back, every till retries. If they all retry on the same schedule, they hit the server in waves, it falls over again, and the outage lasts longer. This is the <strong>thundering herd</strong>.</p>
-  <p>The fix is <strong>exponential backoff</strong> (wait 1s, 2s, 4s, 8s…) plus <strong>jitter</strong> (pick a random wait between zero and that number). Compare the three strategies for 40 tills reconnecting at once:</p>
+  <h2 lang="en">Don't all shout at once: backoff and jitter</h2>
+  <h2 lang="bn">সবাই একসাথে চিৎকার না: backoff আর jitter</h2>
+  <div lang="en">
+    <div class="story"><span class="tag">// think of it like this</span><p>The lights go out in a class of 40 students. When they come back, everyone rushes to the teacher's desk at the same second. Chaos. If each student waited a random few seconds, the line would flow smoothly.</p></div>
+    <p>Servers feel the same. When the network returns, every phone retries. If they all retry on the same schedule, they arrive in huge waves and the server falls over again. Engineers call this the <strong>thundering herd</strong>.</p>
+    <p>The fix has two parts: <strong>wait longer after each failure</strong> (1s, 2s, 4s, 8s...), called exponential backoff, and <strong>add a random wait</strong>, called jitter. Try all three:</p>
+  </div>
+  <div lang="bn">
+    <div class="story"><span class="tag">// সহজ করে ভাবুন</span><p>৪০ জন ছাত্রের ক্লাসে হঠাৎ কারেন্ট চলে গেল। কারেন্ট ফিরতেই সবাই একই সেকেন্ডে টিচারের টেবিলের দিকে দৌড়। হুলস্থুল কাণ্ড! প্রত্যেকে যদি এলোমেলোভাবে কয়েক সেকেন্ড অপেক্ষা করে যেত, লাইনটা সুন্দরভাবে চলতো।</p></div>
+    <p>সার্ভারেরও একই অবস্থা। নেট ফিরলে সব ফোন আবার চেষ্টা করে। সবাই একই নিয়মে চেষ্টা করলে বিশাল ঢেউয়ের মতো একসাথে আসে, আর সার্ভার আবার পড়ে যায়। ইঞ্জিনিয়াররা এটাকে বলেন <strong>thundering herd</strong>।</p>
+    <p>সমাধান দুই ভাগে: <strong>প্রতিবার ফেইলের পর একটু বেশি অপেক্ষা</strong> (১, ২, ৪, ৮ সেকেন্ড...), যাকে বলে exponential backoff, আর <strong>সাথে এলোমেলো একটু অপেক্ষা</strong>, যাকে বলে jitter। তিনটাই চালিয়ে দেখুন:</p>
+  </div>
 
   <div class="demo" id="jitterDemo">
-    <div class="demo-h"><span class="live">40 tills retrying after an outage</span><span data-peak></span></div>
+    <div class="demo-h"><span class="live"><span lang="en">40 tills reconnect at once</span><span lang="bn">৪০টা কাউন্টার একসাথে ফিরলো</span></span><span data-peak></span></div>
     <div class="ctl">
       <span class="seg" role="group" aria-label="Retry strategy">
-        <button type="button" data-strat="fixed" aria-pressed="false">fixed 1s</button>
-        <button type="button" data-strat="exp" aria-pressed="false">exponential</button>
-        <button type="button" data-strat="jitter" aria-pressed="true">exponential + jitter</button>
+        <button type="button" data-strat="fixed" aria-pressed="false"><span lang="en">every 1s</span><span lang="bn">প্রতি ১ সেকেন্ডে</span></button>
+        <button type="button" data-strat="exp" aria-pressed="false"><span lang="en">doubling</span><span lang="bn">দ্বিগুণ করে</span></button>
+        <button type="button" data-strat="jitter" aria-pressed="true"><span lang="en">doubling + random</span><span lang="bn">দ্বিগুণ + এলোমেলো</span></button>
       </span>
-      <button class="b" type="button" data-act="rerun">Run again</button>
+      <button class="b" type="button" data-act="rerun"><span lang="en">Run again</span><span lang="bn">আবার চালান</span></button>
     </div>
     <svg data-chart viewBox="0 0 640 220" role="img" aria-label="Requests per quarter second over 16 seconds" style="width:100%;height:auto;display:block"></svg>
-    <p class="hint" style="margin:8px 0 0">bars = requests hitting the server per 250 ms · first 16 seconds · 5 attempts per till</p>
+    <p class="hint" style="margin:8px 0 0"><span lang="en">each bar = requests hitting the server in 250 ms · red means trouble</span><span lang="bn">প্রতিটা বার = ২৫০ মিলিসেকেন্ডে সার্ভারে যত রিকোয়েস্ট · লাল মানে বিপদ</span></p>
   </div>
-  <p>Fixed and plain exponential retries stack up into tall spikes, because every till does the same arithmetic. Jitter spreads the same number of requests into a low, even line the server can absorb.</p>
-  <div class="insight"><p>Also listen to the server. If it sends <code>429</code> or <code>503</code> with a <code>Retry-After</code> header, wait at least that long. And don't retry a <code>400</code> or <code>422</code> at all: the request is wrong, and sending it again will be wrong again. Park it as "needs attention" so it doesn't block everything behind it.</p></div>
+  <p lang="en">See the tall red spikes? That's everyone arriving together. Jitter turns the same requests into a calm, low line the server can easily handle.</p>
+  <p lang="bn">লম্বা লাল কাঁটাগুলো দেখছেন? ওগুলো সবাই একসাথে আসার ফল। Jitter একই রিকোয়েস্টগুলোকে একটা শান্ত, নিচু লাইনে ছড়িয়ে দেয়, যা সার্ভার সহজেই সামলাতে পারে।</p>
+  <div class="insight" lang="en"><p>Also listen to the server. If it replies <code>429</code> or <code>503</code> with a <code>Retry-After</code> header, wait at least that long. And never retry a <code>400</code> or <code>422</code>: the request itself is wrong, so sending it again is wrong again. Put it aside for a person to check, so it doesn't block the others.</p></div>
+  <div class="insight" lang="bn"><p>সার্ভারের কথাও শুনুন। সার্ভার যদি <code>429</code> বা <code>503</code> এর সাথে <code>Retry-After</code> পাঠায়, অন্তত ততক্ষণ অপেক্ষা করুন। আর <code>400</code> বা <code>422</code> কখনো retry করবেন না: রিকোয়েস্টটাই ভুল, আবার পাঠালেও ভুলই থাকবে। ওটা আলাদা করে রাখুন যেন কেউ দেখে নেয়, আর বাকিগুলো আটকে না যায়।</p></div>
 </section>
 
 <section class="s" id="conflicts">
   <div class="eyebrow">05.</div>
-  <h2>Conflicts: sync what happened, not what it looks like now</h2>
-  <p>Two tills are offline. The stock of Cola is 10. Till A sells 3, till B sells 4. They reconnect. What should the server say?</p>
+  <h2 lang="en">Two people, one shelf: conflicts</h2>
+  <h2 lang="bn">দুজন মানুষ, এক তাক: conflict</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A shop has 10 bottles of Cola. Two cashiers are offline. One sells 3, the other sells 4. When they reconnect, how many bottles are left? You know it's 3. Let's see if the app knows.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>দোকানে ১০ বোতল কোলা আছে। দুই ক্যাশিয়ার অফলাইনে। একজন বেচলেন ৩টা, আরেকজন ৪টা। নেট ফিরলে কয়টা বোতল বাকি? আপনি জানেন উত্তর ৩। দেখা যাক অ্যাপ জানে কিনা।</p></div>
   <div class="demo" id="conflictDemo">
-    <div class="demo-h"><span class="live">two tills, one stock count</span><span>truth: 10 − 3 − 4 = 3</span></div>
+    <div class="demo-h"><span class="live"><span lang="en">two tills, one stock count</span><span lang="bn">দুই কাউন্টার, এক স্টক</span></span><span><span lang="en">truth: 10 − 3 − 4 = 3</span><span lang="bn">আসল উত্তর: ১০ − ৩ − ৪ = ৩</span></span></div>
     <div class="ctl">
       <span class="seg" role="group" aria-label="What the till sends">
-        <button type="button" data-mode="state" aria-pressed="true">send new value</button>
-        <button type="button" data-mode="op" aria-pressed="false">send the change</button>
+        <button type="button" data-mode="state" aria-pressed="true"><span lang="en">send "stock is now X"</span><span lang="bn">পাঠাও "এখন স্টক X"</span></button>
+        <button type="button" data-mode="op" aria-pressed="false"><span lang="en">send "I sold X"</span><span lang="bn">পাঠাও "আমি X টা বেচেছি"</span></button>
       </span>
-      <button class="b pri" type="button" data-act="sync">Reconnect both tills</button>
+      <button class="b pri" type="button" data-act="sync"><span lang="en">Reconnect both tills</span><span lang="bn">দুই কাউন্টারেই নেট ফেরাও</span></button>
     </div>
     <div class="cols">
-      <div class="pane"><h4><span>till A</span><span>sold 3</span></h4><div data-till="a"></div></div>
-      <div class="pane"><h4><span>till B</span><span>sold 4</span></h4><div data-till="b"></div></div>
-      <div class="pane"><h4><span>server</span><span>stock</span></h4><div data-srv></div></div>
+      <div class="pane"><h4><span><span lang="en">till A</span><span lang="bn">কাউন্টার A</span></span><span><span lang="en">sold 3</span><span lang="bn">বেচেছে ৩</span></span></h4><div data-till="a"></div></div>
+      <div class="pane"><h4><span><span lang="en">till B</span><span lang="bn">কাউন্টার B</span></span><span><span lang="en">sold 4</span><span lang="bn">বেচেছে ৪</span></span></h4><div data-till="b"></div></div>
+      <div class="pane"><h4><span><span lang="en">server</span><span lang="bn">সার্ভার</span></span><span><span lang="en">stock</span><span lang="bn">স্টক</span></span></h4><div data-srv></div></div>
     </div>
     <div class="log" data-log style="margin-top:12px"></div>
   </div>
-  <p>Sending the <strong>new value</strong> ("stock is now 7") is last-write-wins: whichever till arrives second silently erases the other's sales. Sending the <strong>change</strong> ("sold 3") lets the server apply both, in any order, and land on the truth.</p>
-  <h3>Pick a strategy per field, not per app</h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Kind of data</th><th>Strategy</th><th>Example</th></tr></thead>
+  <div lang="en">
+    <p>Sending <strong>"stock is now 7"</strong> means whoever arrives last wins, and the other cashier's sales silently disappear. Sending <strong>"I sold 3"</strong> lets the server apply both, in any order, and land on the truth. The lesson: <strong>send what happened, not what it looks like now.</strong></p>
+    <h3>Pick a rule for each kind of data</h3>
+  </div>
+  <div lang="bn">
+    <p><strong>"এখন স্টক ৭"</strong> পাঠালে যে শেষে আসে সে জেতে, আর অন্য ক্যাশিয়ারের বিক্রি চুপচাপ মুছে যায়। <strong>"আমি ৩টা বেচেছি"</strong> পাঠালে সার্ভার দুটোই যোগ করতে পারে, যেকোনো ক্রমে, আর সঠিক উত্তরে পৌঁছায়। শিক্ষা: <strong>এখন দেখতে কেমন সেটা না, কী ঘটেছে সেটা পাঠান।</strong></p>
+    <h3>প্রতিটা ডেটার জন্য আলাদা নিয়ম</h3>
+  </div>
+  <div class="tbl" lang="en"><table>
+    <thead><tr><th>Kind of data</th><th>Rule</th><th>Example</th></tr></thead>
     <tbody>
-      <tr><td>Counters and balances</td><td>Send operations (increment, decrement)</td><td>Stock, loyalty points, cash in drawer</td></tr>
-      <tr><td>Simple settings</td><td>Last write wins, per field, using server order</td><td>Item name, printer IP</td></tr>
-      <tr><td>Append-only records</td><td>No conflict possible: just insert</td><td>Orders, payments, audit log</td></tr>
-      <tr><td>Rich documents</td><td>CRDTs or ask the user</td><td>Shared notes, a menu being edited by two managers</td></tr>
-      <tr><td>Business rules</td><td>Server decides, client shows the outcome</td><td>Selling the last ticket twice: one sale gets refunded</td></tr>
+      <tr><td>Counts and balances</td><td>Send the change ("+2", "−3")</td><td>Stock, loyalty points, cash in drawer</td></tr>
+      <tr><td>Simple settings</td><td>Latest change wins, in the order the server received them</td><td>Item name, printer IP</td></tr>
+      <tr><td>Records that only grow</td><td>No conflict: just add them</td><td>Orders, payments, history</td></tr>
+      <tr><td>Shared documents</td><td>Special merge tools (CRDTs) or ask the user</td><td>Two managers editing one menu</td></tr>
+      <tr><td>Business rules</td><td>Server decides, app shows the result</td><td>Last ticket sold twice: one gets refunded</td></tr>
     </tbody>
   </table></div>
-  <div class="insight"><p><strong>Don't trust device clocks for ordering.</strong> Phones drift, users change the time, and time zones get set wrong. Use a sequence number the server assigns when it accepts a change, or a hybrid logical clock if devices must order events among themselves. Keep the device time only as a "what the user saw" label.</p></div>
+  <div class="tbl" lang="bn"><table>
+    <thead><tr><th>ডেটার ধরন</th><th>নিয়ম</th><th>উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><td>গণনা আর ব্যালেন্স</td><td>পরিবর্তনটা পাঠান ("+২", "−৩")</td><td>স্টক, পয়েন্ট, ক্যাশ ড্রয়ারের টাকা</td></tr>
+      <tr><td>সাধারণ সেটিং</td><td>সার্ভার যে ক্রমে পেয়েছে, সেই হিসেবে শেষেরটা জেতে</td><td>আইটেমের নাম, প্রিন্টারের IP</td></tr>
+      <tr><td>শুধু বাড়ে এমন রেকর্ড</td><td>কোনো conflict নেই, শুধু যোগ করুন</td><td>অর্ডার, পেমেন্ট, হিস্টরি</td></tr>
+      <tr><td>শেয়ার করা ডকুমেন্ট</td><td>বিশেষ merge টুল (CRDT) বা ইউজারকে জিজ্ঞেস করুন</td><td>দুই ম্যানেজার একসাথে মেনু এডিট করছেন</td></tr>
+      <tr><td>ব্যবসার নিয়ম</td><td>সার্ভার সিদ্ধান্ত নেয়, অ্যাপ ফলাফল দেখায়</td><td>শেষ টিকেট দুজনকে বিক্রি: একজন রিফান্ড পাবেন</td></tr>
+    </tbody>
+  </table></div>
+  <div class="insight" lang="en"><p><strong>Never trust the phone's clock to decide who wins.</strong> Phones drift, and people change the time. Let the server number each change as it arrives, and order by that number.</p></div>
+  <div class="insight" lang="bn"><p><strong>কে জিতবে, সেটা ফোনের ঘড়ি দেখে ঠিক করবেন না।</strong> ফোনের ঘড়ি আগে-পিছে হয়, মানুষও সময় বদলে ফেলে। সার্ভার প্রতিটা পরিবর্তন আসার সময় একটা নম্বর দিক, আর সেই নম্বর ধরে ক্রম ঠিক করুন।</p></div>
 </section>
 
 <section class="s" id="pull">
   <div class="eyebrow">06.</div>
-  <h2>Pulling changes: cursors and tombstones</h2>
-  <p>The outbox pushes your changes up. You also need everyone else's changes down. Don't download everything each time. Ask the server for changes since a <strong>cursor</strong> you saved last time:</p>
-  <figure class="code"><figcaption>pull protocol</figcaption><pre><code>GET /changes?since=8812&amp;limit=500
+  <h2 lang="en">Catching up: "what changed since last time?"</h2>
+  <h2 lang="bn">পিছিয়ে পড়লে: "শেষবারের পর কী কী বদলেছে?"</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>You come back from a week's holiday. You don't re-read every message in the group chat from the beginning. You scroll to where you left off. The app does the same with a <strong>cursor</strong>: a bookmark that says "I've seen everything up to change #8812".</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>এক সপ্তাহের ছুটি থেকে ফিরলেন। গ্রুপ চ্যাটের সব মেসেজ শুরু থেকে আবার পড়েন না, যেখানে থেমেছিলেন সেখান থেকে পড়েন। অ্যাপও তাই করে একটা <strong>cursor</strong> দিয়ে: একটা বুকমার্ক, যেটা বলে "আমি #৮৮১২ নম্বর পরিবর্তন পর্যন্ত দেখেছি"।</p></div>
+  <figure class="code"><figcaption>pull changes</figcaption><pre><code>GET /changes?since=8812&amp;limit=500
 
 {
   "changes": [
-    { "seq": 8813, "type": "item",  "op": "upsert", "data": { "id": "cola", "price": 120 } },
-    { "seq": 8814, "type": "item",  "op": "delete", "id": "old-burger" }
+    { "seq": 8813, "type": "item", "op": "upsert", "data": { "id": "cola", "price": 120 } },
+    { "seq": 8814, "type": "item", "op": "delete", "id": "old-burger" }
   ],
   "next": 8814,
   "hasMore": false
 }</code></pre></figure>
-  <ul>
-    <li><strong>Save the cursor in the same transaction</strong> as the changes you applied. Otherwise a crash between the two either skips changes or applies them twice.</li>
-    <li><strong>Deletes need tombstones.</strong> If the server simply removes a row, a client asking "what changed?" never hears about it. Keep a small "deleted" record for a while.</li>
-    <li><strong>Push before you pull</strong>, so your own pending edits aren't overwritten by an older server copy.</li>
+  <ul lang="en">
+    <li><strong>Save the bookmark together with the changes</strong>, in one go. Otherwise a crash in between skips or repeats changes.</li>
+    <li><strong>Deletes need a note too</strong> (a "tombstone"). If the server just removes a row, phones asking "what changed?" never hear about it.</li>
+    <li><strong>Send your own changes first, then fetch</strong>, so an older server copy doesn't overwrite what you just did.</li>
+  </ul>
+  <ul lang="bn">
+    <li><strong>বুকমার্ক আর পরিবর্তনগুলো একসাথে সেভ করুন</strong>, এক ধাক্কায়। নাহলে মাঝখানে crash হলে কিছু পরিবর্তন বাদ পড়বে বা দুইবার হবে।</li>
+    <li><strong>ডিলিটেরও একটা নোট লাগে</strong> (যাকে বলে "tombstone")। সার্ভার যদি শুধু row টা মুছে দেয়, "কী বদলেছে?" জিজ্ঞেস করা ফোনগুলো কখনো জানতেই পারবে না।</li>
+    <li><strong>আগে নিজের পরিবর্তন পাঠান, তারপর নিয়ে আসুন</strong>, যেন সার্ভারের পুরনো কপি আপনার নতুন কাজ মুছে না দেয়।</li>
   </ul>
 </section>
 
 <section class="s" id="flutter">
   <div class="eyebrow">07.</div>
-  <h2>The Flutter side, in plain Dart</h2>
-  <p>This uses <code>sqflite</code> and <code>http</code>, but the pattern is the same with Drift, Isar or Hive. Step one: the order and its outbox row are written in <strong>one transaction</strong>.</p>
+  <h2 lang="en">The Flutter code, step by step</h2>
+  <h2 lang="bn">Flutter কোড, ধাপে ধাপে</h2>
+  <p lang="en">This uses <code>sqflite</code> and <code>http</code>, but the idea is the same with Drift, Isar or Hive. Step 1: save the order and its "to send" note <strong>together</strong>.</p>
+  <p lang="bn">এখানে <code>sqflite</code> আর <code>http</code> ব্যবহার করেছি, তবে Drift, Isar বা Hive দিয়েও আইডিয়া একই। ধাপ ১: অর্ডার আর তার "পাঠাতে হবে" নোট <strong>একসাথে</strong> সেভ করুন।</p>
   <figure class="code"><figcaption>lib/orders/order_repository.dart</figcaption><pre><code>import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
@@ -222,7 +305,7 @@ class OrderRepository {
   static const _uuid = Uuid();
 
   Future&lt;String&gt; placeOrder(Map&lt;String, Object?&gt; order) async {
-    final key = _uuid.v4(); // created once, with the intent
+    final key = _uuid.v4(); // made once, with the order
     await db.transaction((txn) async {
       await txn.insert('orders', {...order, 'id': key, 'synced': 0});
       await txn.insert('outbox', {
@@ -231,12 +314,14 @@ class OrderRepository {
         'body': jsonEncode({...order, 'id': key}),
         'attempts': 0,
         'next_try_at': 0,
+        'parked': 0,
       });
     });
-    return key; // the UI reads from 'orders' and updates now
+    return key; // the screen reads from 'orders' and updates now
   }
 }</code></pre></figure>
-  <p>Step two: a worker drains the queue, one row at a time, oldest first.</p>
+  <p lang="en">Step 2: a helper that sends the notes, oldest first, and waits longer after each failure.</p>
+  <p lang="bn">ধাপ ২: একজন হেল্পার, যে পুরনোটা আগে পাঠায়, আর প্রতিবার ফেইলের পর একটু বেশি অপেক্ষা করে।</p>
   <figure class="code"><figcaption>lib/sync/outbox_worker.dart</figcaption><pre><code>import 'dart:async';
 import 'dart:math';
 import 'package:http/http.dart' as http;
@@ -249,9 +334,9 @@ class OutboxWorker {
   final _rng = Random();
   bool _running = false;
 
-  /// Call on app start, on a timer, and whenever connectivity changes.
+  /// Call on app start, on a timer, and when the network comes back.
   Future&lt;void&gt; drain() async {
-    if (_running) return; // one drain at a time
+    if (_running) return; // only one helper at a time
     _running = true;
     try {
       while (true) {
@@ -260,9 +345,8 @@ class OutboxWorker {
             where: 'next_try_at &lt;= ? AND parked = 0',
             whereArgs: [now], orderBy: 'id', limit: 1);
         if (rows.isEmpty) return;
-        final row = rows.first;
-        final ok = await _send(row);
-        if (!ok) return; // stop; the next drain picks it up after the backoff
+        final ok = await _send(rows.first);
+        if (!ok) return; // try again later, after the wait
       }
     } finally {
       _running = false;
@@ -291,13 +375,13 @@ class OutboxWorker {
         return true;
       }
       if (res.statusCode &gt;= 400 &amp;&amp; res.statusCode &lt; 500 &amp;&amp; res.statusCode != 429) {
-        // The request itself is wrong. Retrying won't help: park it for a human.
+        // The request itself is wrong. Put it aside for a person to check.
         await db.update('outbox', {'parked': 1, 'last_error': res.body},
             where: 'id = ?', whereArgs: [id]);
-        return true; // keep draining the rest
+        return true; // keep sending the others
       }
     } on Exception catch (_) {
-      // timeout, socket error, lost response: all retryable
+      // timeout, no network, lost reply: all worth retrying
     }
     await db.update('outbox',
         {'attempts': attempts + 1, 'next_try_at': _nextTry(attempts + 1)},
@@ -305,103 +389,126 @@ class OutboxWorker {
     return false;
   }
 
-  /// Exponential backoff with full jitter, capped at one minute.
+  /// Wait 1s, 2s, 4s... up to 1 minute, picked at random below that.
   int _nextTry(int attempt) {
     final capMs = min(60000, 1000 * (1 &lt;&lt; min(attempt, 16)));
     return DateTime.now().millisecondsSinceEpoch + _rng.nextInt(capMs + 1);
   }
 }</code></pre></figure>
-  <div class="note"><p>The worker uses the device clock only to decide <em>when to try again</em>, which is harmless if the clock is off. It never uses it to decide <em>which change wins</em>.</p></div>
-  <div class="insight"><p><strong>Connectivity plugins tell you the radio, not the internet.</strong> "Connected to Wi-Fi" can still mean a captive portal or a dead router. Use connectivity events only as a hint to call <code>drain()</code> sooner. The real test is the request itself.</p></div>
-  <p>One design choice to make on purpose: this worker sends rows strictly in order and stops at the first retryable failure. That keeps "create order" ahead of "add payment to order". If your operations are independent, you can send in parallel per entity instead, which drains faster after an outage.</p>
+  <div class="insight" lang="en"><p><strong>"Connected to Wi-Fi" doesn't mean "connected to the internet".</strong> The router might be dead, or a hotel login page might be in the way. Use connectivity events only as a hint to try sooner. The real test is the request itself.</p></div>
+  <div class="insight" lang="bn"><p><strong>"Wi-Fi কানেক্টেড" মানেই "ইন্টারনেট কানেক্টেড" না।</strong> রাউটার নষ্ট থাকতে পারে, বা হোটেলের লগইন পেজ মাঝখানে আটকে থাকতে পারে। Connectivity event শুধু তাড়াতাড়ি চেষ্টা করার একটা ইশারা হিসেবে নিন। আসল পরীক্ষা হলো রিকোয়েস্টটা নিজেই।</p></div>
 </section>
 
 <section class="s" id="test">
   <div class="eyebrow">08.</div>
-  <h2>Testing the ugly cases</h2>
-  <p>Happy-path tests prove almost nothing here. These are the cases that find real bugs:</p>
-  <div class="tbl"><table>
-    <thead><tr><th>Do this</th><th>Expect</th></tr></thead>
+  <h2 lang="en">Test the ugly cases</h2>
+  <h2 lang="bn">খারাপ পরিস্থিতিগুলো টেস্ট করুন</h2>
+  <p lang="en">"It works on my Wi-Fi" proves nothing here. These are the tests that find real bugs:</p>
+  <p lang="bn">"আমার Wi-Fi-তে তো চলে" এখানে কিছুই প্রমাণ করে না। আসল বাগ ধরে এই টেস্টগুলো:</p>
+  <div class="tbl" lang="en"><table>
+    <thead><tr><th>Do this</th><th>You should see</th></tr></thead>
     <tbody>
-      <tr><td>Kill the app right after the server receives the request</td><td>On restart, it retries, and the server still has one order</td></tr>
-      <tr><td>Airplane mode for an hour, 300 orders, then reconnect</td><td>All 300 arrive once, in order, without freezing the UI</td></tr>
-      <tr><td>Make the server return 500 for one specific order</td><td>That order backs off; nothing is lost</td></tr>
-      <tr><td>Make the server return 422 for one order</td><td>It's parked and shown to staff; the rest keep flowing</td></tr>
-      <tr><td>Set the phone's clock a year ahead</td><td>Nothing about ordering or conflicts changes</td></tr>
-      <tr><td>Two devices edit the same item offline</td><td>The outcome matches your strategy table, every time</td></tr>
+      <tr><td>Kill the app right after the server receives the order</td><td>It retries on restart, and the server still has one order</td></tr>
+      <tr><td>Airplane mode for an hour, 300 orders, then reconnect</td><td>All 300 arrive once, in order, and the screen stays smooth</td></tr>
+      <tr><td>Server returns 500 for one order</td><td>That order waits and retries; nothing is lost</td></tr>
+      <tr><td>Server returns 422 for one order</td><td>It's put aside for staff; the rest keep flowing</td></tr>
+      <tr><td>Set the phone's clock a year ahead</td><td>Nothing about order or conflicts changes</td></tr>
     </tbody>
   </table></div>
-  <p>Put the server behind a fake client in your tests (for example <code>MockClient</code> from <code>package:http/testing.dart</code>) so you can script "succeed on the server, then throw" and check that the second attempt carries the same key.</p>
+  <div class="tbl" lang="bn"><table>
+    <thead><tr><th>এটা করুন</th><th>যা দেখার কথা</th></tr></thead>
+    <tbody>
+      <tr><td>সার্ভার অর্ডার পাওয়ার ঠিক পরেই অ্যাপ বন্ধ করে দিন</td><td>আবার খুললে retry হবে, আর সার্ভারে অর্ডার একটাই থাকবে</td></tr>
+      <tr><td>এক ঘণ্টা Airplane mode, ৩০০ অর্ডার, তারপর নেট ফেরান</td><td>৩০০টাই একবার করে, ক্রমমতো পৌঁছাবে, আর স্ক্রিন স্মুথ থাকবে</td></tr>
+      <tr><td>একটা অর্ডারে সার্ভার 500 দিক</td><td>ওই অর্ডার অপেক্ষা করে আবার চেষ্টা করবে, কিছু হারাবে না</td></tr>
+      <tr><td>একটা অর্ডারে সার্ভার 422 দিক</td><td>ওটা স্টাফের জন্য আলাদা হবে, বাকিগুলো চলতে থাকবে</td></tr>
+      <tr><td>ফোনের ঘড়ি এক বছর এগিয়ে দিন</td><td>অর্ডারের ক্রম বা conflict এ কোনো পরিবর্তন হবে না</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <section class="s" id="interview">
   <div class="eyebrow">09.</div>
-  <h2>Interview questions</h2>
-  <p class="hint">Say your answer out loud first, then open the model answer.</p>
-  <details class="qa"><summary><span class="lvl">mid</span>What's the difference between offline-first and caching?</summary><div><p>A cache is a copy of server data kept to make reads faster; the server is still the place you write to. Offline-first makes the local database the place the app reads <em>and writes</em>, and treats the server as something you replicate with. Writes succeed locally without the network, and a sync process reconciles later.</p></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>The request timed out. Did the order go through?</summary><div><p>You can't know from the client. The server may have done the work and the response was lost. So the client must retry, and the server must make the retry safe: an idempotency key generated with the intent, sent on every attempt, and a unique constraint on the server that returns the original result for repeats. At-least-once delivery plus idempotent handling gives an effectively-once result.</p></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>Why write the order and the outbox row in one transaction?</summary><div><p>If they're separate, a crash between them leaves an order that never syncs, or an outbox row for an order that doesn't exist. One transaction means both exist or neither does. This is the client-side version of the transactional outbox pattern.</p></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>How do you handle two devices changing the same record offline?</summary><div><p>Decide per field. Counters sync as operations so both changes apply. Simple fields can use last-write-wins, ordered by a server sequence, not device clocks. Append-only data has no conflicts. Rich shared documents may need CRDTs or a user prompt. Business rules (like selling the last item twice) are settled by the server, and the client shows the outcome, such as a refund.</p></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>The network comes back and your API falls over. What happened, and what do you change?</summary><div><p>A thundering herd: every client retried on the same schedule. Use exponential backoff with jitter, respect <code>Retry-After</code> on 429 and 503, cap concurrency per device, and consider a server-side queue so bursts are absorbed rather than rejected.</p></div></details>
-  <details class="qa"><summary><span class="lvl">mid</span>Why not just use the device's timestamp to decide which change wins?</summary><div><p>Device clocks drift and can be changed by the user, so a phone set to next year would win every conflict. Order by a server-assigned sequence when the change is accepted, or use a hybrid logical clock when devices must agree among themselves.</p></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>How does the client learn that a record was deleted on the server?</summary><div><p>Through tombstones in the change feed: the server records "id X deleted at seq N" and keeps it long enough for every client to pull it. If a client has been offline longer than the tombstone retention, it needs a full resync instead of an incremental one.</p></div></details>
-  <details class="qa"><summary><span class="lvl">staff</span>How would you show sync health to the business?</summary><div><p>Measure the age of the oldest unsynced item per device, the outbox length, the parked count and retry rates, and report them from devices. Alert on "oldest unsynced item older than 10 minutes" rather than on raw errors, because that's the number that means money at risk. Show staff a small, calm indicator, not a scary error, and a screen to resolve parked items.</p></div></details>
+  <h2 lang="en">Interview questions</h2>
+  <h2 lang="bn">ইন্টারভিউ প্রশ্ন</h2>
+  <p class="hint"><span lang="en">Say your answer out loud first. Then open mine.</span><span lang="bn">আগে নিজে জোরে উত্তরটা বলুন, তারপর আমারটা খুলুন।</span></p>
+  <div lang="en">
+    <details class="qa"><summary><span class="lvl">mid</span>What's the difference between offline-first and caching?</summary><div><p>A cache is a saved copy to make reading faster; you still write to the server. Offline-first makes the phone's database the place you read <em>and write</em>, and the server is something you sync with in the background. Writes work even with no network.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>The request timed out. Did the order go through?</summary><div><p>You can't know from the phone. The server may have saved it and the reply got lost. So the phone retries, and the server makes retries safe: an idempotency key made once with the order, sent every time, with a unique rule in the database that returns the original order for repeats. "Send at least once" plus "the server ignores repeats" gives you exactly one order.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>Why save the order and the outbox note together?</summary><div><p>If they're separate, a crash between them leaves an order that never syncs, or a note for an order that doesn't exist. One transaction means both happen or neither does. This is called the transactional outbox pattern.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>Two devices change the same thing offline. What happens?</summary><div><p>Decide per kind of data. Counts sync as changes ("−3") so both apply. Simple fields can use "latest wins", ordered by the server, not phone clocks. Records that only grow have no conflict. Shared documents may need CRDTs or the user's choice. Business rules, like selling the last item twice, are decided by the server.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>The network comes back and your server crashes. Why?</summary><div><p>Every device retried at the same moment: a thundering herd. Use exponential backoff with jitter, respect <code>Retry-After</code> on 429 and 503, and limit how many requests each device sends at once.</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>Why not use the phone's time to decide which change wins?</summary><div><p>Phone clocks drift and users change them, so a phone set to next year would win every argument. Let the server number changes as they arrive.</p></div></details>
+    <details class="qa"><summary><span class="lvl">staff</span>How would you show the business that sync is healthy?</summary><div><p>Track how old the oldest unsent item is on each device, how long the outbox is, how many items were put aside, and retry rates. Alert on "oldest unsent order older than 10 minutes", because that number means money at risk.</p></div></details>
+  </div>
+  <div lang="bn">
+    <details class="qa"><summary><span class="lvl">mid</span>Offline-first আর caching এর পার্থক্য কী?</summary><div><p>Cache হলো পড়া দ্রুত করার জন্য রাখা একটা কপি; লেখা কিন্তু এখনো সার্ভারেই হয়। Offline-first এ ফোনের database-ই হলো পড়া <em>আর</em> লেখার জায়গা, আর সার্ভারের সাথে পেছনে sync হয়। নেট না থাকলেও লেখা যায়।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>রিকোয়েস্ট timeout হলো। অর্ডারটা কি গেছে?</summary><div><p>ফোন থেকে জানার উপায় নেই। সার্ভার হয়তো সেভ করেছে, উত্তরটা হারিয়েছে। তাই ফোন আবার চেষ্টা করে, আর সার্ভার সেটা নিরাপদ করে: অর্ডারের সাথে একবার বানানো idempotency key, প্রতিবার পাঠানো হয়, আর database-এ unique নিয়ম থাকে যেটা বারবার এলে আগের অর্ডারটাই ফেরত দেয়। "অন্তত একবার পাঠাও" আর "সার্ভার বারবারটা উপেক্ষা করে", দুটো মিলে ঠিক একটা অর্ডার।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>অর্ডার আর outbox নোট একসাথে কেন সেভ করবো?</summary><div><p>আলাদা হলে মাঝখানে crash হলে এমন অর্ডার থাকবে যেটা কখনো sync হবে না, বা এমন নোট থাকবে যার অর্ডারই নেই। একটা transaction মানে হয় দুটোই হবে, নয় কোনোটাই না। একে বলে transactional outbox pattern।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>দুটো ডিভাইস অফলাইনে একই জিনিস বদলালো। এখন?</summary><div><p>ডেটার ধরন দেখে সিদ্ধান্ত নিন। গণনা পাঠান পরিবর্তন হিসেবে ("−৩"), তাহলে দুটোই যোগ হবে। সাধারণ ফিল্ডে "শেষেরটা জেতে", তবে ক্রম ঠিক করবে সার্ভার, ফোনের ঘড়ি না। শুধু বাড়ে এমন রেকর্ডে কোনো conflict নেই। শেয়ার করা ডকুমেন্টে CRDT বা ইউজারের সিদ্ধান্ত লাগতে পারে। শেষ আইটেম দুইবার বিক্রির মতো ব্যবসার নিয়ম সার্ভার ঠিক করবে।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>নেট ফিরতেই সার্ভার crash করলো। কেন?</summary><div><p>সব ডিভাইস একই মুহূর্তে retry করেছে: thundering herd। Exponential backoff আর jitter ব্যবহার করুন, 429 আর 503 এ <code>Retry-After</code> মানুন, আর প্রতিটা ডিভাইস একসাথে কতগুলো রিকোয়েস্ট পাঠাবে তার সীমা দিন।</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>কোন পরিবর্তন জিতবে, সেটা ফোনের সময় দেখে ঠিক করলে সমস্যা কী?</summary><div><p>ফোনের ঘড়ি আগে-পিছে হয় আর ইউজাররা বদলেও ফেলে। আগামী বছরে সেট করা একটা ফোন সব তর্কে জিতে যাবে। সার্ভার পরিবর্তন আসার সময় নম্বর দিক।</p></div></details>
+    <details class="qa"><summary><span class="lvl">staff</span>Sync ঠিকঠাক চলছে, এটা ব্যবসার মানুষদের কীভাবে দেখাবেন?</summary><div><p>প্রতিটা ডিভাইসে সবচেয়ে পুরনো না-পাঠানো আইটেম কতক্ষণের, outbox কত লম্বা, কতগুলো আলাদা করে রাখা হয়েছে, আর retry রেট ট্র্যাক করুন। Alert দিন "১০ মিনিটের বেশি পুরনো না-পাঠানো অর্ডার" হলে, কারণ এই সংখ্যাটা মানেই টাকা ঝুঁকিতে।</p></div></details>
+  </div>
 </section>
 
 <section class="s quiz" id="quiz">
   <div class="eyebrow">10.</div>
-  <h2>Self-check</h2>
+  <h2 lang="en">Quick quiz</h2>
+  <h2 lang="bn">ছোট্ট কুইজ</h2>
   <p class="hint" data-quiz-score>0 of 5 right so far</p>
-  <div class="q" data-answer="2"><p class="qt">When should the idempotency key be generated?</p>
-    <label><input type="radio"> On each retry attempt</label>
-    <label><input type="radio"> On the server when it receives the order</label>
-    <label><input type="radio"> When the order is created on the device</label>
-    <p class="why">The key must be the same on every attempt, so it's created once with the intent and stored with the outbox row.</p></div>
-  <div class="q" data-answer="1"><p class="qt">When is it safe to delete an outbox row?</p>
-    <label><input type="radio"> As soon as the request is sent</label>
-    <label><input type="radio"> After the server returns a success response</label>
-    <label><input type="radio"> When the app goes to the background</label>
-    <p class="why">Only a success response proves the server has it. Anything earlier can lose the order.</p></div>
-  <div class="q" data-answer="0"><p class="qt">Two offline tills sell 3 and 4 items from a stock of 10. What should they send?</p>
-    <label><input type="radio"> "Decrease by 3" and "decrease by 4"</label>
-    <label><input type="radio"> "Stock is 7" and "stock is 6"</label>
-    <label><input type="radio"> Whichever has the newer device timestamp</label>
-    <p class="why">Operations combine correctly in any order. Values overwrite each other.</p></div>
-  <div class="q" data-answer="2"><p class="qt">The server returns 422 for one order. What should the worker do?</p>
-    <label><input type="radio"> Retry it with backoff forever</label>
-    <label><input type="radio"> Delete it silently</label>
-    <label><input type="radio"> Park it for a person to fix, and keep the rest flowing</label>
-    <p class="why">A 4xx (other than 429) means the request is wrong. Retrying won't fix it, and deleting it loses data.</p></div>
-  <div class="q" data-answer="1"><p class="qt">What does jitter fix?</p>
-    <label><input type="radio"> Slow local database writes</label>
-    <label><input type="radio"> Many clients retrying at the same moment</label>
-    <label><input type="radio"> Lost responses</label>
-    <p class="why">Randomising the wait spreads retries out so the server isn't hit in synchronised waves.</p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">When should the duplicate-guard key be made?</span><span lang="bn">Duplicate-guard key কখন বানাতে হবে?</span></p>
+    <label><input type="radio"> <span lang="en">On every retry</span><span lang="bn">প্রতিবার retry-তে</span></label>
+    <label><input type="radio"> <span lang="en">On the server when the order arrives</span><span lang="bn">অর্ডার এলে সার্ভারে</span></label>
+    <label><input type="radio"> <span lang="en">When the order is created on the phone</span><span lang="bn">ফোনে অর্ডার তৈরির সময়</span></label>
+    <p class="why"><span lang="en">It must be the same on every try, so it's made once with the order and saved with the note.</span><span lang="bn">প্রতিবার চেষ্টায় এটা একই থাকতে হবে, তাই অর্ডারের সাথে একবারই বানিয়ে নোটের সাথে সেভ রাখা হয়।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">When can you cross a note off the outbox?</span><span lang="bn">Outbox থেকে নোট কখন কাটা যাবে?</span></p>
+    <label><input type="radio"> <span lang="en">As soon as it's sent</span><span lang="bn">পাঠানোর সাথে সাথে</span></label>
+    <label><input type="radio"> <span lang="en">After the server says "got it" (2xx)</span><span lang="bn">সার্ভার "পেয়েছি" (2xx) বলার পর</span></label>
+    <label><input type="radio"> <span lang="en">When the app goes to the background</span><span lang="bn">অ্যাপ background এ গেলে</span></label>
+    <p class="why"><span lang="en">Only a success reply proves the server has it. Anything earlier can lose the order.</span><span lang="bn">শুধু সফল উত্তরই প্রমাণ করে সার্ভারের কাছে আছে। তার আগে কাটলে অর্ডার হারাতে পারে।</span></p></div>
+  <div class="q" data-answer="0"><p class="qt"><span lang="en">Two offline tills sell 3 and 4 from a stock of 10. What should they send?</span><span lang="bn">দুই অফলাইন কাউন্টার ১০টার মধ্যে ৩ আর ৪টা বেচলো। কী পাঠানো উচিত?</span></p>
+    <label><input type="radio"> <span lang="en">"Sold 3" and "sold 4"</span><span lang="bn">"৩টা বেচেছি" আর "৪টা বেচেছি"</span></label>
+    <label><input type="radio"> <span lang="en">"Stock is 7" and "stock is 6"</span><span lang="bn">"স্টক ৭" আর "স্টক ৬"</span></label>
+    <label><input type="radio"> <span lang="en">Whichever phone clock is newer</span><span lang="bn">যার ফোনের ঘড়ি নতুন সময় দেখায়</span></label>
+    <p class="why"><span lang="en">Changes add up correctly in any order. Final values overwrite each other.</span><span lang="bn">পরিবর্তন যেকোনো ক্রমে ঠিকঠাক যোগ হয়। শেষ মান একটা আরেকটাকে মুছে দেয়।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">The server returns 422 for one order. What should the helper do?</span><span lang="bn">একটা অর্ডারে সার্ভার 422 দিলো। হেল্পার কী করবে?</span></p>
+    <label><input type="radio"> <span lang="en">Retry it forever</span><span lang="bn">চিরকাল retry করবে</span></label>
+    <label><input type="radio"> <span lang="en">Delete it quietly</span><span lang="bn">চুপচাপ ডিলিট করবে</span></label>
+    <label><input type="radio"> <span lang="en">Put it aside for a person, keep sending the rest</span><span lang="bn">মানুষের জন্য আলাদা রাখবে, বাকিগুলো পাঠাতে থাকবে</span></label>
+    <p class="why"><span lang="en">422 means the request itself is wrong. Retrying won't fix it, and deleting loses data.</span><span lang="bn">422 মানে রিকোয়েস্টটাই ভুল। retry করলে ঠিক হবে না, আর ডিলিট করলে ডেটা হারাবে।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">What does jitter fix?</span><span lang="bn">Jitter কোন সমস্যার সমাধান?</span></p>
+    <label><input type="radio"> <span lang="en">Slow phone database</span><span lang="bn">ফোনের database স্লো</span></label>
+    <label><input type="radio"> <span lang="en">Everyone retrying at the same moment</span><span lang="bn">সবাই একই মুহূর্তে retry করা</span></label>
+    <label><input type="radio"> <span lang="en">Lost replies</span><span lang="bn">হারিয়ে যাওয়া উত্তর</span></label>
+    <p class="why"><span lang="en">A random wait spreads retries out, so the server isn't hit by waves.</span><span lang="bn">এলোমেলো অপেক্ষা retry-গুলোকে ছড়িয়ে দেয়, তাই সার্ভারে ঢেউ আসে না।</span></p></div>
 </section>
 
 <div class="done-box">
-  <h3 style="margin-top:0">Finished?</h3>
-  <p>Your progress is saved in this browser only.</p>
+  <h3 style="margin-top:0"><span lang="en">You made it to the end 🎉</span><span lang="bn">শেষ পর্যন্ত চলে এসেছেন 🎉</span></h3>
+  <p><span lang="en">Your progress is saved in this browser only.</span><span lang="bn">আপনার প্রোগ্রেস শুধু এই ব্রাউজারেই সেভ থাকে।</span></p>
   <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
-  <p style="margin-top:18px">Next: <a href="../pos-hardware/">POS hardware for mobile developers →</a></p>
+  <p style="margin-top:18px"><span lang="en">Next:</span><span lang="bn">এরপর:</span> <a href="../pos-hardware/"><span lang="en">POS hardware for mobile developers →</span><span lang="bn">মোবাইল ডেভেলপারদের জন্য POS হার্ডওয়্যার →</span></a></p>
 </div>
 </main>
 </div>
 
-<footer class="foot"><div class="foot-in"><span>Free to learn and share · by <a href="../../">Hasibul Hasan</a></span><span>Based on my Flutter Guild 2026 talk</span></div></footer>
+<footer class="foot"><div class="foot-in"><span><span lang="en">Free to learn and share</span><span lang="bn">ফ্রি, শিখুন আর শেয়ার করুন</span> · <a href="../../">Hasibul Hasan</a></span><span><span lang="en">Based on my Flutter Guild 2026 talk</span><span lang="bn">আমার Flutter Guild 2026 টকের উপর ভিত্তি করে</span></span></div></footer>
 
 <script src="../learn.js"></script>
 <script>
 (function () {
   'use strict';
-  var reduce = window.LEARN && window.LEARN.reduce;
+  var L = window.LEARN, T = L.T, reduce = L.reduce;
+  var bnNum = function (n) { return L.lang() === 'bn' ? String(n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(n); };
 
   /* ---------- demo 1: outbox ---------- */
   var root = document.getElementById('outboxDemo');
-  var st, timer;
+  var st;
   var $ = function (sel) { return root.querySelector(sel); };
   var logEl = $('[data-log]');
   function rid() { return Math.random().toString(16).slice(2, 6); }
+  function netName() { return st.net === 'online' ? T('online', 'অনলাইন') : st.net === 'offline' ? T('offline', 'অফলাইন') : 'flaky'; }
   function reset() {
     st = { local: [], outbox: [], server: [], byKey: {}, net: st ? st.net : 'online', keys: $('[data-keys]').checked, dedup: 0, dupes: 0, n: 0 };
     logEl.innerHTML = '';
@@ -419,7 +526,7 @@ class OutboxWorker {
     var o = { no: st.n, key: 'k-' + rid(), amount: (5 + Math.floor(Math.random() * 30)) * 10, attempts: 0, nextAt: 0 };
     st.local.push(o);
     st.outbox.push(o);
-    log('order #' + o.no + ' saved locally + queued (' + (st.keys ? 'key ' + o.key : 'no key') + ')');
+    log(T('order #' + o.no + ' saved on the phone + noted in outbox', 'অর্ডার #' + o.no + ' ফোনে সেভ হলো + outbox এ নোট হলো') + (st.keys ? ' (key ' + o.key + ')' : T(' (no key)', ' (key নেই)')));
     render();
   }
   function backoff(a) { return Math.random() * Math.min(8000, 600 * Math.pow(2, a)); }
@@ -428,9 +535,10 @@ class OutboxWorker {
     var o = st.outbox[0];
     if (!o || o.nextAt > now) return;
     o.attempts++;
+    var secs = function () { return ((o.nextAt - now) / 1000).toFixed(1); };
     if (st.net === 'offline') {
       o.nextAt = now + backoff(o.attempts);
-      log('#' + o.no + ' attempt ' + o.attempts + ': no network, retry in ' + ((o.nextAt - now) / 1000).toFixed(1) + 's', 'y');
+      log(T('#' + o.no + ' try ' + o.attempts + ': no network, waiting ' + secs() + 's', '#' + o.no + ' চেষ্টা ' + o.attempts + ': নেট নেই, ' + secs() + ' সেকেন্ড অপেক্ষা'), 'y');
       return render();
     }
     var r = Math.random();
@@ -438,47 +546,46 @@ class OutboxWorker {
     var loseResponse = st.net === 'flaky' && r >= 0.25 && r < 0.6;
     if (failBefore) {
       o.nextAt = now + backoff(o.attempts);
-      log('#' + o.no + ' attempt ' + o.attempts + ': connection reset before the server saw it', 'y');
+      log(T('#' + o.no + ' try ' + o.attempts + ': connection dropped before the server saw it', '#' + o.no + ' চেষ্টা ' + o.attempts + ': সার্ভার দেখার আগেই কানেকশন কেটে গেল'), 'y');
       return render();
     }
-    // server receives the request
     var key = st.keys ? o.key : null;
     if (key && st.byKey[key]) {
       st.dedup++;
-      log('#' + o.no + ' server: key ' + key + ' already stored, returning original', 'bl');
+      log(T('#' + o.no + ' server: "I already have key ' + key + '", sends back the same order', '#' + o.no + ' সার্ভার: "key ' + key + ' তো আমার কাছে আছে", আগের অর্ডারটাই ফেরত দিলো'), 'bl');
     } else {
       var isDup = st.server.some(function (s) { return s.no === o.no; });
       var rec = { no: o.no, key: key, dup: isDup };
       st.server.push(rec);
       if (key) st.byKey[key] = rec;
-      if (isDup) { st.dupes++; log('#' + o.no + ' server: created a SECOND order (no key to match)', 'r'); }
-      else log('#' + o.no + ' server: created', 'g');
+      if (isDup) { st.dupes++; log(T('#' + o.no + ' server: made a SECOND order (no key to compare)', '#' + o.no + ' সার্ভার: দ্বিতীয় অর্ডার বানিয়ে ফেললো (মেলানোর key নেই)'), 'r'); }
+      else log(T('#' + o.no + ' server: saved', '#' + o.no + ' সার্ভার: সেভ হলো'), 'g');
     }
     if (loseResponse) {
       o.nextAt = now + backoff(o.attempts);
-      log('#' + o.no + ' response lost on the way back, till will retry', 'y');
+      log(T('#' + o.no + ' the reply got lost on the way back. The phone will try again', '#' + o.no + ' উত্তর ফেরার পথে হারিয়ে গেল। ফোন আবার চেষ্টা করবে'), 'y');
       return render();
     }
     st.outbox.shift();
-    log('#' + o.no + ' 2xx received, outbox row deleted', 'g');
+    log(T('#' + o.no + ' "got it" received, note crossed off', '#' + o.no + ' "পেয়েছি" এলো, নোট কেটে দেওয়া হলো'), 'g');
     render();
   }
   function render() {
-    var item = function (o, cls, txt) { return '<div class="item ' + cls + '">' + txt + '</div>'; };
+    var item = function (cls, txt) { return '<div class="item ' + cls + '">' + txt + '</div>'; };
     $('[data-pane="local"]').innerHTML = st.local.slice(-8).reverse().map(function (o) {
       var done = st.outbox.indexOf(o) < 0;
-      return item(o, done ? 'ok' : 'wait', '#' + o.no + ' · ' + o.amount + ' tk ' + (done ? '✓ synced' : '… pending'));
-    }).join('') || '<p class="hint">No orders yet</p>';
+      return item(done ? 'ok' : 'wait', '#' + o.no + ' · ' + o.amount + T(' tk ', ' টাকা ') + (done ? T('✓ synced', '✓ পাঠানো হয়েছে') : T('… waiting', '… অপেক্ষায়')));
+    }).join('') || '<p class="hint">' + T('No orders yet. Take one!', 'এখনো অর্ডার নেই। একটা নিন!') + '</p>';
     $('[data-pane="outbox"]').innerHTML = st.outbox.slice(0, 8).map(function (o) {
-      return item(o, o.attempts ? 'wait' : '', '#' + o.no + (st.keys ? ' · ' + o.key : '') + (o.attempts ? ' · tries ' + o.attempts : ''));
-    }).join('') || '<p class="hint">Empty</p>';
+      return item(o.attempts ? 'wait' : '', '#' + o.no + (st.keys ? ' · ' + o.key : '') + (o.attempts ? T(' · tries ', ' · চেষ্টা ') + o.attempts : ''));
+    }).join('') || '<p class="hint">' + T('Empty. All sent.', 'খালি। সব পাঠানো শেষ।') + '</p>';
     $('[data-pane="server"]').innerHTML = st.server.slice(-8).reverse().map(function (s) {
-      return item(s, s.dup ? 'dup' : 'ok', '#' + s.no + (s.key ? ' · ' + s.key : '') + (s.dup ? ' · DUPLICATE' : ''));
-    }).join('') || '<p class="hint">Nothing yet</p>';
-    var set = function (k, v) { $('[data-s="' + k + '"]').textContent = v; };
+      return item(s.dup ? 'dup' : 'ok', '#' + s.no + (s.key ? ' · ' + s.key : '') + (s.dup ? T(' · DUPLICATE', ' · ডুপ্লিকেট!') : ''));
+    }).join('') || '<p class="hint">' + T('Nothing yet', 'এখনো কিছু নেই') + '</p>';
+    var set = function (k, v) { $('[data-s="' + k + '"]').textContent = bnNum(v); };
     set('local', st.local.length); set('pending', st.outbox.length); set('server', st.server.length);
     set('dedup', st.dedup); set('dupes', st.dupes);
-    $('[data-net-label]').textContent = st.net;
+    $('[data-net-label]').textContent = netName();
   }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -489,36 +596,37 @@ class OutboxWorker {
     if (b.dataset.net) {
       st.net = b.dataset.net;
       root.querySelectorAll('[data-net]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      log('network → ' + st.net, 'bl');
       if (st.net !== 'offline') st.outbox.forEach(function (o) { o.nextAt = Math.min(o.nextAt, Date.now() + 300); });
+      log(T('network is now ', 'নেটওয়ার্ক এখন ') + netName(), 'bl');
       render();
     }
   });
-  $('[data-keys]').addEventListener('change', function (e) { st.keys = e.target.checked; log('idempotency keys ' + (st.keys ? 'ON' : 'OFF'), 'bl'); });
+  $('[data-keys]').addEventListener('change', function (e) { st.keys = e.target.checked; log('duplicate guard ' + (st.keys ? T('ON', 'চালু') : T('OFF', 'বন্ধ')), 'bl'); });
   reset();
-  timer = setInterval(tick, 450);
+  setInterval(tick, 450);
+  L.onLang(render);
 
   /* ---------- demo 2: jitter ---------- */
   var jd = document.getElementById('jitterDemo');
   var svg = jd.querySelector('[data-chart]');
-  var strat = 'jitter';
+  var strat = 'jitter', lastPeak = 0;
   function simulate() {
     var buckets = new Array(64).fill(0);
     for (var c = 0; c < 40; c++) {
       var t = 0;
       for (var a = 0; a < 5; a++) {
         var base = strat === 'fixed' ? 1000 : 1000 * Math.pow(2, a);
-        var wait = strat === 'jitter' ? Math.random() * base : base;
-        t += wait;
+        t += strat === 'jitter' ? Math.random() * base : base;
         var i = Math.floor(t / 250);
         if (i < 64) buckets[i]++;
       }
     }
     return buckets;
   }
+  function peakText() { jd.querySelector('[data-peak]').textContent = T('busiest moment: ' + lastPeak + ' requests at once', 'সবচেয়ে ভিড়ের সময়: একসাথে ' + bnNum(lastPeak) + 'টা রিকোয়েস্ট'); }
   function draw() {
     var b = simulate();
-    var peak = Math.max.apply(null, b);
+    lastPeak = Math.max.apply(null, b);
     var H = 180, W = 640, bw = W / 64, scale = H / 40;
     var bars = b.map(function (v, i) {
       var h = v * scale;
@@ -531,7 +639,7 @@ class OutboxWorker {
       return '<line x1="' + x + '" y1="10" x2="' + x + '" y2="' + (H + 10) + '" stroke="#1F2B38"/><text x="' + (x + 3) + '" y="' + (H + 26) + '" fill="#8796A7" font-family="JetBrains Mono, monospace" font-size="11">' + s + 's</text>';
     }).join('');
     svg.innerHTML = grid + bars;
-    jd.querySelector('[data-peak]').textContent = 'peak: ' + peak + ' requests in one 250 ms slot';
+    peakText();
   }
   jd.addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -543,19 +651,21 @@ class OutboxWorker {
     draw();
   });
   draw();
+  L.onLang(peakText);
 
   /* ---------- demo 3: conflicts ---------- */
   var cd = document.getElementById('conflictDemo');
-  var mode = 'state';
+  var mode = 'state', crun = false;
   var clog = cd.querySelector('[data-log]');
   function cl(msg, cls) { var d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; clog.appendChild(d); }
   function initC() {
     clog.innerHTML = '';
-    cd.querySelector('[data-till="a"]').innerHTML = '<div class="item">local stock: 10 → <b>7</b></div><div class="item wait">sends: ' + (mode === 'state' ? '"stock = 7"' : '"stock −3"') + '</div>';
-    cd.querySelector('[data-till="b"]').innerHTML = '<div class="item">local stock: 10 → <b>6</b></div><div class="item wait">sends: ' + (mode === 'state' ? '"stock = 6"' : '"stock −4"') + '</div>';
-    cd.querySelector('[data-srv]').innerHTML = '<div class="item">stock: <b>10</b></div>';
+    var a = mode === 'state' ? T('"stock is 7"', '"স্টক ৭"') : T('"sold 3"', '"৩টা বেচেছি"');
+    var bb = mode === 'state' ? T('"stock is 6"', '"স্টক ৬"') : T('"sold 4"', '"৪টা বেচেছি"');
+    cd.querySelector('[data-till="a"]').innerHTML = '<div class="item">' + T('on this till: 10 → <b>7</b>', 'এই কাউন্টারে: ১০ → <b>৭</b>') + '</div><div class="item wait">' + T('sends: ', 'পাঠাবে: ') + a + '</div>';
+    cd.querySelector('[data-till="b"]').innerHTML = '<div class="item">' + T('on this till: 10 → <b>6</b>', 'এই কাউন্টারে: ১০ → <b>৬</b>') + '</div><div class="item wait">' + T('sends: ', 'পাঠাবে: ') + bb + '</div>';
+    cd.querySelector('[data-srv]').innerHTML = '<div class="item">' + T('stock: ', 'স্টক: ') + '<b>' + bnNum(10) + '</b></div>';
   }
-  var crun = false;
   function runC() {
     if (crun) return;
     crun = true;
@@ -563,20 +673,18 @@ class OutboxWorker {
     var srv = cd.querySelector('[data-srv]');
     var first = Math.random() < 0.5 ? ['A', 3, 7] : ['B', 4, 6];
     var second = first[0] === 'A' ? ['B', 4, 6] : ['A', 3, 7];
-    var stock = 10;
-    var steps = [first, second];
-    var delay = reduce ? 0 : 700;
-    steps.forEach(function (s, i) {
+    var stock = 10, d = reduce ? 0 : 750;
+    [first, second].forEach(function (s, i) {
       setTimeout(function () {
-        if (mode === 'state') { stock = s[2]; cl('till ' + s[0] + ' arrives: set stock = ' + s[2]); }
-        else { stock -= s[1]; cl('till ' + s[0] + ' arrives: stock −' + s[1] + ' → ' + stock); }
-        srv.innerHTML = '<div class="item ' + (i === 1 ? (stock === 3 ? 'ok' : 'bad') : '') + '">stock: <b>' + stock + '</b></div>';
+        if (mode === 'state') { stock = s[2]; cl(T('till ' + s[0] + ' arrives: "stock is ' + s[2] + '"', 'কাউন্টার ' + s[0] + ' এলো: "স্টক ' + bnNum(s[2]) + '"')); }
+        else { stock -= s[1]; cl(T('till ' + s[0] + ' arrives: "sold ' + s[1] + '" → ' + stock, 'কাউন্টার ' + s[0] + ' এলো: "' + bnNum(s[1]) + 'টা বেচেছি" → ' + bnNum(stock))); }
+        srv.innerHTML = '<div class="item ' + (i === 1 ? (stock === 3 ? 'ok' : 'bad') : '') + '">' + T('stock: ', 'স্টক: ') + '<b>' + bnNum(stock) + '</b></div>';
         if (i === 1) {
           crun = false;
-          if (stock === 3) cl('✓ server = 3, both sales counted, in any arrival order', 'g');
-          else cl('✗ server = ' + stock + ', but 7 were sold. Till ' + first[0] + "'s sale was erased", 'r');
+          if (stock === 3) cl(T('✓ server says 3. Both sales counted, whatever order they arrived in', '✓ সার্ভার বলছে ৩। দুটো বিক্রিই গোনা হয়েছে, যে ক্রমেই আসুক'), 'g');
+          else cl(T('✗ server says ' + stock + ', but 7 were sold. Till ' + first[0] + "'s sales vanished", '✗ সার্ভার বলছে ' + bnNum(stock) + ', অথচ বিক্রি হয়েছে ৭টা। কাউন্টার ' + first[0] + '-এর বিক্রি গায়েব!'), 'r');
         }
-      }, delay * (i + 1));
+      }, d * (i + 1));
     });
   }
   cd.addEventListener('click', function (e) {
@@ -591,6 +699,7 @@ class OutboxWorker {
     if (b.dataset.act === 'sync') runC();
   });
   initC();
+  L.onLang(function () { if (!crun) initC(); });
 })();
 </script>
 </body>

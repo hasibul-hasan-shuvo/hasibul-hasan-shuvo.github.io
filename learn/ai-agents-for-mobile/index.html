@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shipping mobile apps with AI agents · Free guide by Hasibul Hasan</title>
-<meta name="description" content="How to brief an AI coding agent and review its mobile code: a brief builder, a spot-the-bug game with real Flutter mistakes agents make, a review checklist, and interview questions.">
+<meta name="description" content="How to brief an AI coding agent and catch its mistakes in mobile code: a brief builder, a spot-the-bug game with real Flutter mistakes, a review checklist and interview questions. In English and Bangla.">
 <meta property="og:title" content="Shipping mobile apps with AI agents">
-<meta property="og:description" content="Play spot-the-bug on Flutter code an agent might write, and learn to brief and review like a senior. Free guide.">
+<meta property="og:description" content="Play spot-the-bug on Flutter code an agent might write, and learn to brief and review like a senior. Free, in English and Bangla.">
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#0B1118">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../learn.css">
 <style>
 .loop { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
 .loop span.st { font: 500 13px var(--mono); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: #0E1621; color: var(--muted); transition: all .3s; }
+html[data-lang="bn"] .loop span.st { font-family: 'Hind Siliguri', sans-serif; font-size: 14px; }
 .loop span.st.on { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), .08); transform: translateY(-3px); }
 .loop .arr { color: var(--sub); font-family: var(--mono); }
 .meter { height: 12px; border-radius: 999px; background: #0E1621; border: 1px solid var(--line); overflow: hidden; margin: 8px 0; }
@@ -44,96 +45,123 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
-    <nav aria-label="Site"><a href="../">all guides</a><a href="../../">portfolio</a></nav>
+    <div class="top-r"><nav aria-label="Site"><a href="../"><span lang="en">all guides</span><span lang="bn">সব গাইড</span></a><a href="../../"><span lang="en">portfolio</span><span lang="bn">পোর্টফোলিও</span></a></nav><button class="lang-btn" type="button" data-lang-btn>বাংলা</button></div>
   </div>
   <div class="progress-bar" aria-hidden="true"></div>
 </header>
 
 <div class="page">
 <aside class="toc" aria-label="On this page">
-  <p class="toc-h">// on this page</p>
+  <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
   <ol>
-    <li><a href="#shift">What actually changed</a></li>
-    <li><a href="#loop">The loop</a></li>
-    <li><a href="#brief">Write a brief that works</a></li>
-    <li><a href="#game">Spot the bug</a></li>
-    <li><a href="#review">The review checklist</a></li>
-    <li><a href="#memory">Teach the agent your project</a></li>
-    <li><a href="#interview">Interview questions</a></li>
-    <li><a href="#quiz">Self-check</a></li>
+    <li><a href="#shift"><span lang="en">What actually changed</span><span lang="bn">আসলে কী বদলালো</span></a></li>
+    <li><a href="#loop"><span lang="en">The loop</span><span lang="bn">কাজের চক্র</span></a></li>
+    <li><a href="#brief"><span lang="en">Write a good brief</span><span lang="bn">ভালো brief লেখা</span></a></li>
+    <li><a href="#game"><span lang="en">Spot the bug</span><span lang="bn">বাগ খুঁজুন</span></a></li>
+    <li><a href="#review"><span lang="en">Review checklist</span><span lang="bn">রিভিউ চেকলিস্ট</span></a></li>
+    <li><a href="#memory"><span lang="en">Teach your project once</span><span lang="bn">প্রজেক্ট একবার শেখান</span></a></li>
+    <li><a href="#interview"><span lang="en">Interview questions</span><span lang="bn">ইন্টারভিউ প্রশ্ন</span></a></li>
+    <li><a href="#quiz"><span lang="en">Quick quiz</span><span lang="bn">ছোট্ট কুইজ</span></a></li>
   </ol>
 </aside>
 
 <main id="main">
 <div class="hero-g">
   <div class="crumb"><a href="../">learn</a> / ai-agents-for-mobile</div>
-  <h1>Shipping mobile apps with AI agents</h1>
-  <p class="lead">An agent can write a screen faster than you can. It can't tell whether that screen leaks memory, crashes after a slow network call, or breaks on an old Android phone. The engineers who stand out now are the ones who can brief an agent well and catch what it gets wrong. That's what this guide trains.</p>
-  <div class="meta-row"><span class="chip g">all levels</span><span class="chip">about 30 min</span><span class="chip">brief builder + bug game</span><span class="chip">Flutter / Dart</span></div>
+  <h1 lang="en">AI writes the code now. Can you tell when it's wrong?</h1>
+  <h1 lang="bn">এখন কোড লেখে AI। ভুল করলে আপনি ধরতে পারবেন তো?</h1>
+  <p class="lead" lang="en">An AI agent can build a screen faster than you can type. But it can't feel what happens when that screen runs on a cheap phone, with bad internet, and the user switches apps halfway through. That's where most bugs live. This guide teaches you two things that now matter more than typing: how to explain the job to an agent, and how to catch what it gets wrong. There's a game, too.</p>
+  <p class="lead" lang="bn">একটা AI এজেন্ট আপনার টাইপ করার আগেই একটা স্ক্রিন বানিয়ে ফেলতে পারে। কিন্তু সেই স্ক্রিন যখন কম দামি ফোনে, দুর্বল ইন্টারনেটে চলে, আর ইউজার মাঝপথে অন্য অ্যাপে চলে যায়, তখন কী হয়, এটা সে টের পায় না। বেশিরভাগ বাগ লুকিয়ে থাকে ঠিক ওখানেই। এই গাইড আপনাকে দুটো জিনিস শেখাবে, যেগুলো এখন টাইপ করার চেয়ে বেশি দামি: এজেন্টকে কাজটা ঠিকমতো বুঝিয়ে বলা, আর সে কোথায় ভুল করলো সেটা ধরা। সাথে একটা খেলাও আছে।</p>
+  <div class="meta-row"><span class="chip g"><span lang="en">all levels</span><span lang="bn">সব লেভেলের জন্য</span></span><span class="chip"><span lang="en">about 30 min</span><span lang="bn">প্রায় ৩০ মিনিট</span></span><span class="chip"><span lang="en">brief builder + bug game</span><span lang="bn">brief বিল্ডার + বাগ খেলা</span></span><span class="chip">Flutter / Dart</span></div>
 </div>
 
 <section class="s" id="shift">
   <div class="eyebrow">01.</div>
-  <h2>What actually changed</h2>
-  <p>Typing code got cheap. Three things got more valuable:</p>
-  <ul>
-    <li><strong>Knowing what to build:</strong> turning a vague request into clear requirements and acceptance criteria.</li>
-    <li><strong>Knowing what good looks like:</strong> spotting the bug, the slow path or the missing error state in code you didn't write.</li>
-    <li><strong>Knowing how to prove it works:</strong> tests, real devices and measurements, not "it compiled".</li>
+  <h2 lang="en">What actually changed</h2>
+  <h2 lang="bn">আসলে কী বদলালো</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Imagine a super-fast new teammate. They never get tired and type at lightning speed, but it's their first day: they don't know your app, your users or your rules. Would you merge their code without reading it? That's an AI agent.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ভাবুন একজন ভীষণ দ্রুত নতুন সহকর্মী এসেছে। কখনো ক্লান্ত হয় না, বিদ্যুতের গতিতে টাইপ করে, কিন্তু আজ তার প্রথম দিন: আপনার অ্যাপ, ইউজার বা নিয়ম কিছুই জানে না। তার কোড না পড়েই কি merge করে দেবেন? AI এজেন্ট ঠিক এমন।</p></div>
+  <p lang="en">Typing code got cheap. Three skills got more valuable:</p>
+  <p lang="bn">কোড টাইপ করা সস্তা হয়ে গেছে। তিনটা দক্ষতার দাম বেড়ে গেছে:</p>
+  <ul lang="en">
+    <li><strong>Knowing what to build:</strong> turning a fuzzy request into clear steps and a clear "done".</li>
+    <li><strong>Knowing what good looks like:</strong> spotting the bug or the missing error screen in code you didn't write.</li>
+    <li><strong>Proving it works:</strong> tests, real phones and numbers, not "it compiled".</li>
   </ul>
-  <div class="insight"><p>Agents are most dangerous where mobile is hardest: <strong>lifecycle, async timing, memory and platform rules</strong>. Their code usually looks clean, and the bugs hide in the gap between "runs in the simulator" and "runs on a cheap phone with bad signal that the user minimises halfway through". The game below is all about that gap.</p></div>
+  <ul lang="bn">
+    <li><strong>কী বানাতে হবে বোঝা:</strong> ঝাপসা একটা অনুরোধকে পরিষ্কার ধাপ আর পরিষ্কার "শেষ" এ বদলানো।</li>
+    <li><strong>ভালো কোড কেমন দেখতে চেনা:</strong> নিজের লেখা না এমন কোডে বাগ বা বাদ পড়া error স্ক্রিন খুঁজে পাওয়া।</li>
+    <li><strong>কাজ করছে, সেটা প্রমাণ করা:</strong> টেস্ট, আসল ফোন আর মাপজোখ দিয়ে, "compile হয়ে গেছে" দিয়ে না।</li>
+  </ul>
+  <div class="insight" lang="en"><p>Agents slip up most where mobile is hardest: <strong>screens opening and closing, waiting for the network, memory, and each platform's rules</strong>. Their code usually looks neat. The bugs hide in the gap between "works on my simulator" and "works on a cheap phone with one bar of signal". The game below is all about that gap.</p></div>
+  <div class="insight" lang="bn"><p>মোবাইলের সবচেয়ে কঠিন জায়গাগুলোতেই এজেন্ট বেশি ভুল করে: <strong>স্ক্রিন খোলা-বন্ধ, নেটওয়ার্কের জন্য অপেক্ষা, মেমরি, আর প্রতিটা প্ল্যাটফর্মের নিয়ম</strong>। তার কোড সাধারণত দেখতে খুব গোছানো। বাগ লুকিয়ে থাকে "আমার simulator এ চলে" আর "এক দাগ নেটওয়ার্কের সস্তা ফোনে চলে" এর মাঝের ফাঁকে। নিচের খেলাটা পুরোপুরি সেই ফাঁক নিয়েই।</p></div>
 </section>
 
 <section class="s" id="loop">
   <div class="eyebrow">02.</div>
-  <h2>The loop that works</h2>
+  <h2 lang="en">The loop that works</h2>
+  <h2 lang="bn">যে চক্রটা কাজ করে</h2>
+  <p lang="en">Press Next to walk through one feature, from idea to merged.</p>
+  <p lang="bn">Next চেপে একটা ফিচার আইডিয়া থেকে merge পর্যন্ত হেঁটে দেখুন।</p>
   <div class="demo" id="loopDemo">
-    <div class="demo-h"><span class="live">one feature, start to finish</span><span data-loop-i></span></div>
+    <div class="demo-h"><span class="live"><span lang="en">one feature, start to finish</span><span lang="bn">একটা ফিচার, শুরু থেকে শেষ</span></span><span data-loop-i></span></div>
     <div class="loop" data-loop aria-hidden="true"></div>
     <p data-loop-txt style="min-height:3.2em"></p>
-    <div class="ctl"><button class="b pri" type="button" data-act="next">Next step →</button></div>
+    <div class="ctl"><button class="b pri" type="button" data-act="next"><span lang="en">Next step →</span><span lang="bn">পরের ধাপ →</span></button></div>
   </div>
 </section>
 
 <section class="s" id="brief">
   <div class="eyebrow">03.</div>
-  <h2>Write a brief that works</h2>
-  <p>Most bad agent output comes from a vague brief. Tick what your brief includes and watch it go from a wish to something an agent can actually deliver.</p>
+  <h2 lang="en">Write a brief that actually works</h2>
+  <h2 lang="bn">এমন brief লিখুন, যেটা আসলেই কাজ করে</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Telling a tailor "make me a nice shirt" gets you a surprise. Giving your size, the fabric, the colour, and "no pocket, please" gets you the shirt you wanted. A brief is your measurements.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>দর্জিকে "একটা সুন্দর শার্ট বানিয়ে দেন" বললে একটা চমক পাবেন। মাপ, কাপড়, রং, আর "পকেট লাগবে না" বললে পাবেন ঠিক যে শার্টটা চেয়েছিলেন। Brief হলো আপনার মাপ।</p></div>
+  <p lang="en">Tick what your brief includes and watch it grow from a wish into something an agent can really deliver.</p>
+  <p lang="bn">আপনার brief এ কী কী আছে টিক দিন, আর দেখুন একটা ইচ্ছা কীভাবে এমন কিছুতে বদলায় যেটা এজেন্ট সত্যিই বানাতে পারে।</p>
   <div class="demo" id="briefDemo">
-    <div class="demo-h"><span class="live">brief builder</span><span data-brief-score></span></div>
+    <div class="demo-h"><span class="live"><span lang="en">brief builder</span><span lang="bn">brief বিল্ডার</span></span><span data-brief-score></span></div>
     <div class="meter"><div data-meter></div></div>
     <div data-brief-checks></div>
-    <p class="hint" style="margin:12px 0 6px">your brief</p>
+    <p class="hint" style="margin:12px 0 6px"><span lang="en">your brief (agents read English best, so it stays in English)</span><span lang="bn">আপনার brief (এজেন্ট ইংরেজি সবচেয়ে ভালো বোঝে, তাই এটা ইংরেজিতেই)</span></p>
     <div class="brief-out" data-brief-out></div>
   </div>
 </section>
 
 <section class="s" id="game">
   <div class="eyebrow">04.</div>
-  <h2>Spot the bug: code an agent might write</h2>
-  <p>Each snippet compiles and looks reasonable. One line causes a real problem on real phones. Tap the line you'd flag in review.</p>
+  <h2 lang="en">Spot the bug: code an agent might write</h2>
+  <h2 lang="bn">বাগ খুঁজুন: এজেন্ট লিখতে পারে এমন কোড</h2>
+  <p lang="en">Each snippet compiles and looks fine. One line causes a real problem on real phones. Tap the line you'd point at in a review. Six rounds. Ready?</p>
+  <p lang="bn">প্রতিটা কোড compile হয় আর দেখতে ঠিকঠাক। কিন্তু একটা লাইন আসল ফোনে আসল সমস্যা করে। রিভিউতে যে লাইনে আঙুল দেবেন, সেটায় ট্যাপ করুন। ছয় রাউন্ড। রেডি?</p>
   <div class="demo" id="gameDemo">
     <div class="game-bar"><span class="demo-h" style="margin:0"><span class="live" data-g-title></span></span><span class="dots" data-dots></span></div>
     <p data-g-ask style="margin-top:0"></p>
     <div class="snip" data-snip></div>
     <div data-verdict></div>
-    <div class="ctl"><button class="b pri" type="button" data-act="gnext" hidden>Next snippet →</button><span class="hint" data-g-score></span></div>
+    <div class="ctl"><button class="b pri" type="button" data-act="gnext" hidden></button><span class="hint" data-g-score></span></div>
   </div>
 </section>
 
 <section class="s" id="review">
   <div class="eyebrow">05.</div>
-  <h2>The review checklist for AI-written mobile code</h2>
-  <p>Keep this open next to every agent diff. Ticks are saved in this browser.</p>
+  <h2 lang="en">The review checklist for AI-written mobile code</h2>
+  <h2 lang="bn">AI এর লেখা মোবাইল কোডের রিভিউ চেকলিস্ট</h2>
+  <p lang="en">Keep this open next to every agent change. Your ticks are saved in this browser.</p>
+  <p lang="bn">এজেন্টের প্রতিটা পরিবর্তনের পাশে এটা খুলে রাখুন। আপনার টিকগুলো এই ব্রাউজারেই সেভ থাকে।</p>
   <div data-review></div>
-  <div class="insight"><p>Ask the agent to <strong>write a failing test first</strong>, then make it pass. A test it can't fake (like "the same order sent twice creates one row") pins down the behaviour, and it stops the agent from "fixing" things by deleting the check.</p></div>
-  <div class="warn"><p>Agents sometimes invent APIs, parameters or package versions that don't exist, or that existed two major versions ago. If a method looks unfamiliar, check the package's docs and changelog before you trust it. Run <code>flutter analyze</code> and your tests on every change.</p></div>
+  <div class="insight" lang="en"><p>Ask the agent to <strong>write a failing test first</strong>, then make it pass. A test it can't cheat on (like "sending the same order twice creates one order") locks in the behaviour, and stops the agent from "fixing" things by quietly deleting the check.</p></div>
+  <div class="insight" lang="bn"><p>এজেন্টকে বলুন <strong>আগে একটা ফেইল করা টেস্ট লিখতে</strong>, তারপর সেটা পাস করাতে। এমন টেস্ট যেটায় ফাঁকি দেওয়া যায় না (যেমন "একই অর্ডার দুইবার পাঠালে অর্ডার হয় একটাই"), সেটা আচরণটাকে আটকে রাখে, আর এজেন্ট চুপচাপ চেক মুছে দিয়ে "ঠিক করে ফেলা" থেকে বিরত থাকে।</p></div>
+  <div class="warn" lang="en"><p>Agents sometimes invent functions, settings or package versions that don't exist, or that changed long ago. If a method looks unfamiliar, check the package's own docs before you trust it. Run <code>flutter analyze</code> and your tests on every change.</p></div>
+  <div class="warn" lang="bn"><p>এজেন্ট মাঝে মাঝে এমন function, setting বা package ভার্সন বানিয়ে ফেলে যেগুলো আসলে নেই, অথবা অনেক আগে বদলে গেছে। কোনো method অচেনা লাগলে বিশ্বাস করার আগে package এর নিজের docs দেখে নিন। প্রতিটা পরিবর্তনে <code>flutter analyze</code> আর টেস্ট চালান।</p></div>
 </section>
 
 <section class="s" id="memory">
   <div class="eyebrow">06.</div>
-  <h2>Teach the agent your project once</h2>
-  <p>Most coding agents read an instructions file in the repository (often named <code>AGENTS.md</code> or similar; check your tool's docs). Put the rules you'd otherwise repeat in every brief there.</p>
+  <h2 lang="en">Teach the agent your project once</h2>
+  <h2 lang="bn">এজেন্টকে আপনার প্রজেক্ট একবারই শেখান</h2>
+  <p lang="en">Most coding agents read an instructions file in your repository (often called <code>AGENTS.md</code> or similar; check your tool's docs). Put the rules you'd otherwise repeat in every brief there. It's like the welcome note you'd leave for a new teammate.</p>
+  <p lang="bn">বেশিরভাগ কোডিং এজেন্ট আপনার repository তে একটা নির্দেশনা ফাইল পড়ে (প্রায়ই নাম <code>AGENTS.md</code> বা এমন কিছু; আপনার টুলের docs দেখুন)। যে নিয়মগুলো প্রতিটা brief এ বারবার লিখতেন, সেগুলো এখানে রাখুন। নতুন সহকর্মীর জন্য রেখে যাওয়া স্বাগত নোটের মতো।</p>
   <figure class="code"><figcaption>AGENTS.md (example)</figcaption><pre><code># How we build this app
 
 ## Architecture
@@ -152,101 +180,122 @@
 - `flutter analyze` is clean and `flutter test` passes.
 - New logic has a test. Bug fixes start with a failing test.
 - Screenshots of changed screens in light and dark mode in the PR.</code></pre></figure>
-  <p>The payoff compounds: every rule you write down is one less mistake to catch in every future review.</p>
+  <p lang="en">This pays off again and again: every rule you write down is one less mistake to catch in every review after it.</p>
+  <p lang="bn">এর লাভ বারবার আসে: প্রতিটা লিখে রাখা নিয়ম মানে এরপরের প্রতিটা রিভিউতে ধরার মতো একটা ভুল কম।</p>
 </section>
 
 <section class="s" id="interview">
   <div class="eyebrow">07.</div>
-  <h2>Interview questions</h2>
-  <p class="hint">These come up more and more. Say your answer out loud first.</p>
-  <details class="qa"><summary><span class="lvl">mid</span>How do you use AI coding tools in your daily work?</summary><div><p>Be concrete: what you hand off (boilerplate, tests, first drafts, refactors), what you never hand off without close review (payments, auth, sync, migrations), and how you verify (tests first, analyzer, real devices). Give one example where you caught a real bug in generated code.</p></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>An agent's PR passes all tests. What else do you check?</summary><div><p>Whether the tests test the right thing (not just mocks), lifecycle and async safety, dispose calls, performance on long lists and large images, error and offline states, accessibility, new dependencies, and anything touching money, auth or data deletion. Then run it on a low-end device.</p></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>How would you introduce AI agents to a team safely?</summary><div><p>Start with low-risk work and a shared instructions file. Require the same review and CI for agent PRs as for human ones, keep PRs small, and track defects that escape review. Agree which areas need a human author or a second reviewer, and write that down.</p></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>When would you not use an agent?</summary><div><p>When you don't yet understand the problem well enough to judge the answer, for security-sensitive code without an expert reviewer, and when explaining the context would take longer than writing it. Also when you're learning a concept: write it yourself first.</p></div></details>
-  <details class="qa"><summary><span class="lvl">staff</span>Code is now cheap. What makes a senior engineer valuable?</summary><div><p>Judgment: choosing what to build, designing systems that survive real conditions, spotting risk early, verifying claims with evidence, and helping others work well, including with agents. Output is easy to generate; correct, maintainable, measurable outcomes are not.</p></div></details>
+  <h2 lang="en">Interview questions</h2>
+  <h2 lang="bn">ইন্টারভিউ প্রশ্ন</h2>
+  <p class="hint"><span lang="en">These come up more and more. Say your answer out loud first.</span><span lang="bn">এই প্রশ্নগুলো দিন দিন বেশি আসছে। আগে নিজে জোরে উত্তরটা বলুন।</span></p>
+  <div lang="en">
+    <details class="qa"><summary><span class="lvl">mid</span>How do you use AI coding tools in your daily work?</summary><div><p>Be concrete: what you hand off (boilerplate, tests, first drafts, refactors), what you never hand off without close review (payments, login, sync, database changes), and how you check (tests first, analyzer, real phones). Share one real bug you caught in generated code.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>An agent's PR passes all tests. What else do you check?</summary><div><p>Whether the tests test the right thing (not just mocks), screen lifecycle and async safety, dispose calls, speed on long lists and big images, error and offline states, accessibility, new packages, and anything touching money, login or deleting data. Then run it on a low-end phone.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>How would you bring AI agents into a team safely?</summary><div><p>Start with low-risk work and a shared instructions file. Agent PRs get the same review and CI as human ones, stay small, and you track bugs that slip through. Agree in writing which areas need a human author or a second reviewer.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>When would you not use an agent?</summary><div><p>When you don't understand the problem well enough to judge the answer, for security-sensitive code without an expert reviewer, and when explaining the context takes longer than writing the code. Also when you're learning something new: write it yourself first.</p></div></details>
+    <details class="qa"><summary><span class="lvl">staff</span>Code is cheap now. What makes a senior engineer valuable?</summary><div><p>Judgment: choosing what to build, designing systems that survive real conditions, spotting risk early, backing claims with evidence, and helping others work well, agents included. Output is easy to generate. Correct, maintainable, measurable results are not.</p></div></details>
+  </div>
+  <div lang="bn">
+    <details class="qa"><summary><span class="lvl">mid</span>রোজকার কাজে AI কোডিং টুল কীভাবে ব্যবহার করেন?</summary><div><p>নির্দিষ্ট করে বলুন: কী কী দিয়ে দেন (boilerplate, টেস্ট, প্রথম খসড়া, refactor), কী কখনো ভালো করে রিভিউ ছাড়া দেন না (পেমেন্ট, লগইন, sync, database পরিবর্তন), আর কীভাবে যাচাই করেন (আগে টেস্ট, analyzer, আসল ফোন)। AI এর লেখা কোডে ধরেছেন এমন একটা আসল বাগের গল্প বলুন।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>এজেন্টের PR সব টেস্ট পাস করেছে। আর কী দেখবেন?</summary><div><p>টেস্টগুলো আসল জিনিসটা যাচাই করছে কিনা (শুধু mock না), স্ক্রিনের lifecycle আর async নিরাপত্তা, dispose, লম্বা লিস্ট আর বড় ছবিতে গতি, error আর অফলাইন অবস্থা, accessibility, নতুন package, আর টাকা, লগইন বা ডেটা মোছার সাথে জড়িত যেকোনো কিছু। তারপর কম দামি একটা ফোনে চালিয়ে দেখুন।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>টিমে AI এজেন্ট নিরাপদে কীভাবে আনবেন?</summary><div><p>কম ঝুঁকির কাজ আর একটা শেয়ার করা নির্দেশনা ফাইল দিয়ে শুরু করুন। এজেন্টের PR ও মানুষের মতোই রিভিউ আর CI পার হবে, ছোট থাকবে, আর যে বাগগুলো ফাঁক গলে বেরিয়ে যায় সেগুলোর হিসাব রাখবেন। কোন অংশে মানুষ লেখক বা দ্বিতীয় রিভিউয়ার লাগবে, লিখিতভাবে একমত হন।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>কখন এজেন্ট ব্যবহার করবেন না?</summary><div><p>যখন সমস্যাটা এতটা বোঝেন না যে উত্তর বিচার করতে পারবেন, বিশেষজ্ঞ রিভিউয়ার ছাড়া নিরাপত্তা-সংবেদনশীল কোডে, আর যখন প্রেক্ষাপট বোঝাতে কোড লেখার চেয়ে বেশি সময় লাগে। আর নতুন কিছু শেখার সময়: আগে নিজে লিখুন।</p></div></details>
+    <details class="qa"><summary><span class="lvl">staff</span>কোড এখন সস্তা। তাহলে সিনিয়র ইঞ্জিনিয়ারের দাম কোথায়?</summary><div><p>বিচারবুদ্ধিতে: কী বানাতে হবে বেছে নেওয়া, আসল পরিস্থিতিতে টিকে থাকে এমন সিস্টেম ডিজাইন, ঝুঁকি আগে দেখা, দাবির পক্ষে প্রমাণ দেওয়া, আর অন্যদের, এজেন্ট সহ, ভালোভাবে কাজ করতে সাহায্য করা। আউটপুট বানানো সহজ। সঠিক, রক্ষণাবেক্ষণযোগ্য, মাপা যায় এমন ফলাফল সহজ না।</p></div></details>
+  </div>
 </section>
 
 <section class="s quiz" id="quiz">
   <div class="eyebrow">08.</div>
-  <h2>Self-check</h2>
+  <h2 lang="en">Quick quiz</h2>
+  <h2 lang="bn">ছোট্ট কুইজ</h2>
   <p class="hint" data-quiz-score>0 of 4 right so far</p>
-  <div class="q" data-answer="1"><p class="qt">An agent's method uses <code>context</code> right after an <code>await</code>. What do you ask for?</p>
-    <label><input type="radio"> Wrap it in try/catch</label>
-    <label><input type="radio"> Check <code>if (!mounted) return;</code> before using context</label>
-    <label><input type="radio"> Move it into build()</label>
-    <p class="why">The widget may be gone by the time the await finishes. Using its context then can crash or act on the wrong screen.</p></div>
-  <div class="q" data-answer="2"><p class="qt">What's the strongest part of a brief?</p>
-    <label><input type="radio"> Saying "make it clean and fast"</label>
-    <label><input type="radio"> Asking for the latest packages</label>
-    <label><input type="radio"> Clear acceptance criteria and how to verify them</label>
-    <p class="why">Criteria the agent can check turn "looks done" into "is done".</p></div>
-  <div class="q" data-answer="0"><p class="qt">A <code>FutureBuilder</code> calls <code>api.fetch()</code> directly in <code>future:</code> inside build. The problem?</p>
-    <label><input type="radio"> It starts a new request on every rebuild</label>
-    <label><input type="radio"> It never starts the request</label>
-    <label><input type="radio"> It blocks the UI thread</label>
-    <p class="why">Store the future once (for example in initState) so rebuilds reuse it.</p></div>
-  <div class="q" data-answer="1"><p class="qt">An agent "fixes" a failing test by changing the expected value. You:</p>
-    <label><input type="radio"> Accept it, since the tests pass</label>
-    <label><input type="radio"> Check whether the code or the expectation is wrong, and reject the change if it's the code</label>
-    <label><input type="radio"> Delete the test</label>
-    <p class="why">Tests encode intended behaviour. Changing them to match buggy code hides the bug.</p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">An agent's method uses <code>context</code> right after an <code>await</code>. What do you ask for?</span><span lang="bn">এজেন্টের একটা method <code>await</code> এর ঠিক পরেই <code>context</code> ব্যবহার করছে। কী চাইবেন?</span></p>
+    <label><input type="radio"> <span lang="en">Wrap it in try/catch</span><span lang="bn">try/catch দিয়ে মুড়ে দাও</span></label>
+    <label><input type="radio"> <span lang="en">Check <code>if (!mounted) return;</code> before using context</span><span lang="bn">context ব্যবহারের আগে <code>if (!mounted) return;</code> চেক করো</span></label>
+    <label><input type="radio"> <span lang="en">Move it into build()</span><span lang="bn">build() এর ভেতরে নিয়ে যাও</span></label>
+    <p class="why"><span lang="en">The screen may be gone by the time the await finishes. Using its context then can crash or act on the wrong screen.</span><span lang="bn">await শেষ হতে হতে স্ক্রিনটা হয়তো বন্ধ হয়ে গেছে। তখন তার context ব্যবহার করলে crash হতে পারে, বা ভুল স্ক্রিনে কাজ হতে পারে।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">What's the strongest part of a brief?</span><span lang="bn">Brief এর সবচেয়ে শক্তিশালী অংশ কোনটা?</span></p>
+    <label><input type="radio"> <span lang="en">"Make it clean and fast"</span><span lang="bn">"সুন্দর আর দ্রুত বানাও"</span></label>
+    <label><input type="radio"> <span lang="en">Asking for the latest packages</span><span lang="bn">সবচেয়ে নতুন package চাওয়া</span></label>
+    <label><input type="radio"> <span lang="en">A clear "done when…" and how to check it</span><span lang="bn">পরিষ্কার "কখন শেষ ধরা হবে" আর কীভাবে যাচাই হবে</span></label>
+    <p class="why"><span lang="en">Checks the agent can run turn "looks done" into "is done".</span><span lang="bn">এজেন্ট নিজে চালাতে পারে এমন চেক "শেষ মনে হচ্ছে" কে "আসলেই শেষ" বানায়।</span></p></div>
+  <div class="q" data-answer="0"><p class="qt"><span lang="en">A <code>FutureBuilder</code> calls <code>api.fetch()</code> directly in <code>future:</code> inside build. The problem?</span><span lang="bn">build এর ভেতরে একটা <code>FutureBuilder</code> সরাসরি <code>future:</code> এ <code>api.fetch()</code> ডাকছে। সমস্যা কী?</span></p>
+    <label><input type="radio"> <span lang="en">It starts a new request on every rebuild</span><span lang="bn">প্রতিবার rebuild এ নতুন রিকোয়েস্ট শুরু হয়</span></label>
+    <label><input type="radio"> <span lang="en">It never starts the request</span><span lang="bn">রিকোয়েস্ট কখনো শুরুই হয় না</span></label>
+    <label><input type="radio"> <span lang="en">It blocks the UI thread</span><span lang="bn">UI thread আটকে দেয়</span></label>
+    <p class="why"><span lang="en">Store the future once (for example in initState) so rebuilds reuse it.</span><span lang="bn">Future টা একবার রেখে দিন (যেমন initState এ), যেন rebuild এ সেটাই আবার ব্যবহার হয়।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">An agent "fixes" a failing test by changing the expected value. You:</span><span lang="bn">এজেন্ট একটা ফেইল করা টেস্ট "ঠিক" করেছে expected value বদলে দিয়ে। আপনি:</span></p>
+    <label><input type="radio"> <span lang="en">Accept it, the tests pass now</span><span lang="bn">মেনে নেবো, এখন তো টেস্ট পাস করছে</span></label>
+    <label><input type="radio"> <span lang="en">Check whether the code or the test is wrong, and reject it if it's the code</span><span lang="bn">দেখবো কোড ভুল নাকি টেস্ট, আর কোড ভুল হলে বাতিল করবো</span></label>
+    <label><input type="radio"> <span lang="en">Delete the test</span><span lang="bn">টেস্টটা মুছে দেবো</span></label>
+    <p class="why"><span lang="en">A test says how the app should behave. Changing it to match buggy code hides the bug.</span><span lang="bn">টেস্ট বলে অ্যাপ কীভাবে আচরণ করবে। বাগওয়ালা কোডের সাথে মেলাতে টেস্ট বদলালে বাগটা লুকিয়ে যায়।</span></p></div>
 </section>
 
 <div class="done-box">
-  <h3 style="margin-top:0">Finished?</h3>
-  <p>Your progress is saved in this browser only.</p>
+  <h3 style="margin-top:0"><span lang="en">You made it to the end 🎉</span><span lang="bn">শেষ পর্যন্ত চলে এসেছেন 🎉</span></h3>
+  <p><span lang="en">Your progress is saved in this browser only.</span><span lang="bn">আপনার প্রোগ্রেস শুধু এই ব্রাউজারেই সেভ থাকে।</span></p>
   <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
-  <p style="margin-top:18px">Back to <a href="../">all guides →</a></p>
+  <p style="margin-top:18px"><a href="../"><span lang="en">Back to all guides →</span><span lang="bn">সব গাইডে ফিরে যান →</span></a></p>
 </div>
 </main>
 </div>
 
-<footer class="foot"><div class="foot-in"><span>Free to learn and share · by <a href="../../">Hasibul Hasan</a></span><span>From building production apps with agentic workflows</span></div></footer>
+<footer class="foot"><div class="foot-in"><span><span lang="en">Free to learn and share</span><span lang="bn">ফ্রি, শিখুন আর শেয়ার করুন</span> · <a href="../../">Hasibul Hasan</a></span><span><span lang="en">From building real apps with AI agents</span><span lang="bn">AI এজেন্ট দিয়ে আসল অ্যাপ বানানোর অভিজ্ঞতা থেকে</span></span></div></footer>
 
 <script src="../learn.js"></script>
 <script>
 (function () {
   'use strict';
-  var store = window.LEARN.store;
+  var L = window.LEARN, T = L.T, store = L.store;
+  var bnNum = function (n) { return L.lang() === 'bn' ? String(n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(n); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var K = function () { return L.lang() === 'bn' ? 1 : 0; };
 
   /* ---------- loop ---------- */
   var loop = [
-    ['Understand', 'Read the code and the ticket yourself first. If you can\'t explain the change in two sentences, the agent can\'t either.'],
-    ['Brief', 'Goal, constraints, files involved, what not to touch, acceptance criteria and how to verify.'],
-    ['Plan', 'Ask for a plan before code. Fix the plan: it\'s ten times cheaper than fixing the diff.'],
-    ['Small diff', 'One concern per change. A 2,000-line diff gets skimmed; a 150-line diff gets reviewed.'],
-    ['Verify', 'Analyzer, tests, then the app on a real, slow device. Try the unhappy paths: offline, rotate, background, kill.'],
-    ['Review', 'Read every line as if a new teammate wrote it. Use the checklist below.'],
-    ['Teach', 'Every mistake you catch twice becomes a rule in the project\'s instructions file.']
+    [['Understand', 'Read the code and the ticket yourself first. If you can\'t explain the change in two sentences, the agent can\'t either.'], ['বুঝুন', 'আগে নিজে কোড আর টিকেটটা পড়ুন। পরিবর্তনটা দুই বাক্যে বোঝাতে না পারলে এজেন্টও পারবে না।']],
+    [['Brief', 'The goal, the rules, which files, what not to touch, and how you\'ll know it\'s done.'], ['Brief', 'লক্ষ্য, নিয়ম, কোন ফাইল, কী ছোঁয়া যাবে না, আর কীভাবে বুঝবেন কাজ শেষ।']],
+    [['Plan', 'Ask for a plan before any code. Fixing a plan is ten times cheaper than fixing a big change.'], ['প্ল্যান', 'কোডের আগে একটা প্ল্যান চান। প্ল্যান ঠিক করা বড় পরিবর্তন ঠিক করার চেয়ে দশ গুণ সস্তা।']],
+    [['Small change', 'One idea per change. A 2,000-line change gets skimmed; a 150-line change gets really read.'], ['ছোট পরিবর্তন', 'প্রতিটা পরিবর্তনে একটাই আইডিয়া। ২,০০০ লাইনের পরিবর্তন চোখ বুলিয়ে যায়; ১৫০ লাইনেরটা আসলেই পড়া হয়।']],
+    [['Check', 'Analyzer, tests, then the app on a real, slow phone. Try the unhappy paths: offline, rotate, minimise, force-close.'], ['যাচাই', 'Analyzer, টেস্ট, তারপর আসল একটা স্লো ফোনে অ্যাপ। খারাপ পরিস্থিতিগুলো চেষ্টা করুন: অফলাইন, ফোন ঘোরানো, minimise, জোর করে বন্ধ।']],
+    [['Review', 'Read every line as if a new teammate wrote it. Use the checklist below.'], ['রিভিউ', 'প্রতিটা লাইন এমনভাবে পড়ুন যেন নতুন একজন সহকর্মী লিখেছে। নিচের চেকলিস্ট ব্যবহার করুন।']],
+    [['Teach', 'Every mistake you catch twice becomes a rule in the project\'s instructions file.'], ['শেখান', 'যে ভুল দুইবার ধরলেন, সেটা প্রজেক্টের নির্দেশনা ফাইলে একটা নিয়ম হয়ে যাক।']]
   ];
   var ld = document.getElementById('loopDemo'), li = 0;
-  ld.querySelector('[data-loop]').innerHTML = loop.map(function (s, i) { return (i ? '<span class="arr">→</span>' : '') + '<span class="st" data-i="' + i + '">' + s[0] + '</span>'; }).join('') + '<span class="arr">↺</span>';
   function showLoop() {
-    ld.querySelectorAll('.st').forEach(function (e, i) { e.classList.toggle('on', i === li); });
-    ld.querySelector('[data-loop-txt]').innerHTML = '<strong>' + loop[li][0] + ':</strong> ' + loop[li][1];
-    ld.querySelector('[data-loop-i]').textContent = 'step ' + (li + 1) + ' of ' + loop.length;
+    var k = K();
+    ld.querySelector('[data-loop]').innerHTML = loop.map(function (s, i) { return (i ? '<span class="arr">→</span>' : '') + '<span class="st' + (i === li ? ' on' : '') + '" data-i="' + i + '">' + s[k][0] + '</span>'; }).join('') + '<span class="arr">↺</span>';
+    ld.querySelector('[data-loop-txt]').innerHTML = '<strong>' + loop[li][k][0] + ':</strong> ' + loop[li][k][1];
+    ld.querySelector('[data-loop-i]').textContent = T('step ' + (li + 1) + ' of ' + loop.length, bnNum(loop.length) + 'টার মধ্যে ' + bnNum(li + 1) + ' নম্বর ধাপ');
   }
   ld.addEventListener('click', function (e) { if (e.target.closest('[data-act="next"]')) { li = (li + 1) % loop.length; showLoop(); } });
   showLoop();
+  L.onLang(showLoop);
 
   /* ---------- brief builder ---------- */
   var parts = [
-    ['goal', 'The goal, in one sentence', 'Goal: let cashiers reprint the last receipt from the order screen.'],
-    ['why', 'Why it matters', 'Why: customers ask for a copy; today staff must redo the order.'],
-    ['where', 'Where in the code', 'Where: lib/orders/order_screen.dart and lib/hardware/print_queue.dart.'],
-    ['rules', 'Constraints and rules', 'Rules: reprints must NOT open the cash drawer. Use the existing PrintQueue. No new packages.'],
-    ['accept', 'Acceptance criteria', 'Done when:\n- A "Reprint" button appears on paid orders only\n- Tapping it prints the same receipt with "COPY" at the top\n- Tapping twice quickly prints once'],
-    ['verify', 'How to verify', 'Verify: add a test that a reprint sends no drawer-kick bytes; flutter analyze clean; flutter test passes.'],
-    ['out', 'What not to do', 'Out of scope: don\'t change the receipt layout or the payment flow.'],
-    ['plan', 'Ask for a plan first', 'Before writing code, reply with a short plan and the files you\'ll change.']
+    ['goal', ['The goal, in one sentence', 'লক্ষ্য, এক বাক্যে'], 'Goal: let cashiers reprint the last receipt from the order screen.'],
+    ['why', ['Why it matters', 'কেন দরকার'], 'Why: customers ask for a copy; today staff must redo the order.'],
+    ['where', ['Where in the code', 'কোডের কোথায়'], 'Where: lib/orders/order_screen.dart and lib/hardware/print_queue.dart.'],
+    ['rules', ['Rules to follow', 'যে নিয়ম মানতে হবে'], 'Rules: reprints must NOT open the cash drawer. Use the existing PrintQueue. No new packages.'],
+    ['accept', ['What "done" looks like', '"শেষ" দেখতে কেমন'], 'Done when:\n- A "Reprint" button appears on paid orders only\n- Tapping it prints the same receipt with "COPY" at the top\n- Tapping twice quickly prints once'],
+    ['verify', ['How to check it', 'কীভাবে যাচাই হবে'], 'Verify: add a test that a reprint sends no drawer-kick bytes; flutter analyze clean; flutter test passes.'],
+    ['out', ['What not to touch', 'কী ছোঁয়া যাবে না'], 'Out of scope: don\'t change the receipt layout or the payment flow.'],
+    ['plan', ['Ask for a plan first', 'আগে প্ল্যান চাওয়া'], 'Before writing code, reply with a short plan and the files you\'ll change.']
   ];
   var bd = document.getElementById('briefDemo');
   var saved = {};
   try { saved = JSON.parse(store('learn:brief') || '{}'); } catch (e) { saved = {}; }
-  bd.querySelector('[data-brief-checks]').innerHTML = parts.map(function (p) {
-    return '<label class="chk"><input type="checkbox" data-p="' + p[0] + '"' + (saved[p[0]] ? ' checked' : '') + '><span>' + p[1] + '</span></label>';
-  }).join('');
+  function briefChecks() {
+    var k = K(), on = {};
+    bd.querySelectorAll('[data-p]').forEach(function (c) { on[c.dataset.p] = c.checked; });
+    if (!bd.querySelector('[data-p]')) on = saved;
+    bd.querySelector('[data-brief-checks]').innerHTML = parts.map(function (p) {
+      return '<label class="chk"><input type="checkbox" data-p="' + p[0] + '"' + (on[p[0]] ? ' checked' : '') + '><span>' + p[1][k] + '</span></label>';
+    }).join('');
+    brief();
+  }
   function brief() {
     var on = {};
     bd.querySelectorAll('[data-p]').forEach(function (c) { on[c.dataset.p] = c.checked; });
@@ -255,98 +304,114 @@
     var n = lines.length;
     bd.querySelector('[data-brief-out]').textContent = n ? lines.join('\n\n') : 'Add a reprint button.';
     bd.querySelector('[data-meter]').style.width = (n / parts.length * 100) + '%';
-    var label = n <= 1 ? 'a wish: expect a guess' : n <= 3 ? 'vague: expect rework' : n <= 5 ? 'decent: expect questions' : n <= 7 ? 'strong' : 'excellent: an agent can deliver this';
-    bd.querySelector('[data-brief-score]').textContent = n + '/' + parts.length + ' · ' + label;
+    var label = n <= 1 ? T('just a wish: expect a guess 🤞', 'শুধু একটা ইচ্ছা: আন্দাজের জন্য তৈরি থাকুন 🤞') : n <= 3 ? T('vague: expect rework', 'ঝাপসা: আবার কাজ করতে হবে') : n <= 5 ? T('decent: expect questions', 'মোটামুটি: প্রশ্ন আসবে') : n <= 7 ? T('strong 💪', 'শক্তিশালী 💪') : T('excellent: an agent can deliver this 🎯', 'চমৎকার: এজেন্ট এটা ঠিকঠাক বানাতে পারবে 🎯');
+    bd.querySelector('[data-brief-score]').textContent = bnNum(n) + '/' + bnNum(parts.length) + ' · ' + label;
   }
-  bd.addEventListener('change', brief); brief();
+  bd.addEventListener('change', brief); briefChecks();
+  L.onLang(briefChecks);
 
   /* ---------- spot the bug ---------- */
   var rounds = [
-    { t: 'Saving a form', ask: 'This runs when the user taps Save.', bug: 4,
+    { t: ['Saving a form', 'ফর্ম সেভ করা'], ask: ['This runs when the user taps Save.', 'ইউজার Save চাপলে এটা চলে।'], bug: 4, also: [3],
       code: ['Future<void> _save() async {', '  setState(() => _saving = true);', '  await repo.save(_form);', '  setState(() => _saving = false);', '  Navigator.of(context).pop();', '}'],
-      why: 'Lines 4 and 5 run after an <code>await</code>. If the user left the screen while saving, the State is unmounted: <code>setState</code> throws and <code>context</code> may point nowhere. Add <code>if (!mounted) return;</code> right after the await. (Line 4 is risky too; we counted either.)', also: [3] },
-    { t: 'Loading a profile', ask: 'A profile screen that rebuilds when the theme or keyboard changes.', bug: 3,
+      why: ['Lines 4 and 5 run after an <code>await</code>. If the user left the screen while saving, the screen is already gone: <code>setState</code> throws and <code>context</code> may point nowhere. Add <code>if (!mounted) return;</code> right after the await. (Line 4 counts too.)', '৪ আর ৫ নম্বর লাইন চলে <code>await</code> এর পরে। সেভ হওয়ার মধ্যে ইউজার স্ক্রিন ছেড়ে গেলে স্ক্রিনটা আর নেই: <code>setState</code> error দেয়, আর <code>context</code> কোথাও না দেখাতে পারে। await এর ঠিক পরে <code>if (!mounted) return;</code> দিন। (৪ নম্বর লাইনও সঠিক ধরা হয়েছে।)'] },
+    { t: ['Loading a profile', 'প্রোফাইল লোড করা'], ask: ['A profile screen that redraws when the theme or keyboard changes.', 'একটা প্রোফাইল স্ক্রিন, থিম বা কিবোর্ড বদলালে যেটা আবার আঁকা হয়।'], bug: 3,
       code: ['@override', 'Widget build(BuildContext context) {', '  return FutureBuilder<User>(', '    future: api.fetchUser(widget.id),', '    builder: (context, snap) {', '      if (!snap.hasData) return const Spinner();', '      return ProfileView(user: snap.data!);', '    },', '  );', '}'],
-      why: 'Calling <code>api.fetchUser</code> inside build starts a new request on every rebuild: opening the keyboard can fire it again and flash the spinner. Create the future once in <code>initState</code> and pass the stored one.' },
-    { t: 'Live order updates', ask: 'A screen that listens to order changes.', bug: -1, missing: true,
+      why: ['Calling <code>api.fetchUser</code> inside build starts a new request every time the screen redraws: just opening the keyboard can fire it again and flash the spinner. Create the future once in <code>initState</code> and reuse it.', 'build এর ভেতরে <code>api.fetchUser</code> ডাকলে স্ক্রিন যতবার আঁকা হয়, ততবার নতুন রিকোয়েস্ট যায়: শুধু কিবোর্ড খুললেই আবার চলে আর spinner ঝলক দেয়। Future টা <code>initState</code> এ একবার বানিয়ে সেটাই ব্যবহার করুন।'] },
+    { t: ['Live order updates', 'লাইভ অর্ডার আপডেট'], ask: ['A screen that listens for order changes.', 'একটা স্ক্রিন, যেটা অর্ডারের পরিবর্তন শুনতে থাকে।'], accept: [3, 8],
       code: ['@override', 'void initState() {', '  super.initState();', '  _sub = orders.watch().listen((o) {', '    setState(() => _orders = o);', '  });', '}', '', '// ...the rest of the State class has no dispose()'],
-      why: 'Nothing cancels <code>_sub</code>. After the screen closes, the listener keeps running and calls <code>setState</code> on a dead State, and the screen\'s memory is never freed. Add <code>dispose()</code> with <code>_sub.cancel()</code>. Tap line 4 or the last line to count it.', accept: [3, 8] },
-    { t: 'Retrying an order', ask: 'Sending an order with retries.', bug: 2,
+      why: ['Nothing cancels <code>_sub</code>. After the screen closes, the listener keeps running, calls <code>setState</code> on a dead screen, and its memory is never freed. Add <code>dispose()</code> with <code>_sub.cancel()</code>. Line 4 or the last line both count.', '<code>_sub</code> কে কেউ বন্ধ করছে না। স্ক্রিন বন্ধ হওয়ার পরেও listener চলতে থাকে, মৃত স্ক্রিনে <code>setState</code> ডাকে, আর মেমরি কখনো ছাড়া পায় না। <code>_sub.cancel()</code> সহ একটা <code>dispose()</code> যোগ করুন। ৪ নম্বর বা শেষ লাইন, দুটোই সঠিক।'] },
+    { t: ['Retrying an order', 'অর্ডার আবার পাঠানো'], ask: ['Sending an order, with retries.', 'Retry সহ একটা অর্ডার পাঠানো।'], bug: 2,
       code: ['for (var attempt = 0; attempt < 5; attempt++) {', '  try {', '    final key = const Uuid().v4();', '    await api.postOrder(order, idempotencyKey: key);', '    return;', '  } on SocketException {', '    await Future.delayed(backoff(attempt));', '  }', '}'],
-      why: 'A new idempotency key on every attempt means the server sees five different orders. If a response was lost, the customer gets duplicates. Create the key once, with the order, outside the loop.' },
-    { t: 'Order total', ask: 'Calculating the bill.', bug: 0,
+      why: ['A brand-new key on every try means the server sees five different orders. If one reply got lost, the customer is charged twice. Make the key once, together with the order, outside the loop.', 'প্রতিবার নতুন key মানে সার্ভার দেখে পাঁচটা আলাদা অর্ডার। একটা উত্তর হারিয়ে গেলেই কাস্টমারের টাকা দুইবার কাটবে। Key টা একবারই বানান, অর্ডারের সাথে, লুপের বাইরে।'] },
+    { t: ['Order total', 'অর্ডারের মোট দাম'], ask: ['Adding up the bill.', 'বিল যোগ করা।'], bug: 0,
       code: ['double total = 0;', 'for (final line in cart.lines) {', '  total += line.price * line.qty;', '}', 'return total.toStringAsFixed(2);'],
-      why: 'Money in <code>double</code> collects rounding errors (<code>0.1 + 0.2</code> isn\'t exactly <code>0.3</code>), so totals can be off by a paisa and fail to match the server. Use integers in the smallest unit.' },
-    { t: 'Order history', ask: 'A history screen that can have thousands of orders.', bug: 3,
+      why: ['Money in <code>double</code> collects tiny rounding errors (<code>0.1 + 0.2</code> isn\'t exactly <code>0.3</code>), so totals can be off by a paisa and not match the server. Use whole numbers in the smallest unit.', '<code>double</code> এ টাকা রাখলে ছোট ছোট rounding ভুল জমে (<code>0.1 + 0.2</code> ঠিক <code>0.3</code> হয় না), ফলে মোট এক পয়সা এদিক-ওদিক হয়ে সার্ভারের সাথে মেলে না। সবচেয়ে ছোট এককে পূর্ণসংখ্যা ব্যবহার করুন।'] },
+    { t: ['Order history', 'অর্ডারের ইতিহাস'], ask: ['A history screen that can have thousands of orders.', 'একটা ইতিহাস স্ক্রিন, যেখানে হাজারো অর্ডার থাকতে পারে।'], bug: 3,
       code: ['return SingleChildScrollView(', '  child: Column(children: [', '    const Header(),', '    ListView(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),', '      children: orders.map((o) => OrderTile(o)).toList()),', '  ]),', ');'],
-      why: 'A shrink-wrapped list inside a scroll view builds every tile at once, so 5,000 orders means 5,000 widgets and a frozen, memory-hungry screen. Use a <code>CustomScrollView</code> with <code>SliverList</code>, or <code>ListView.builder</code> with the header as its first item.' }
+      why: ['A shrink-wrapped list inside a scroll view builds every row at once: 5,000 orders means 5,000 widgets and a frozen, memory-hungry screen. Use a <code>CustomScrollView</code> with <code>SliverList</code>, or <code>ListView.builder</code> with the header as its first item.', 'Scroll view এর ভেতরে shrinkWrap করা লিস্ট সব row একসাথে বানায়: ৫,০০০ অর্ডার মানে ৫,০০০ widget, আর একটা জমে যাওয়া, মেমরিখেকো স্ক্রিন। <code>SliverList</code> সহ <code>CustomScrollView</code>, অথবা header কে প্রথম আইটেম করে <code>ListView.builder</code> ব্যবহার করুন।'] }
   ];
-  var gd = document.getElementById('gameDemo'), gi = 0, results = [];
+  var gd = document.getElementById('gameDemo'), gi = 0, results = [], picked = null, done = false;
   function dots() { gd.querySelector('[data-dots]').innerHTML = rounds.map(function (r, i) { return '<i class="' + (results[i] === true ? 'ok' : results[i] === false ? 'no' : i === gi ? 'cur' : '') + '"></i>'; }).join(''); }
+  function scoreLine() { var s = results.filter(Boolean).length; gd.querySelector('[data-g-score]').textContent = results.length ? T(s + ' caught so far', 'এ পর্যন্ত ধরেছেন ' + bnNum(s) + 'টা') : ''; }
   function round() {
-    var r = rounds[gi];
-    gd.querySelector('[data-g-title]').textContent = 'snippet ' + (gi + 1) + ' of ' + rounds.length + ': ' + r.t;
-    gd.querySelector('[data-g-ask]').textContent = r.ask + ' Which line would you flag?';
+    if (done) return finish();
+    var r = rounds[gi], k = K();
+    gd.querySelector('[data-g-title]').textContent = T('snippet ' + (gi + 1) + ' of ' + rounds.length + ': ', bnNum(rounds.length) + 'টার মধ্যে ' + bnNum(gi + 1) + ' নম্বর: ') + r.t[k];
+    gd.querySelector('[data-g-ask]').textContent = r.ask[k] + T(' Which line would you flag?', ' কোন লাইনটা ধরবেন?');
     gd.querySelector('[data-snip]').innerHTML = r.code.map(function (l, i) { return '<button type="button" data-line="' + i + '" data-n="' + (i + 1) + '">' + esc(l || ' ') + '</button>'; }).join('');
     gd.querySelector('[data-verdict]').innerHTML = '';
     gd.querySelector('[data-act="gnext"]').hidden = true;
-    dots();
+    if (picked !== null) reveal(picked);
+    dots(); scoreLine();
   }
-  gd.addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.act === 'gnext') { gi++; if (gi < rounds.length) round(); else finish(); return; }
-    if (b.dataset.line === undefined) return;
-    var r = rounds[gi], pick = Number(b.dataset.line);
-    var good = r.accept ? r.accept.indexOf(pick) >= 0 : (pick === r.bug || (r.also && r.also.indexOf(pick) >= 0));
-    results[gi] = good;
+  function reveal(pick) {
+    var r = rounds[gi], k = K();
+    var good = results[gi];
     var btns = gd.querySelectorAll('[data-line]');
     btns.forEach(function (x) { x.disabled = true; });
     var mark = r.accept ? r.accept : [r.bug].concat(r.also || []);
     mark.forEach(function (m) { if (btns[m]) btns[m].classList.add('hit'); });
-    if (!good) b.classList.add('miss');
-    gd.querySelector('[data-verdict]').innerHTML = '<div class="verdict"><b>' + (good ? 'Caught it.' : 'This one slips past a lot of reviewers.') + '</b> ' + r.why + '</div>';
+    if (!good && btns[pick]) btns[pick].classList.add('miss');
+    var cheersOk = [T('Caught it! 🎯', 'ধরে ফেলেছেন! 🎯'), T('Sharp eyes! 👀', 'চোখ তো খুব তীক্ষ্ণ! 👀'), T('Senior move. ✓', 'একদম সিনিয়রের মতো। ✓')];
+    var head = good ? cheersOk[gi % 3] : T('This one slips past a lot of reviewers.', 'এটা অনেক রিভিউয়ারের চোখ এড়িয়ে যায়।');
+    gd.querySelector('[data-verdict]').innerHTML = '<div class="verdict"><b>' + head + '</b> ' + r.why[k] + '</div>';
     var nx = gd.querySelector('[data-act="gnext"]');
-    nx.hidden = false; nx.textContent = gi < rounds.length - 1 ? 'Next snippet →' : 'See my score →';
-    var score = results.filter(Boolean).length;
-    gd.querySelector('[data-g-score]').textContent = score + ' caught so far';
-    dots();
+    nx.hidden = false; nx.textContent = gi < rounds.length - 1 ? T('Next snippet →', 'পরের কোড →') : T('See my score →', 'আমার স্কোর দেখি →');
+  }
+  gd.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.act === 'gnext') { gi++; picked = null; if (gi < rounds.length) round(); else { done = true; finish(); } return; }
+    if (b.dataset.act === 'again') { gi = 0; results = []; picked = null; done = false; round(); return; }
+    if (b.dataset.line === undefined) return;
+    var r = rounds[gi], pick = Number(b.dataset.line);
+    results[gi] = r.accept ? r.accept.indexOf(pick) >= 0 : (pick === r.bug || (r.also && r.also.indexOf(pick) >= 0));
+    picked = pick;
+    reveal(pick); scoreLine(); dots();
   });
   function finish() {
     var score = results.filter(Boolean).length;
-    var msg = score === rounds.length ? 'Every bug caught. You review like a senior.' : score >= 4 ? 'Sharp eyes. Read the ones you missed once more.' : 'These are the exact bugs agents make. Read the explanations and play again tomorrow.';
-    gd.querySelector('[data-g-title]').textContent = 'your score: ' + score + ' of ' + rounds.length;
+    var msg = score === rounds.length ? T('Every bug caught. You review like a senior. 🏆', 'সব বাগ ধরেছেন। আপনি সিনিয়রের মতো রিভিউ করেন। 🏆') : score >= 4 ? T('Sharp eyes. Read the ones you missed once more.', 'চোখ তীক্ষ্ণ। যেগুলো মিস হয়েছে, আরেকবার পড়ে নিন।') : T('These are exactly the bugs agents make. Read the explanations and play again tomorrow.', 'এগুলোই ঠিক সেই বাগ, যা এজেন্ট বানায়। ব্যাখ্যাগুলো পড়ুন, আর কাল আবার খেলুন।');
+    gd.querySelector('[data-g-title]').textContent = T('your score: ' + score + ' of ' + rounds.length, 'আপনার স্কোর: ' + bnNum(rounds.length) + 'টার মধ্যে ' + bnNum(score) + 'টা');
     gd.querySelector('[data-g-ask]').textContent = msg;
     gd.querySelector('[data-snip]').innerHTML = '';
     gd.querySelector('[data-verdict]').innerHTML = '';
     var nx = gd.querySelector('[data-act="gnext"]');
     nx.hidden = true;
+    var old = gd.querySelector('[data-act="again"]'); if (old) old.remove();
     var again = document.createElement('button');
-    again.className = 'b pri'; again.type = 'button'; again.textContent = 'Play again';
-    again.addEventListener('click', function () { gi = 0; results = []; again.remove(); gd.querySelector('[data-g-score]').textContent = ''; round(); });
+    again.className = 'b pri'; again.type = 'button'; again.dataset.act = 'again'; again.textContent = T('Play again', 'আবার খেলি');
     nx.after(again);
-    gi = rounds.length; dots();
+    if (score === rounds.length && L.confetti) L.confetti(gd);
+    gi = rounds.length; dots(); gd.querySelector('[data-g-score]').textContent = '';
   }
   round();
+  L.onLang(function () { var a = gd.querySelector('[data-act="again"]'); if (a) a.remove(); if (done) finish(); else round(); });
 
   /* ---------- review checklist ---------- */
   var checks = [
-    'After every await in a State method, is mounted checked before using context or setState?',
-    'Is every controller, subscription, timer and animation disposed?',
-    'Is anything expensive (requests, parsing, big objects) created inside build()?',
-    'Do long lists use builder or sliver lists, and are images decoded at display size?',
-    'What happens offline, on a timeout, and when the server returns an error?',
-    'Are retries safe: idempotency keys made once, with the intent?',
-    'Money and weights in integers, dates and times in the right time zone?',
-    'New permissions declared for each platform, and asked for at the right moment?',
-    'Tap targets at least 48 dp, labels for screen readers, text that scales?',
-    'Any new package or API checked against its real docs and version?',
-    'Do the tests check real behaviour, not just that a mock was called?',
-    'Would I be able to explain every line of this diff to a teammate?'
+    ['After every await in a State method, is mounted checked before using context or setState?', 'State method এ প্রতিটা await এর পরে, context বা setState ব্যবহারের আগে mounted চেক করা আছে?'],
+    ['Is every controller, subscription, timer and animation disposed?', 'প্রতিটা controller, subscription, timer আর animation dispose করা হয়েছে?'],
+    ['Is anything expensive (requests, parsing, big objects) created inside build()?', 'build() এর ভেতরে ভারী কিছু (রিকোয়েস্ট, parsing, বড় object) বানানো হচ্ছে?'],
+    ['Do long lists use builder or sliver lists, and are images decoded at display size?', 'লম্বা লিস্টে builder বা sliver ব্যবহার হয়েছে, আর ছবি দেখানোর মাপেই decode হচ্ছে?'],
+    ['What happens offline, on a timeout, and when the server returns an error?', 'অফলাইনে, timeout এ, আর সার্ভার error দিলে কী হয়?'],
+    ['Are retries safe: duplicate-guard keys made once, with the order?', 'Retry নিরাপদ তো: duplicate-guard key একবারই, অর্ডারের সাথে বানানো?'],
+    ['Money and weights in whole numbers, dates in the right time zone?', 'টাকা আর ওজন পূর্ণসংখ্যায়, তারিখ ঠিক time zone এ?'],
+    ['New permissions declared for each platform, and asked for at the right moment?', 'নতুন permission প্রতিটা প্ল্যাটফর্মে ঘোষণা করা, আর ঠিক সময়ে চাওয়া হচ্ছে?'],
+    ['Tap targets at least 48 dp, labels for screen readers, text that scales?', 'ট্যাপ করার জায়গা অন্তত 48 dp, screen reader এর জন্য label, আর টেক্সট বড় করা যায়?'],
+    ['Any new package or API checked against its real docs and version?', 'নতুন package বা API তার আসল docs আর ভার্সনের সাথে মিলিয়ে দেখা হয়েছে?'],
+    ['Do the tests check real behaviour, not just that a mock was called?', 'টেস্টগুলো আসল আচরণ যাচাই করছে, শুধু mock ডাকা হয়েছে কিনা সেটা না?'],
+    ['Could I explain every line of this change to a teammate?', 'এই পরিবর্তনের প্রতিটা লাইন কি একজন সহকর্মীকে বুঝিয়ে বলতে পারবো?']
   ];
   var rv = document.querySelector('[data-review]');
-  rv.innerHTML = checks.map(function (c, i) { return '<label class="chk"><input type="checkbox" data-c="' + i + '"' + (store('learn:rv:' + i) === '1' ? ' checked' : '') + '><span>' + esc(c) + '</span></label>'; }).join('');
+  function reviewHtml() {
+    var k = K();
+    rv.innerHTML = checks.map(function (c, i) { return '<label class="chk"><input type="checkbox" data-c="' + i + '"' + (store('learn:rv:' + i) === '1' ? ' checked' : '') + '><span>' + esc(c[k]) + '</span></label>'; }).join('');
+  }
   rv.addEventListener('change', function (e) { store('learn:rv:' + e.target.dataset.c, e.target.checked ? '1' : '0'); });
+  reviewHtml();
+  L.onLang(reviewHtml);
 })();
 </script>
 </body>

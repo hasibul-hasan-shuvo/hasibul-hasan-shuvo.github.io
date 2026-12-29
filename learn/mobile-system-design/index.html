@@ -4,28 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mobile system design interviews · Free guide by Hasibul Hasan</title>
-<meta name="description" content="A step-by-step method for mobile system design interviews, with a full worked design of a chat app client, live demos of pagination, image memory and real-time choices, model answers and a quiz.">
+<meta name="description" content="A simple, step-by-step way to answer mobile system design interviews, with a full worked chat app design and live demos of pagination, real-time choices and image memory. In English and Bangla.">
 <meta property="og:title" content="Mobile system design interviews">
-<meta property="og:description" content="A 45-minute method, a full worked design, and demos that show why offset pagination and full-size images break apps. Free guide.">
+<meta property="og:description" content="A 45-minute game plan, one full worked design, and demos that show why some apps break. Free, in English and Bangla.">
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#0B1118">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../learn.css">
 <style>
-.timeline45 { display: flex; height: 44px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-2); margin: 10px 0; }
+.timeline45 { display: flex; height: 48px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-2); margin: 10px 0; }
 .timeline45 button { border: 0; border-right: 1px solid #0007; color: #06140D; font: 600 12px var(--mono); cursor: pointer; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; transition: filter .2s; min-height: 44px; }
+html[data-lang="bn"] .timeline45 button { font-family: 'Hind Siliguri', var(--mono); font-size: 13px; }
 .timeline45 button[aria-pressed="false"] { filter: saturate(.35) brightness(.6); }
 .phase-card { background: #0E1621; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; animation: pop .25s ease-out; }
-.phase-card h4 { margin: 0 0 6px; font: 600 16px var(--display); color: var(--ink); }
-.phase-card p { margin: 6px 0; font-size: 15px; }
+.phase-card h4 { margin: 0 0 6px; font: 600 17px var(--display); color: var(--ink); }
+html[data-lang="bn"] .phase-card h4 { font-family: 'Hind Siliguri', sans-serif; }
+.phase-card p { margin: 6px 0; font-size: 15.5px; }
 .feed { display: flex; flex-direction: column; gap: 6px; }
 .post { font: 12.5px var(--mono); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-2); background: #15202C; animation: pop .25s ease-out; }
-.post.new { border-color: var(--blue); color: #9DB8FF; }
-.post.dupe { border-color: var(--red); color: #FFB4B4; background: #2A1A1E; }
-.post.miss { border-style: dashed; color: var(--sub); }
+html[data-lang="bn"] .post { font-family: 'Hind Siliguri', var(--mono); font-size: 13.5px; }
+.post.new { border-color: #7DD3FC; color: #BAE6FD; }
+.post.dupe { border-color: var(--red); color: #FECACA; background: #2A1A1E; }
 .arch text { font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: #C7D2DD; }
 .arch .box { fill: #132030; stroke: #2B3A4B; }
 .arch .box.acc { stroke: #6EE7B7; }
@@ -34,6 +36,7 @@
 .mem-bar { height: 26px; border-radius: 8px; background: linear-gradient(90deg, var(--accent), #3FBF8F); transition: width .4s cubic-bezier(.2,.7,.2,1); min-width: 2px; }
 .mem-bar.big { background: linear-gradient(90deg, #F8A1A1, #D97777); }
 .reco { font: 600 20px var(--display); color: var(--accent); margin: 8px 0 2px; animation: pop .25s ease-out; }
+html[data-lang="bn"] .reco { font-family: 'Hind Siliguri', sans-serif; }
 </style>
 </head>
 <body data-guide="mobile-system-design">
@@ -41,55 +44,71 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
-    <nav aria-label="Site"><a href="../">all guides</a><a href="../../">portfolio</a></nav>
+    <div class="top-r"><nav aria-label="Site"><a href="../"><span lang="en">all guides</span><span lang="bn">সব গাইড</span></a><a href="../../"><span lang="en">portfolio</span><span lang="bn">পোর্টফোলিও</span></a></nav><button class="lang-btn" type="button" data-lang-btn>বাংলা</button></div>
   </div>
   <div class="progress-bar" aria-hidden="true"></div>
 </header>
 
 <div class="page">
 <aside class="toc" aria-label="On this page">
-  <p class="toc-h">// on this page</p>
+  <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
   <ol>
-    <li><a href="#graded">What's being graded</a></li>
-    <li><a href="#method">The 45-minute method</a></li>
-    <li><a href="#example">Worked design: chat app</a></li>
-    <li><a href="#paging">Pagination, live</a></li>
-    <li><a href="#realtime">Real-time choices</a></li>
-    <li><a href="#images">Images and memory</a></li>
-    <li><a href="#mistakes">Mistakes that sink you</a></li>
-    <li><a href="#interview">Practice questions</a></li>
-    <li><a href="#quiz">Self-check</a></li>
+    <li><a href="#graded"><span lang="en">What they're really checking</span><span lang="bn">আসলে কী দেখা হয়</span></a></li>
+    <li><a href="#method"><span lang="en">The 45-minute game plan</span><span lang="bn">৪৫ মিনিটের প্ল্যান</span></a></li>
+    <li><a href="#example"><span lang="en">Worked design: a chat app</span><span lang="bn">উদাহরণ: চ্যাট অ্যাপ</span></a></li>
+    <li><a href="#paging"><span lang="en">Why feeds show posts twice</span><span lang="bn">পোস্ট কেন দুইবার দেখায়</span></a></li>
+    <li><a href="#realtime"><span lang="en">Live updates: which pipe?</span><span lang="bn">লাইভ আপডেট: কোন পথে?</span></a></li>
+    <li><a href="#images"><span lang="en">The hidden memory cost of photos</span><span lang="bn">ছবির লুকানো মেমোরি খরচ</span></a></li>
+    <li><a href="#mistakes"><span lang="en">Mistakes that sink you</span><span lang="bn">যে ভুলে ডুবে যাবেন</span></a></li>
+    <li><a href="#interview"><span lang="en">Practice questions</span><span lang="bn">প্র্যাকটিস প্রশ্ন</span></a></li>
+    <li><a href="#quiz"><span lang="en">Quick quiz</span><span lang="bn">ছোট্ট কুইজ</span></a></li>
   </ol>
 </aside>
 
 <main id="main">
 <div class="hero-g">
   <div class="crumb"><a href="../">learn</a> / mobile-system-design</div>
-  <h1>Mobile system design interviews</h1>
-  <p class="lead">Most system design material is written for backend engineers. Mobile interviews ask something different: how the app behaves on a slow network, a small battery, a killed process and an old phone. Here is a method for the 45 minutes, one complete worked design, and demos of the trade-offs interviewers love to probe.</p>
-  <div class="meta-row"><span class="chip g">senior → staff</span><span class="chip">about 40 min</span><span class="chip">4 live demos</span><span class="chip">any mobile stack</span></div>
+  <h1 lang="en">"Design WhatsApp." You have 45 minutes. Where do you even start?</h1>
+  <h1 lang="bn">"WhatsApp ডিজাইন করুন।" হাতে ৪৫ মিনিট। শুরুটা করবেন কোথা থেকে?</h1>
+  <p class="lead" lang="en">Most system design guides are written for backend engineers. Mobile interviews ask something different: what happens on a slow network, a dying battery, a phone that kills your app, and a 3-year-old Android. Here's a simple game plan, one full worked answer, and demos of the traps interviewers love.</p>
+  <p class="lead" lang="bn">বেশিরভাগ system design গাইড ব্যাকএন্ড ইঞ্জিনিয়ারদের জন্য লেখা। মোবাইল ইন্টারভিউতে প্রশ্ন একটু আলাদা: স্লো নেটে কী হবে, ব্যাটারি শেষ হলে কী হবে, ফোন যখন আপনার অ্যাপ মেরে ফেলে তখন কী হবে, আর ৩ বছরের পুরনো Android এ কেমন চলবে। এখানে আছে একটা সহজ প্ল্যান, একটা পুরো উদাহরণ, আর ইন্টারভিউয়াররা যে ফাঁদগুলো পছন্দ করেন সেগুলোর ডেমো।</p>
+  <div class="meta-row"><span class="chip g"><span lang="en">mid → staff</span><span lang="bn">মিড → স্টাফ লেভেল</span></span><span class="chip"><span lang="en">about 35 min</span><span lang="bn">প্রায় ৩৫ মিনিট</span></span><span class="chip"><span lang="en">4 live demos</span><span lang="bn">৪টা লাইভ ডেমো</span></span><span class="chip"><span lang="en">any mobile stack</span><span lang="bn">যেকোনো মোবাইল stack</span></span></div>
 </div>
 
 <section class="s" id="graded">
   <div class="eyebrow">01.</div>
-  <h2>What's actually being graded</h2>
-  <p>There's no single right design. The interviewer is collecting evidence on a few questions:</p>
-  <ul>
-    <li><strong>Do you clarify before you build?</strong> Scope, users, scale, offline needs.</li>
-    <li><strong>Can you structure the client?</strong> Layers, data flow, where state lives.</li>
-    <li><strong>Do you know the mobile constraints?</strong> Network, battery, memory, background limits, app updates you can't force.</li>
-    <li><strong>Do you name trade-offs?</strong> "I chose X, which costs Y, and I'd revisit it if Z."</li>
-    <li><strong>Can you go deep on one part?</strong> They'll pick something and keep asking "and then what?"</li>
+  <h2 lang="en">What they're really checking</h2>
+  <h2 lang="bn">আসলে কী দেখা হয়</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Imagine you're hired to design a house. A good architect doesn't start drawing walls. They ask: how many people live here? Do they work from home? Is it hot or rainy? The interviewer is watching whether you ask those questions too.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ধরুন আপনাকে একটা বাড়ি ডিজাইন করতে ডাকা হলো। ভালো আর্কিটেক্ট সাথে সাথে দেয়াল আঁকা শুরু করেন না। আগে জিজ্ঞেস করেন: কয়জন থাকবে? কেউ কি বাসা থেকে কাজ করে? এলাকাটা গরম না বৃষ্টির? ইন্টারভিউয়ার দেখছেন আপনিও এই প্রশ্নগুলো করেন কিনা।</p></div>
+  <p lang="en">There's no single right answer. The interviewer is quietly collecting evidence on five things:</p>
+  <p lang="bn">এখানে একটাই সঠিক উত্তর বলে কিছু নেই। ইন্টারভিউয়ার চুপচাপ পাঁচটা জিনিসের প্রমাণ জমাচ্ছেন:</p>
+  <ul lang="en">
+    <li><strong>Do you ask before you build?</strong> Who uses it, how big, does it work offline.</li>
+    <li><strong>Can you organise the app?</strong> Clear layers, and where data lives.</li>
+    <li><strong>Do you know phones?</strong> Bad networks, battery, memory, background limits, users who never update.</li>
+    <li><strong>Do you explain trade-offs?</strong> "I picked X. It costs Y. I'd change it if Z."</li>
+    <li><strong>Can you go deep?</strong> They'll pick one part and keep asking "and then what?"</li>
   </ul>
-  <div class="insight"><p>Saying a trade-off out loud is worth more than picking the "best" option silently. "I'll use cursor pagination because the feed changes while people scroll; offset would show duplicates" earns more credit than the same choice without the reason.</p></div>
+  <ul lang="bn">
+    <li><strong>বানানোর আগে প্রশ্ন করেন কিনা?</strong> কারা ব্যবহার করবে, কত বড়, অফলাইনে চলবে কিনা।</li>
+    <li><strong>অ্যাপটা গুছিয়ে সাজাতে পারেন কিনা?</strong> পরিষ্কার layer, আর ডেটা কোথায় থাকবে।</li>
+    <li><strong>ফোনের বাস্তবতা জানেন কিনা?</strong> খারাপ নেট, ব্যাটারি, মেমোরি, background এর সীমা, যে ইউজার কখনো আপডেট করে না।</li>
+    <li><strong>Trade-off বোঝাতে পারেন কিনা?</strong> "আমি X নিলাম। এর খরচ Y। Z হলে বদলাবো।"</li>
+    <li><strong>গভীরে যেতে পারেন কিনা?</strong> একটা অংশ ধরে বারবার জিজ্ঞেস করবেন "তারপর কী?"</li>
+  </ul>
+  <div class="insight" lang="en"><p>Saying a trade-off out loud earns more than silently picking the "best" option. "I'll use cursor pagination because the feed changes while people scroll" beats the same choice with no reason.</p></div>
+  <div class="insight" lang="bn"><p>চুপচাপ "সেরা" অপশন বেছে নেওয়ার চেয়ে trade-off টা মুখে বলা বেশি নম্বর আনে। "আমি cursor pagination নেবো, কারণ মানুষ স্ক্রল করার সময়েই ফিড বদলায়", এটা কারণ ছাড়া একই সিদ্ধান্তের চেয়ে অনেক ভালো।</p></div>
 </section>
 
 <section class="s" id="method">
   <div class="eyebrow">02.</div>
-  <h2>The 45-minute method</h2>
-  <p>Tap a phase to see what to do and say in it.</p>
+  <h2 lang="en">The 45-minute game plan</h2>
+  <h2 lang="bn">৪৫ মিনিটের গেম প্ল্যান</h2>
+  <p lang="en">Tap each block to see what to do, and the kind of sentence to say.</p>
+  <p lang="bn">প্রতিটা ব্লকে ট্যাপ করে দেখুন কী করতে হবে, আর কী ধরনের কথা বলবেন।</p>
   <div class="demo" id="methodDemo">
-    <div class="demo-h"><span class="live">a 45-minute interview, to scale</span><span data-phase-time></span></div>
+    <div class="demo-h"><span class="live"><span lang="en">a 45-minute interview, to scale</span><span lang="bn">৪৫ মিনিটের ইন্টারভিউ, মাপমতো</span></span><span data-phase-time></span></div>
     <div class="timeline45" role="group" aria-label="Interview phases" data-tl></div>
     <div data-phase></div>
   </div>
@@ -97,95 +116,126 @@
 
 <section class="s" id="example">
   <div class="eyebrow">03.</div>
-  <h2>Worked design: the client of a chat app</h2>
-  <p class="hint">Prompt: "Design the mobile app for a messaging product like WhatsApp or Messenger."</p>
+  <h2 lang="en">Worked design: the mobile app for a chat product</h2>
+  <h2 lang="bn">পুরো উদাহরণ: একটা চ্যাট অ্যাপের মোবাইল অংশ</h2>
+  <p class="hint"><span lang="en">The prompt: "Design the mobile app for a messaging product like WhatsApp."</span><span lang="bn">প্রশ্ন: "WhatsApp এর মতো একটা মেসেজিং অ্যাপের মোবাইল অংশ ডিজাইন করুন।"</span></p>
 
-  <h3>1. Requirements (5 minutes, out loud)</h3>
+  <h3 lang="en">Step 1. Agree what you're building (5 minutes, out loud)</h3>
+  <h3 lang="bn">ধাপ ১. কী বানাচ্ছেন সেটা ঠিক করুন (৫ মিনিট, মুখে বলে)</h3>
   <div class="cols">
-    <div class="pane"><h4><span>functional</span></h4>
-      <ul style="margin:0;padding-left:18px;font-size:15px"><li>1:1 and group chats</li><li>Send text and images</li><li>Sent, delivered and read ticks</li><li>Message history with scrolling</li><li>Push notifications</li></ul></div>
-    <div class="pane"><h4><span>non-functional</span></h4>
-      <ul style="margin:0;padding-left:18px;font-size:15px"><li>Feels instant: messages appear on send</li><li>Works offline; sends later</li><li>Never loses or duplicates a message</li><li>Light on battery and data</li><li>Smooth on a 3-year-old Android</li></ul></div>
-    <div class="pane"><h4><span>out of scope (say so)</span></h4>
-      <ul style="margin:0;padding-left:18px;font-size:15px"><li>Voice and video calls</li><li>The server's internals</li><li>End-to-end encryption details (mention it, then park it)</li></ul></div>
+    <div class="pane"><h4><span><span lang="en">must do</span><span lang="bn">যা করতেই হবে</span></span></h4>
+      <ul style="margin:0;padding-left:18px;font-size:15px" lang="en"><li>1:1 and group chats</li><li>Text and photos</li><li>Sent, delivered, read ticks</li><li>Scroll back through history</li><li>Notifications</li></ul>
+      <ul style="margin:0;padding-left:18px;font-size:15px" lang="bn"><li>১:১ আর গ্রুপ চ্যাট</li><li>লেখা আর ছবি</li><li>sent, delivered, read টিক</li><li>পুরনো মেসেজ স্ক্রল করে দেখা</li><li>নোটিফিকেশন</li></ul></div>
+    <div class="pane"><h4><span><span lang="en">must feel</span><span lang="bn">যেমন লাগতেই হবে</span></span></h4>
+      <ul style="margin:0;padding-left:18px;font-size:15px" lang="en"><li>Instant: message shows the moment you send</li><li>Works offline, sends later</li><li>Never loses or doubles a message</li><li>Easy on battery and data</li><li>Smooth on an old Android</li></ul>
+      <ul style="margin:0;padding-left:18px;font-size:15px" lang="bn"><li>সাথে সাথে: পাঠানোর মুহূর্তেই মেসেজ দেখাবে</li><li>অফলাইনে চলবে, পরে পাঠাবে</li><li>মেসেজ কখনো হারাবে না বা দুইবার যাবে না</li><li>ব্যাটারি আর ডেটা কম খরচ</li><li>পুরনো Android এও স্মুথ</li></ul></div>
+    <div class="pane"><h4><span><span lang="en">not today (say so)</span><span lang="bn">আজ না (বলে দিন)</span></span></h4>
+      <ul style="margin:0;padding-left:18px;font-size:15px" lang="en"><li>Voice and video calls</li><li>How the server works inside</li><li>Encryption details (mention, then park)</li></ul>
+      <ul style="margin:0;padding-left:18px;font-size:15px" lang="bn"><li>ভয়েস আর ভিডিও কল</li><li>সার্ভারের ভেতরের কাজ</li><li>Encryption এর খুঁটিনাটি (উল্লেখ করুন, তারপর রেখে দিন)</li></ul></div>
   </div>
 
-  <h3>2. Client architecture</h3>
-  <p>The UI only ever reads from the local database. The network layer writes into it. That single rule makes offline, instant sends and history all fall out naturally.</p>
-  <svg class="arch" viewBox="0 0 760 330" role="img" aria-label="Architecture: UI reads from a view model, which observes a repository backed by a local database. A sync engine connects the database to the server over WebSocket and REST. Push notifications wake the sync engine.">
-    <rect class="box acc" x="20" y="30" width="150" height="54" rx="10"/><text x="95" y="62" text-anchor="middle">UI (screens)</text>
+  <h3 lang="en">Step 2. Draw the app's insides</h3>
+  <h3 lang="bn">ধাপ ২. অ্যাপের ভেতরটা আঁকুন</h3>
+  <p lang="en">The golden rule: <strong>the screen only ever reads from the phone's own database.</strong> The network just fills that database. That one rule gives you offline, instant sends and history for free.</p>
+  <p lang="bn">সোনালি নিয়ম: <strong>স্ক্রিন শুধু ফোনের নিজের database থেকেই পড়বে।</strong> নেটওয়ার্ক শুধু ওই database ভরে দেয়। এই একটা নিয়মেই অফলাইন, সাথে সাথে পাঠানো আর হিস্টরি ফ্রিতে পেয়ে যান।</p>
+  <svg class="arch" viewBox="0 0 760 330" role="img" aria-label="Architecture: screens read from a view model, which watches a repository backed by a local database. A sync engine connects the database to the server. Push notifications wake the sync engine.">
+    <rect class="box acc" x="20" y="30" width="150" height="54" rx="10"/><text x="95" y="62" text-anchor="middle">screens (UI)</text>
     <rect class="box" x="20" y="138" width="150" height="54" rx="10"/><text x="95" y="170" text-anchor="middle">view model</text>
     <rect class="box" x="230" y="138" width="160" height="54" rx="10"/><text x="310" y="170" text-anchor="middle">repository</text>
-    <rect class="box acc" x="230" y="252" width="160" height="54" rx="10"/><text x="310" y="276" text-anchor="middle">local database</text><text x="310" y="293" text-anchor="middle" style="fill:#8796A7;font-size:10.5px">messages + outbox</text>
+    <rect class="box acc" x="230" y="252" width="160" height="54" rx="10"/><text x="310" y="276" text-anchor="middle">phone database</text><text x="310" y="293" text-anchor="middle" style="fill:#8796A7;font-size:10.5px">messages + outbox</text>
     <rect class="box" x="450" y="138" width="150" height="54" rx="10"/><text x="525" y="170" text-anchor="middle">sync engine</text>
     <rect class="box" x="640" y="40" width="104" height="54" rx="10"/><text x="692" y="64" text-anchor="middle">server</text><text x="692" y="81" text-anchor="middle" style="fill:#8796A7;font-size:10.5px">REST + WS</text>
-    <rect class="box" x="640" y="240" width="104" height="54" rx="10"/><text x="692" y="271" text-anchor="middle">push (FCM/APNs)</text>
+    <rect class="box" x="640" y="240" width="104" height="54" rx="10"/><text x="692" y="271" text-anchor="middle">push</text>
     <path class="flow" d="M95 84 V138"/>
     <path class="flow" d="M170 165 H230"/>
     <path class="flow" d="M310 192 V252"/>
     <path class="flow b" d="M390 279 H420 V165 H450"/>
     <path class="flow b" d="M600 150 C620 120 630 100 640 80"/>
     <path class="flow a" d="M640 267 C620 230 610 200 600 182"/>
-    <text x="250" y="122" style="fill:#6EE7B7;font-size:10.5px">observe (stream)</text>
-    <text x="440" y="300" style="fill:#7DD3FC;font-size:10.5px">drain outbox / apply changes</text>
+    <text x="250" y="122" style="fill:#6EE7B7;font-size:10.5px">watch for changes</text>
+    <text x="430" y="310" style="fill:#7DD3FC;font-size:10.5px">send outbox / save new messages</text>
     <text x="600" y="222" style="fill:#F9C784;font-size:10.5px">wake up</text>
   </svg>
 
-  <h3>3. Data model on the device</h3>
-  <figure class="code"><figcaption>local tables</figcaption><pre><code>conversation(id, title, last_message_preview, unread_count, updated_seq)
+  <h3 lang="en">Step 3. What the phone stores</h3>
+  <h3 lang="bn">ধাপ ৩. ফোন কী কী রাখবে</h3>
+  <figure class="code"><figcaption>tables on the phone</figcaption><pre><code>conversation(id, title, last_message_preview, unread_count, updated_seq)
 
 message(
-  client_id   TEXT PRIMARY KEY,   -- made on the phone: also the idempotency key
+  client_id   TEXT PRIMARY KEY,   -- made on the phone, also the duplicate guard
   server_id   TEXT NULL,          -- filled in when the server accepts it
   conversation_id TEXT,
-  server_seq  INTEGER NULL,       -- ordering comes from the server, not the clock
+  server_seq  INTEGER NULL,       -- order comes from the server, not the phone clock
   sender_id, body, media_url, local_media_path,
   status      TEXT,               -- sending | sent | delivered | read | failed
-  created_at_device INTEGER       -- only for showing "sending..." time
+  created_at_device INTEGER       -- only to show "sending..." time
 )
 
 outbox(id, kind, payload, attempts, next_try_at)
-sync_state(conversation_id, last_seq)   -- cursor for catching up</code></pre></figure>
+sync_state(conversation_id, last_seq)   -- bookmark for catching up</code></pre></figure>
 
-  <h3>4. Sending a message, step by step</h3>
-  <ol>
-    <li>Insert the message with status <code>sending</code> and a new <code>client_id</code>, plus an outbox row, in one transaction. The bubble appears instantly with a clock icon.</li>
-    <li>The sync engine sends it over the WebSocket if connected, or REST if not, with <code>client_id</code> as the idempotency key.</li>
-    <li>The server replies with <code>server_id</code> and <code>server_seq</code>. Update the row to <code>sent</code> and delete the outbox row.</li>
-    <li>Delivered and read receipts arrive as events and update <code>status</code>. Only move forward: never from <code>read</code> back to <code>delivered</code>.</li>
-    <li>Images: upload the file first (resumable), then send the message with the media URL. Show the local file while it uploads.</li>
+  <h3 lang="en">Step 4. Sending a message, step by step</h3>
+  <h3 lang="bn">ধাপ ৪. একটা মেসেজ পাঠানো, ধাপে ধাপে</h3>
+  <ol lang="en">
+    <li>Save the message as <code>sending</code> with a new <code>client_id</code>, plus an outbox note, together. The bubble appears instantly with a little clock icon 🕐.</li>
+    <li>The sync engine sends it, with <code>client_id</code> as the duplicate guard.</li>
+    <li>The server replies with its id and sequence number. The tick turns to ✓, and the outbox note is crossed off.</li>
+    <li>Delivered (✓✓) and read (blue ✓✓) arrive later as events. Ticks only move forward, never back.</li>
+    <li>Photos: upload first (so it can resume if cut off), then send the message with the link. Show the local photo while it uploads.</li>
   </ol>
-  <p>This is the outbox pattern from the <a href="../offline-first-sync/">offline-first sync guide</a>; try its live demo to see why the key matters.</p>
+  <ol lang="bn">
+    <li>মেসেজটা <code>sending</code> হিসেবে নতুন <code>client_id</code> দিয়ে সেভ করুন, সাথে outbox নোট, একসাথে। বাবলটা সাথে সাথে দেখায়, ছোট্ট ঘড়ির আইকন সহ 🕐।</li>
+    <li>Sync engine এটা পাঠায়, <code>client_id</code> কে duplicate guard হিসেবে ব্যবহার করে।</li>
+    <li>সার্ভার তার id আর sequence নম্বর দিয়ে উত্তর দেয়। টিক হয়ে যায় ✓, outbox নোট কাটা পড়ে।</li>
+    <li>Delivered (✓✓) আর read (নীল ✓✓) পরে event হিসেবে আসে। টিক শুধু সামনে যায়, কখনো পেছনে না।</li>
+    <li>ছবি: আগে আপলোড (কেটে গেলে যেন আবার শুরু করা যায়), তারপর লিংক সহ মেসেজ পাঠান। আপলোড চলার সময় ফোনের ছবিটাই দেখান।</li>
+  </ol>
+  <p lang="en">This is the outbox from the <a href="../offline-first-sync/">offline-first sync guide</a>. Its live demo shows why the duplicate guard matters.</p>
+  <p lang="bn">এটা <a href="../offline-first-sync/">offline-first sync গাইডের</a> সেই outbox। ওখানকার লাইভ ডেমোতে দেখবেন duplicate guard কেন জরুরি।</p>
 
-  <h3>5. Staying in sync</h3>
-  <ul>
-    <li><strong>App in foreground:</strong> one WebSocket for live events, with heartbeats and reconnect with backoff.</li>
-    <li><strong>App opens after a while:</strong> ask "what's new since <code>last_seq</code>?" per conversation, in pages.</li>
-    <li><strong>App in background:</strong> you can't keep a socket open. A push notification shows the message and can trigger a short catch-up.</li>
-    <li><strong>Ordering:</strong> sort by <code>server_seq</code>; pending messages stay at the bottom until they get one.</li>
+  <h3 lang="en">Step 5. Staying up to date</h3>
+  <h3 lang="bn">ধাপ ৫. আপডেট থাকা</h3>
+  <ul lang="en">
+    <li><strong>App open:</strong> one live connection (WebSocket), with heartbeats and reconnect with backoff.</li>
+    <li><strong>App opened after a while:</strong> ask "what's new since my bookmark?" per chat, in pages.</li>
+    <li><strong>App closed:</strong> phones won't let you keep a connection open. A push notification shows the message and can trigger a quick catch-up.</li>
+    <li><strong>Order:</strong> sort by the server's sequence number. Messages still sending stay at the bottom.</li>
+  </ul>
+  <ul lang="bn">
+    <li><strong>অ্যাপ খোলা:</strong> একটা লাইভ কানেকশন (WebSocket), heartbeat সহ, আর কেটে গেলে backoff দিয়ে আবার যুক্ত হওয়া।</li>
+    <li><strong>অনেকক্ষণ পর অ্যাপ খুললে:</strong> প্রতিটা চ্যাটে জিজ্ঞেস করুন "আমার বুকমার্কের পর নতুন কী?", পেজ করে করে।</li>
+    <li><strong>অ্যাপ বন্ধ:</strong> ফোন কানেকশন খোলা রাখতে দেয় না। Push notification মেসেজ দেখায় আর দ্রুত একটা catch-up চালাতে পারে।</li>
+    <li><strong>ক্রম:</strong> সার্ভারের sequence নম্বর দিয়ে সাজান। যেগুলো এখনো যাচ্ছে, সেগুলো নিচে থাকে।</li>
   </ul>
 
-  <h3>6. What I'd measure</h3>
-  <p>Time from tap to "sent" tick, share of messages that needed a retry, messages stuck in <code>sending</code> over a minute, crash-free sessions, and cold start time on low-end devices. Roll out risky changes behind a remote flag, because you can't force users to update.</p>
-  <div class="insight"><p>Interviewers often end with "the app is slow on old phones, what do you look at?" Have an answer ready: list virtualisation, decoding images at display size, avoiding work on the UI thread during scroll, database queries with indexes on <code>(conversation_id, server_seq)</code>, and loading only the last 50 messages on open.</p></div>
+  <h3 lang="en">Step 6. What I'd measure</h3>
+  <h3 lang="bn">ধাপ ৬. কী মাপবো</h3>
+  <p lang="en">Time from tapping send to the ✓ tick, how many messages needed a retry, messages stuck on 🕐 for over a minute, crash-free sessions, and start-up time on cheap phones. And roll out risky changes slowly behind a switch, because you can't force people to update.</p>
+  <p lang="bn">Send চাপা থেকে ✓ টিক পর্যন্ত সময়, কতগুলো মেসেজে retry লেগেছে, কতগুলো এক মিনিটের বেশি 🕐 তে আটকে আছে, crash-free session, আর সস্তা ফোনে অ্যাপ চালু হতে কত সময় লাগে। আর ঝুঁকির পরিবর্তনগুলো একটা সুইচের পেছনে ধীরে ধীরে চালু করুন, কারণ মানুষকে জোর করে আপডেট করানো যায় না।</p>
+  <div class="insight" lang="en"><p>Interviewers often finish with "it's slow on old phones, what do you check?" Have the answer ready: lists that only build what's on screen, photos shrunk to the size they're shown, no heavy work while scrolling, database indexes on <code>(conversation_id, server_seq)</code>, and loading only the latest 50 messages when a chat opens.</p></div>
+  <div class="insight" lang="bn"><p>ইন্টারভিউয়াররা প্রায়ই শেষে জিজ্ঞেস করেন "পুরনো ফোনে স্লো, কী চেক করবেন?" উত্তর রেডি রাখুন: এমন লিস্ট যেটা শুধু স্ক্রিনে যা আছে তা-ই বানায়, ছবি যত বড় দেখানো হবে ততটুকুতে ছোট করা, স্ক্রলের সময় ভারী কাজ না, <code>(conversation_id, server_seq)</code> এ database index, আর চ্যাট খুললে শুধু শেষ ৫০টা মেসেজ লোড করা।</p></div>
 </section>
 
 <section class="s" id="paging">
   <div class="eyebrow">04.</div>
-  <h2>Pagination, live: why offset breaks feeds</h2>
-  <p>Load page 1, then let new posts arrive, then load page 2. With <strong>offset</strong> pagination ("skip 5, take 5") the new posts push old ones down, so you see some twice. With a <strong>cursor</strong> ("5 posts older than post #20") you never do.</p>
+  <h2 lang="en">Why some feeds show you the same post twice</h2>
+  <h2 lang="bn">কিছু ফিডে কেন একই পোস্ট দুইবার দেখায়</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>You're reading a queue of people: "skip the first 5, show me the next 5". While you're reading, 3 people push in at the front. Now "skip 5" lands on people you've already seen. That's <strong>offset</strong> pagination. A <strong>cursor</strong> says "show me the 5 after <em>this person</em>", so new arrivals don't matter.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একটা লাইনের মানুষ গুনছেন: "প্রথম ৫ জন বাদ, পরের ৫ জন দেখাও"। গোনার মাঝেই সামনে এসে ঢুকে পড়লো আরো ৩ জন। এখন "৫ জন বাদ" দিলে আগে দেখা মানুষই আবার আসে। এটা <strong>offset</strong> pagination। <strong>Cursor</strong> বলে "<em>এই লোকটার</em> পরের ৫ জন দেখাও", তাই নতুন কেউ ঢুকলেও সমস্যা নেই।</p></div>
+  <p lang="en">Try it: load page 1, let new posts arrive, then load page 2. Then switch to cursor and do the same.</p>
+  <p lang="bn">চালিয়ে দেখুন: পেজ ১ লোড করুন, নতুন পোস্ট আসতে দিন, তারপর পেজ ২ লোড করুন। এরপর cursor এ বদলে একই কাজ করুন।</p>
   <div class="demo" id="pageDemo">
-    <div class="demo-h"><span class="live">a feed that changes while you scroll</span><span data-pg-stat></span></div>
+    <div class="demo-h"><span class="live"><span lang="en">a feed that changes while you scroll</span><span lang="bn">স্ক্রল করার সময়েই বদলাচ্ছে এমন ফিড</span></span><span data-pg-stat></span></div>
     <div class="ctl">
       <span class="seg" role="group" aria-label="Pagination type"><button type="button" data-pg="offset" aria-pressed="true">offset</button><button type="button" data-pg="cursor" aria-pressed="false">cursor</button></span>
-      <button class="b" type="button" data-act="p1">1. Load page 1</button>
-      <button class="b" type="button" data-act="new">2. Three new posts arrive</button>
-      <button class="b" type="button" data-act="p2">3. Load page 2</button>
+      <button class="b" type="button" data-act="p1"><span lang="en">1. Load page 1</span><span lang="bn">১. পেজ ১ লোড</span></button>
+      <button class="b" type="button" data-act="new"><span lang="en">2. 3 new posts arrive</span><span lang="bn">২. ৩টা নতুন পোস্ট এলো</span></button>
+      <button class="b" type="button" data-act="p2"><span lang="en">3. Load page 2</span><span lang="bn">৩. পেজ ২ লোড</span></button>
       <button class="b" type="button" data-act="reset">Reset</button>
     </div>
     <div class="cols">
-      <div class="pane"><h4><span>server (newest first)</span></h4><div class="feed" data-srv></div></div>
-      <div class="pane"><h4><span>what the user sees</span></h4><div class="feed" data-seen></div></div>
+      <div class="pane"><h4><span><span lang="en">server (newest first)</span><span lang="bn">সার্ভার (নতুনগুলো আগে)</span></span></h4><div class="feed" data-srv></div></div>
+      <div class="pane"><h4><span><span lang="en">what you see on the phone</span><span lang="bn">ফোনে যা দেখছেন</span></span></h4><div class="feed" data-seen></div></div>
     </div>
     <p class="hint" data-req></p>
   </div>
@@ -193,215 +243,251 @@ sync_state(conversation_id, last_seq)   -- cursor for catching up</code></pre></
 
 <section class="s" id="realtime">
   <div class="eyebrow">05.</div>
-  <h2>Real-time: pick the transport</h2>
-  <p>Answer three questions and see what fits. Then read why.</p>
+  <h2 lang="en">Live updates: which pipe should you use?</h2>
+  <h2 lang="bn">লাইভ আপডেট: কোন পথ ব্যবহার করবেন?</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p><strong>Polling</strong> is calling your friend every 5 minutes: "any news?" <strong>SSE</strong> is a radio: the station talks, you just listen. A <strong>WebSocket</strong> is a phone call that stays open: both sides talk any time. A <strong>push notification</strong> is a doorbell: it wakes you even when you're asleep.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p><strong>Polling</strong> মানে প্রতি ৫ মিনিটে বন্ধুকে ফোন করে জিজ্ঞেস করা: "নতুন কিছু?" <strong>SSE</strong> হলো রেডিও: স্টেশন বলে যায়, আপনি শুধু শোনেন। <strong>WebSocket</strong> হলো খোলা থাকা একটা ফোন কল: দুজনেই যখন খুশি কথা বলে। <strong>Push notification</strong> হলো কলিং বেল: ঘুমিয়ে থাকলেও জাগিয়ে দেয়।</p></div>
+  <p lang="en">Tick what your feature needs:</p>
+  <p lang="bn">আপনার ফিচারের যা লাগবে, টিক দিন:</p>
   <div class="demo" id="rtDemo">
-    <div class="demo-h"><span class="live">transport picker</span></div>
+    <div class="demo-h"><span class="live"><span lang="en">pick the pipe</span><span lang="bn">পথ বেছে নিন</span></span></div>
     <div class="ctl" style="flex-direction:column;align-items:flex-start;gap:10px">
-      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="often"> Updates arrive many times a minute</label>
-      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="two"> The client also sends a lot (typing, presence)</label>
-      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="bg"> The user must hear about it with the app closed</label>
+      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="often"> <span lang="en">Updates come many times a minute</span><span lang="bn">মিনিটে অনেকবার আপডেট আসে</span></label>
+      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="two"> <span lang="en">The phone also sends a lot (typing..., online status)</span><span lang="bn">ফোনও অনেক কিছু পাঠায় (typing..., অনলাইন স্ট্যাটাস)</span></label>
+      <label class="ctl" style="margin:0;gap:8px"><input type="checkbox" data-rt="bg"> <span lang="en">The user must hear about it with the app closed</span><span lang="bn">অ্যাপ বন্ধ থাকলেও ইউজারকে জানাতে হবে</span></label>
     </div>
     <div class="reco" data-reco aria-live="polite"></div>
     <p data-why style="margin-top:4px"></p>
   </div>
-  <div class="tbl"><table>
-    <thead><tr><th>Option</th><th>Good for</th><th>Cost</th></tr></thead>
-    <tbody>
-      <tr><td>Polling</td><td>Rare updates, simple backends</td><td>Wasted requests and battery; slow to notice changes</td></tr>
-      <tr><td>Server-Sent Events</td><td>One-way live updates (scores, order status)</td><td>One direction only; must reconnect after drops</td></tr>
-      <tr><td>WebSocket</td><td>Chat, collaboration, two-way traffic</td><td>Connection state to manage; servers must hold many connections</td></tr>
-      <tr><td>Push notification</td><td>Reaching a closed or background app</td><td>Not guaranteed or instant; small payloads; user can turn it off</td></tr>
-    </tbody>
-  </table></div>
 </section>
 
 <section class="s" id="images">
   <div class="eyebrow">06.</div>
-  <h2>Images and memory: the number nobody calculates</h2>
-  <p>A JPEG file might be 300 KB on disk, but on screen it's decoded into raw pixels: <strong>width × height × 4 bytes</strong>. Drag the sliders.</p>
+  <h2 lang="en">The hidden memory cost of photos</h2>
+  <h2 lang="bn">ছবির লুকানো মেমোরি খরচ</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A photo file is like a vacuum-packed quilt: small in the bag, huge when you open it. On screen, the phone must "unpack" every pixel: <strong>width × height × 4 bytes</strong>. A 300 KB photo can need 48 MB of memory.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ছবির ফাইল যেন ভ্যাকুয়াম-প্যাক করা লেপ: ব্যাগে ছোট, খুললেই বিশাল। স্ক্রিনে দেখাতে ফোনকে প্রতিটা pixel "খুলতে" হয়: <strong>চওড়া × উচ্চতা × ৪ byte</strong>। ৩০০ KB এর একটা ছবিতে মেমোরি লাগতে পারে ৪৮ MB।</p></div>
   <div class="demo" id="memDemo">
-    <div class="demo-h"><span class="live">decoded image memory</span><span data-mem-out></span></div>
+    <div class="demo-h"><span class="live"><span lang="en">photo memory calculator</span><span lang="bn">ছবির মেমোরি ক্যালকুলেটর</span></span><span data-mem-out></span></div>
     <div class="ctl" style="gap:18px">
-      <label class="f">photo: <span data-mv="px"></span> <select data-m="px"><option value="4000x3000">12 MP phone photo (4000 × 3000)</option><option value="1920x1080">Full HD (1920 × 1080)</option><option value="1080x1080">1080 square</option></select></label>
-      <label class="f">thumbnails on screen: <span data-mv="count"></span> <input type="range" min="1" max="60" value="20" data-m="count"></label>
-      <label class="f">thumbnail size: <span data-mv="dp"></span> dp <input type="range" min="48" max="400" value="120" data-m="dp"></label>
-      <label class="f">screen density: <span data-mv="dpr"></span>× <input type="range" min="1" max="4" step="0.5" value="3" data-m="dpr"></label>
+      <label class="f"><span lang="en">photo</span><span lang="bn">ছবি</span> <select data-m="px"><option value="4000x3000">12 MP (4000 × 3000)</option><option value="1920x1080">Full HD (1920 × 1080)</option><option value="1080x1080">1080 × 1080</option></select></label>
+      <label class="f"><span lang="en">thumbnails on screen:</span><span lang="bn">স্ক্রিনে থাম্বনেইল:</span> <span data-mv="count"></span> <input type="range" min="1" max="60" value="20" data-m="count"></label>
+      <label class="f"><span lang="en">thumbnail size:</span><span lang="bn">থাম্বনেইলের সাইজ:</span> <span data-mv="dp"></span> dp <input type="range" min="48" max="400" value="120" data-m="dp"></label>
+      <label class="f"><span lang="en">screen sharpness:</span><span lang="bn">স্ক্রিনের ঘনত্ব:</span> <span data-mv="dpr"></span>× <input type="range" min="1" max="4" step="0.5" value="3" data-m="dpr"></label>
     </div>
-    <p class="hint" style="margin:10px 0 4px">decoded at full size</p>
+    <p class="hint" style="margin:10px 0 4px"><span lang="en">if you show the full photo</span><span lang="bn">পুরো ছবিটা দেখালে</span></p>
     <div class="mem-bar big" data-bar-full></div><p class="hint" data-full-txt style="margin:4px 0 12px"></p>
-    <p class="hint" style="margin:0 0 4px">decoded at display size</p>
+    <p class="hint" style="margin:0 0 4px"><span lang="en">if you shrink it to the size you show</span><span lang="bn">যত বড় দেখাবেন ততটুকুতে ছোট করলে</span></p>
     <div class="mem-bar" data-bar-fit></div><p class="hint" data-fit-txt style="margin:4px 0 0"></p>
   </div>
-  <p>In Flutter, pass <code>cacheWidth</code> (or <code>cacheHeight</code>) to <code>Image.network</code> or <code>Image.file</code>, set to the display size times the device pixel ratio. On Android, Glide and Coil resize to the view for you; on iOS, downsample with Image I/O before showing large photos.</p>
+  <p lang="en">In Flutter, give <code>Image.network</code> or <code>Image.file</code> a <code>cacheWidth</code> equal to the shown size × the screen's pixel ratio. On Android, Glide and Coil do this for you; on iOS, shrink big photos before showing them.</p>
+  <p lang="bn">Flutter এ <code>Image.network</code> বা <code>Image.file</code> কে <code>cacheWidth</code> দিন, দেখানো সাইজ × স্ক্রিনের pixel ratio। Android এ Glide আর Coil নিজেই এটা করে দেয়; iOS এ বড় ছবি দেখানোর আগে ছোট করে নিন।</p>
   <figure class="code"><figcaption>Flutter: decode at the size you show</figcaption><pre><code>final dpr = MediaQuery.devicePixelRatioOf(context);
 Image.network(
   url,
   width: 120,
   height: 120,
   fit: BoxFit.cover,
-  cacheWidth: (120 * dpr).round(), // decode about 360 px wide, not 4000
+  cacheWidth: (120 * dpr).round(), // about 360 px wide, not 4000
 );</code></pre></figure>
 </section>
 
 <section class="s" id="mistakes">
   <div class="eyebrow">07.</div>
-  <h2>Mistakes that sink an otherwise good answer</h2>
-  <ul>
-    <li><strong>Designing the backend.</strong> A little server context is fine, but a mobile round wants the client. Ask if unsure.</li>
-    <li><strong>Forgetting the app gets killed.</strong> Anything held only in memory is lost. Say where state survives.</li>
-    <li><strong>Assuming everyone updates.</strong> Old app versions will hit your API for years. Version the API and use remote flags.</li>
-    <li><strong>Trusting device time.</strong> Order by server sequence, not by the phone's clock.</li>
-    <li><strong>"We'll add offline later."</strong> Offline changes the data model. Decide it in the first ten minutes.</li>
-    <li><strong>No numbers.</strong> Even rough ones help: "50 messages per screen, about 1 KB each, so a page is around 50 KB".</li>
+  <h2 lang="en">Mistakes that sink an otherwise good answer</h2>
+  <h2 lang="bn">যে ভুলগুলো ভালো উত্তরকেও ডুবিয়ে দেয়</h2>
+  <ul lang="en">
+    <li><strong>Designing the server instead of the app.</strong> A little server context is fine, but they want the phone side. Ask if unsure.</li>
+    <li><strong>Forgetting the phone kills apps.</strong> Anything only in memory is gone. Say where data survives.</li>
+    <li><strong>Assuming everyone updates.</strong> Old versions will call your API for years.</li>
+    <li><strong>Trusting the phone's clock.</strong> Order by the server's number.</li>
+    <li><strong>"We'll add offline later."</strong> Offline changes how you store data. Decide early.</li>
+    <li><strong>No numbers at all.</strong> Rough ones help: "50 messages per screen, about 1 KB each, so 50 KB a page".</li>
+  </ul>
+  <ul lang="bn">
+    <li><strong>অ্যাপের বদলে সার্ভার ডিজাইন করা।</strong> একটু সার্ভারের কথা বলা ঠিক আছে, কিন্তু ওনারা ফোনের অংশটা চান। নিশ্চিত না হলে জিজ্ঞেস করুন।</li>
+    <li><strong>ভুলে যাওয়া যে ফোন অ্যাপ মেরে ফেলে।</strong> শুধু মেমোরিতে থাকা জিনিস হারিয়ে যায়। ডেটা কোথায় টিকে থাকবে বলুন।</li>
+    <li><strong>ধরে নেওয়া সবাই আপডেট করবে।</strong> পুরনো ভার্সন বছরের পর বছর আপনার API কল করবে।</li>
+    <li><strong>ফোনের ঘড়ির উপর ভরসা।</strong> সার্ভারের নম্বর দিয়ে ক্রম ঠিক করুন।</li>
+    <li><strong>"অফলাইন পরে যোগ করবো।"</strong> অফলাইন ডেটা রাখার পুরো ধরন বদলে দেয়। শুরুতেই ঠিক করুন।</li>
+    <li><strong>কোনো সংখ্যাই না বলা।</strong> মোটামুটি হিসাবও কাজে দেয়: "এক স্ক্রিনে ৫০টা মেসেজ, প্রতিটা প্রায় ১ KB, তাই এক পেজে ৫০ KB"।</li>
   </ul>
 </section>
 
 <section class="s" id="interview">
   <div class="eyebrow">08.</div>
-  <h2>Practice questions</h2>
-  <p class="hint">Try the full method on each, then open the key points.</p>
-  <details class="qa"><summary><span class="lvl">senior</span>Design an Instagram-style photo feed.</summary><div><ul><li>Cursor pagination, prefetch the next page at about 70% scroll.</li><li>Decode images at display size; memory and disk caches with limits.</li><li>Likes are optimistic, sent as operations through an outbox.</li><li>Uploads are resumable and continue in a background task; show local copy meanwhile.</li><li>Measure scroll jank, time to first image, and upload success.</li></ul></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>Design a ride-hailing passenger app's live map.</summary><div><ul><li>WebSocket or SSE for the driver's position, throttled to about once a second.</li><li>Animate between points on the client so the car moves smoothly.</li><li>Background: push for "driver arrived"; don't keep GPS on when not needed.</li><li>Trip state machine on the server; the app renders whatever state it's told and recovers after a restart.</li></ul></div></details>
-  <details class="qa"><summary><span class="lvl">senior</span>Design an offline-first POS app for a busy venue.</summary><div><ul><li>Local database is the source of truth; orders and payments through an idempotent outbox.</li><li>Menu and prices pulled with a cursor; apply atomically so a half-updated menu never shows.</li><li>Hardware behind interfaces with per-device queues (see the <a href="../pos-hardware/">POS hardware guide</a>).</li><li>Payment intents saved before sending; look up on timeout, never re-charge.</li><li>Measure the age of the oldest unsynced order per device.</li></ul></div></details>
-  <details class="qa"><summary><span class="lvl">mid</span>How would you design a file download manager?</summary><div><ul><li>A queue in the local database, so downloads survive restarts.</li><li>Range requests to resume, checksum to verify, temp file then rename.</li><li>Platform background APIs (WorkManager on Android, background URLSession on iOS) instead of your own long-running loop.</li><li>Limit concurrency and respect metered connections.</li></ul></div></details>
-  <details class="qa"><summary><span class="lvl">staff</span>The same feature must ship on iOS, Android and web. How do you keep behaviour consistent?</summary><div><ul><li>Push business rules to the server where possible; clients render state.</li><li>Shared API contract with generated models and contract tests.</li><li>Feature flags with the same keys everywhere; one analytics event schema.</li><li>If code is shared (Flutter, KMP), share domain and data layers, keep platform UI where it matters.</li></ul></div></details>
+  <h2 lang="en">Practice questions</h2>
+  <h2 lang="bn">প্র্যাকটিস প্রশ্ন</h2>
+  <p class="hint"><span lang="en">Try the game plan on each one, then open the key points.</span><span lang="bn">প্রতিটায় গেম প্ল্যানটা চালিয়ে দেখুন, তারপর মূল পয়েন্টগুলো খুলুন।</span></p>
+  <div lang="en">
+    <details class="qa"><summary><span class="lvl">senior</span>Design an Instagram-style photo feed.</summary><div><ul><li>Cursor pagination, start loading the next page at about 70% scroll.</li><li>Shrink photos to display size; memory and disk caches with limits.</li><li>Likes show instantly and are sent as changes through an outbox.</li><li>Uploads can resume and keep going in the background; show the local copy meanwhile.</li><li>Measure scroll smoothness, time to first photo, upload success.</li></ul></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>Design the live map in a ride-hailing app.</summary><div><ul><li>WebSocket or SSE for the driver's position, about once a second.</li><li>Animate between points so the car glides instead of jumping.</li><li>When closed: push for "driver arrived"; don't keep GPS running for nothing.</li><li>The trip's state lives on the server; the app shows whatever it's told and recovers after a restart.</li></ul></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>Design an offline-first POS app for a busy venue.</summary><div><ul><li>Phone database is the truth; orders and payments through an outbox with duplicate guards.</li><li>Menu and prices pulled with a bookmark and applied all at once, so a half-updated menu never shows.</li><li>Printers and scales behind simple interfaces with one queue each (see the <a href="../pos-hardware/">POS hardware guide</a>).</li><li>Payments saved before sending; check on timeout, never charge again blindly.</li></ul></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>Design a file download manager.</summary><div><ul><li>A queue in the phone database, so downloads survive restarts.</li><li>Resume from where it stopped (range requests), check the file at the end, then move it into place.</li><li>Use the phone's own background tools (WorkManager on Android, background URLSession on iOS).</li><li>Limit how many run at once, and respect mobile data.</li></ul></div></details>
+  </div>
+  <div lang="bn">
+    <details class="qa"><summary><span class="lvl">senior</span>Instagram এর মতো ছবির ফিড ডিজাইন করুন।</summary><div><ul><li>Cursor pagination, প্রায় ৭০% স্ক্রল হলেই পরের পেজ লোড শুরু।</li><li>ছবি দেখানোর সাইজে ছোট করা; মেমোরি আর ডিস্ক cache, সীমা সহ।</li><li>Like সাথে সাথে দেখায়, আর outbox দিয়ে পরিবর্তন হিসেবে যায়।</li><li>আপলোড কেটে গেলে আবার শুরু করা যায়, background এ চলতে থাকে; ততক্ষণ ফোনের কপি দেখায়।</li><li>মাপবো: স্ক্রল কতটা স্মুথ, প্রথম ছবি আসতে সময়, আপলোড সফলতা।</li></ul></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>রাইড শেয়ারিং অ্যাপের লাইভ ম্যাপ ডিজাইন করুন।</summary><div><ul><li>ড্রাইভারের লোকেশনের জন্য WebSocket বা SSE, সেকেন্ডে মোটামুটি একবার।</li><li>দুই পয়েন্টের মাঝে animation, যেন গাড়ি লাফ না দিয়ে মসৃণভাবে চলে।</li><li>অ্যাপ বন্ধ থাকলে: "ড্রাইভার পৌঁছে গেছে" এর জন্য push; অকারণে GPS চালু রাখবেন না।</li><li>যাত্রার অবস্থা সার্ভারে থাকে; অ্যাপ যা বলা হয় তা-ই দেখায়, আর restart এর পরও ঠিক হয়ে যায়।</li></ul></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>ব্যস্ত জায়গার জন্য offline-first POS অ্যাপ ডিজাইন করুন।</summary><div><ul><li>ফোনের database-ই সত্য; অর্ডার আর পেমেন্ট duplicate guard সহ outbox দিয়ে।</li><li>মেনু আর দাম বুকমার্ক দিয়ে আনা, একসাথে বসানো, যেন অর্ধেক আপডেট হওয়া মেনু কখনো না দেখায়।</li><li>প্রিন্টার আর ওজন মেশিন সহজ interface এর পেছনে, প্রতিটার একটা queue (দেখুন <a href="../pos-hardware/">POS হার্ডওয়্যার গাইড</a>)।</li><li>পেমেন্ট পাঠানোর আগে সেভ; timeout হলে চেক, অন্ধভাবে আবার চার্জ কখনো না।</li></ul></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>একটা ফাইল ডাউনলোড ম্যানেজার ডিজাইন করুন।</summary><div><ul><li>ফোনের database এ একটা queue, যেন restart এর পরও ডাউনলোড টিকে থাকে।</li><li>যেখানে থেমেছিল সেখান থেকে শুরু (range request), শেষে ফাইল চেক, তারপর জায়গামতো রাখা।</li><li>ফোনের নিজের background টুল ব্যবহার (Android এ WorkManager, iOS এ background URLSession)।</li><li>একসাথে কয়টা চলবে তার সীমা, আর মোবাইল ডেটার কথা মাথায় রাখা।</li></ul></div></details>
+  </div>
 </section>
 
 <section class="s quiz" id="quiz">
   <div class="eyebrow">09.</div>
-  <h2>Self-check</h2>
+  <h2 lang="en">Quick quiz</h2>
+  <h2 lang="bn">ছোট্ট কুইজ</h2>
   <p class="hint" data-quiz-score>0 of 5 right so far</p>
-  <div class="q" data-answer="1"><p class="qt">What should the UI read messages from?</p>
-    <label><input type="radio"> Straight from the API response</label>
-    <label><input type="radio"> The local database, which the network layer updates</label>
-    <label><input type="radio"> An in-memory list in the view model only</label>
-    <p class="why">Reading from the local database gives instant sends, offline history and survival across restarts.</p></div>
-  <div class="q" data-answer="2"><p class="qt">A feed gets new posts while users scroll. Which pagination?</p>
-    <label><input type="radio"> Offset and limit</label>
-    <label><input type="radio"> Page numbers</label>
-    <label><input type="radio"> A cursor such as "older than post X"</label>
-    <p class="why">A cursor is anchored to an item, so inserts at the top don't shift what comes next.</p></div>
-  <div class="q" data-answer="0"><p class="qt">Roughly how much memory does a decoded 4000 × 3000 photo use?</p>
-    <label><input type="radio"> About 48 MB</label>
-    <label><input type="radio"> About 3 MB</label>
-    <label><input type="radio"> The same as its file size</label>
-    <p class="why">4000 × 3000 × 4 bytes = 48,000,000 bytes. The file size is compressed; the screen needs raw pixels.</p></div>
-  <div class="q" data-answer="1"><p class="qt">How should the app learn about a new message while it's closed?</p>
-    <label><input type="radio"> Keep a WebSocket open in the background</label>
-    <label><input type="radio"> A push notification, then a short catch-up sync</label>
-    <label><input type="radio"> Poll every 10 seconds</label>
-    <p class="why">Mobile platforms don't let you hold sockets in the background, and polling drains battery.</p></div>
-  <div class="q" data-answer="2"><p class="qt">Messages from two people arrive out of order. What decides the order on screen?</p>
-    <label><input type="radio"> Each sender's device time</label>
-    <label><input type="radio"> The order they arrived on this phone</label>
-    <label><input type="radio"> A sequence number assigned by the server</label>
-    <p class="why">Device clocks differ and arrival order depends on the network. The server's sequence is the shared truth.</p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">Where should the chat screen read messages from?</span><span lang="bn">চ্যাট স্ক্রিন মেসেজ কোথা থেকে পড়বে?</span></p>
+    <label><input type="radio"> <span lang="en">Straight from the API reply</span><span lang="bn">সরাসরি API এর উত্তর থেকে</span></label>
+    <label><input type="radio"> <span lang="en">The phone's database, which the network fills</span><span lang="bn">ফোনের database থেকে, যেটা নেটওয়ার্ক ভরে দেয়</span></label>
+    <label><input type="radio"> <span lang="en">A list kept only in memory</span><span lang="bn">শুধু মেমোরিতে রাখা একটা লিস্ট থেকে</span></label>
+    <p class="why"><span lang="en">Reading from the phone database gives instant sends, offline history and survival after restarts.</span><span lang="bn">ফোনের database থেকে পড়লে সাথে সাথে পাঠানো, অফলাইন হিস্টরি আর restart এর পরও টিকে থাকা, সবই পাওয়া যায়।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">New posts arrive while people scroll. Which pagination?</span><span lang="bn">মানুষ স্ক্রল করার সময় নতুন পোস্ট আসে। কোন pagination?</span></p>
+    <label><input type="radio"> <span lang="en">Offset ("skip 10, take 10")</span><span lang="bn">Offset ("১০টা বাদ, ১০টা দাও")</span></label>
+    <label><input type="radio"> <span lang="en">Page numbers</span><span lang="bn">পেজ নম্বর</span></label>
+    <label><input type="radio"> <span lang="en">A cursor ("10 older than post X")</span><span lang="bn">Cursor ("পোস্ট X এর আগের ১০টা")</span></label>
+    <p class="why"><span lang="en">A cursor is tied to a real post, so new posts at the top don't shift what comes next.</span><span lang="bn">Cursor একটা আসল পোস্টের সাথে বাঁধা, তাই উপরে নতুন পোস্ট এলেও পরেরগুলো সরে যায় না।</span></p></div>
+  <div class="q" data-answer="0"><p class="qt"><span lang="en">Roughly how much memory does a 4000 × 3000 photo need on screen?</span><span lang="bn">৪০০০ × ৩০০০ এর একটা ছবি স্ক্রিনে দেখাতে মোটামুটি কত মেমোরি লাগে?</span></p>
+    <label><input type="radio"> <span lang="en">About 48 MB</span><span lang="bn">প্রায় ৪৮ MB</span></label>
+    <label><input type="radio"> <span lang="en">About 3 MB</span><span lang="bn">প্রায় ৩ MB</span></label>
+    <label><input type="radio"> <span lang="en">Same as its file size</span><span lang="bn">ফাইল সাইজের সমান</span></label>
+    <p class="why"><span lang="en">4000 × 3000 × 4 bytes = 48 million bytes. The file is compressed; the screen needs every pixel.</span><span lang="bn">৪০০০ × ৩০০০ × ৪ byte = ৪৮ মিলিয়ন byte। ফাইলটা compressed, কিন্তু স্ক্রিনের লাগে প্রতিটা pixel।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">How should a closed app learn about a new message?</span><span lang="bn">বন্ধ অ্যাপ নতুন মেসেজের খবর কীভাবে পাবে?</span></p>
+    <label><input type="radio"> <span lang="en">Keep a WebSocket open in the background</span><span lang="bn">Background এ WebSocket খোলা রেখে</span></label>
+    <label><input type="radio"> <span lang="en">A push notification, then a quick catch-up</span><span lang="bn">Push notification, তারপর দ্রুত catch-up</span></label>
+    <label><input type="radio"> <span lang="en">Check every 10 seconds</span><span lang="bn">প্রতি ১০ সেকেন্ডে চেক করে</span></label>
+    <p class="why"><span lang="en">Phones don't allow background connections for long, and constant checking drains the battery.</span><span lang="bn">ফোন বেশিক্ষণ background কানেকশন রাখতে দেয় না, আর বারবার চেক করলে ব্যাটারি শেষ।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">Messages from two friends arrive out of order. What decides the order on screen?</span><span lang="bn">দুই বন্ধুর মেসেজ এলোমেলো ক্রমে এলো। স্ক্রিনে ক্রম ঠিক করবে কে?</span></p>
+    <label><input type="radio"> <span lang="en">Each sender's phone clock</span><span lang="bn">প্রত্যেক প্রেরকের ফোনের ঘড়ি</span></label>
+    <label><input type="radio"> <span lang="en">The order they reached this phone</span><span lang="bn">এই ফোনে যে ক্রমে পৌঁছেছে</span></label>
+    <label><input type="radio"> <span lang="en">The server's sequence number</span><span lang="bn">সার্ভারের sequence নম্বর</span></label>
+    <p class="why"><span lang="en">Phone clocks differ, and arrival order depends on the network. The server's number is the shared truth.</span><span lang="bn">ফোনের ঘড়ি একেকটা একেক রকম, আর পৌঁছানোর ক্রম নেটের উপর নির্ভর করে। সার্ভারের নম্বরই সবার জন্য এক সত্য।</span></p></div>
 </section>
 
 <div class="done-box">
-  <h3 style="margin-top:0">Finished?</h3>
-  <p>Your progress is saved in this browser only.</p>
+  <h3 style="margin-top:0"><span lang="en">You made it to the end 🎉</span><span lang="bn">শেষ পর্যন্ত চলে এসেছেন 🎉</span></h3>
+  <p><span lang="en">Your progress is saved in this browser only.</span><span lang="bn">আপনার প্রোগ্রেস শুধু এই ব্রাউজারেই সেভ থাকে।</span></p>
   <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
-  <p style="margin-top:18px">Next: <a href="../mobile-to-full-stack/">Mobile to full-stack engineer →</a></p>
+  <p style="margin-top:18px"><span lang="en">Next:</span><span lang="bn">এরপর:</span> <a href="../mobile-to-full-stack/"><span lang="en">Mobile engineer to full-stack engineer →</span><span lang="bn">মোবাইল ইঞ্জিনিয়ার থেকে ফুল-স্ট্যাক ইঞ্জিনিয়ার →</span></a></p>
 </div>
 </main>
 </div>
 
-<footer class="foot"><div class="foot-in"><span>Free to learn and share · by <a href="../../">Hasibul Hasan</a></span><span>Senior mobile engineer</span></div></footer>
+<footer class="foot"><div class="foot-in"><span><span lang="en">Free to learn and share</span><span lang="bn">ফ্রি, শিখুন আর শেয়ার করুন</span> · <a href="../../">Hasibul Hasan</a></span><span><span lang="en">Senior mobile engineer</span><span lang="bn">সিনিয়র মোবাইল ইঞ্জিনিয়ার</span></span></div></footer>
 
 <script src="../learn.js"></script>
 <script>
 (function () {
   'use strict';
-  /* ---------- method ---------- */
+  var L = window.LEARN, T = L.T;
+  var bnNum = function (n) { return L.lang() === 'bn' ? String(n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(n); };
+
+  /* ---------- game plan ---------- */
   var phases = [
-    { name: 'Clarify', min: 5, col: '#6EE7B7', what: 'Ask about users, core features, scale, offline needs, and which platforms. Agree what is out of scope.', say: '"Before I design, can I check three things: must it work offline, how big can a conversation get, and is this one platform or both?"', signal: 'You scope before you build.' },
-    { name: 'Core flows + API', min: 7, col: '#7DD3FC', what: 'List the 2–3 most important user flows. Sketch the endpoints or events the app needs for each.', say: '"Sending a message needs POST /messages with a client id, and a live event for incoming ones."', signal: 'You think from the user\'s actions inward.' },
-    { name: 'Client architecture', min: 10, col: '#C4B5FD', what: 'Draw layers: UI, state, repository, local storage, network, background work. Show where data flows and where state lives.', say: '"The UI only reads from the local database. The network layer writes into it."', signal: 'Clear boundaries and a single source of truth.' },
-    { name: 'Deep dive', min: 13, col: '#F9C784', what: 'Go deep on the hardest part: offline sync, pagination, media, real-time, or security. Let the interviewer steer, and offer a choice.', say: '"I could go deeper on sync and conflicts, or on media upload. Which is more useful?"', signal: 'Real depth and honest trade-offs.' },
-    { name: 'Performance + quality', min: 6, col: '#FF7B9C', what: 'Startup time, scroll, memory, battery, data use. Then testing, monitoring, crash reporting and rollout with flags.', say: '"I\'d track time to first message and stuck-in-sending counts, and roll this out to 5% behind a flag."', signal: 'You ship and operate, not just design.' },
-    { name: 'Wrap up', min: 4, col: '#79C0FF', what: 'Summarise the design in a minute, name its weakest point, and what you\'d do with more time.', say: '"The weak spot is group read receipts at scale. With more time I\'d batch them."', signal: 'Self-awareness and communication.' }
+    { en: ['Ask', 'Ask who uses it, the must-have features, how big it gets, whether it must work offline, which platforms. Agree what\'s out of scope.', '"Before I design, can I check three things: must it work offline, how big can a group get, and is this one platform or both?"', 'You ask before you build.'],
+      bn: ['প্রশ্ন', 'কারা ব্যবহার করবে, কোন ফিচার লাগবেই, কত বড় হবে, অফলাইনে চলবে কিনা, কোন প্ল্যাটফর্ম, জিজ্ঞেস করুন। কী বাদ থাকবে সেটাও ঠিক করুন।', '"ডিজাইনের আগে তিনটা জিনিস জেনে নিই: অফলাইনে চলতে হবে কিনা, একটা গ্রুপ কত বড় হতে পারে, আর এটা এক প্ল্যাটফর্মে নাকি দুটোতেই?"', 'আপনি বানানোর আগে প্রশ্ন করেন।'], min: 5, col: '#6EE7B7' },
+    { en: ['Main flows + API', 'Pick the 2–3 most important things a user does. For each, sketch what the app asks the server for.', '"Sending a message needs a POST with a client id, plus a live event for incoming ones."', 'You think from what users do.'],
+      bn: ['মূল কাজ + API', 'ইউজার সবচেয়ে বেশি করে এমন ২–৩টা কাজ বাছুন। প্রতিটার জন্য অ্যাপ সার্ভারের কাছে কী চায়, সেটা আঁকুন।', '"মেসেজ পাঠাতে লাগবে client id সহ একটা POST, আর আসা মেসেজের জন্য একটা লাইভ event।"', 'আপনি ইউজারের কাজ থেকে চিন্তা শুরু করেন।'], min: 7, col: '#7DD3FC' },
+    { en: ['App insides', 'Draw the layers: screens, state, repository, phone database, network, background work. Show where data flows.', '"The screen only reads from the phone database. The network fills it."', 'Clear structure, one source of truth.'],
+      bn: ['অ্যাপের ভেতর', 'Layer গুলো আঁকুন: স্ক্রিন, state, repository, ফোনের database, নেটওয়ার্ক, background কাজ। ডেটা কোন দিকে যায় দেখান।', '"স্ক্রিন শুধু ফোনের database থেকে পড়ে। নেটওয়ার্ক সেটা ভরে দেয়।"', 'পরিষ্কার গঠন, সত্যের একটাই উৎস।'], min: 10, col: '#C4B5FD' },
+    { en: ['Go deep', 'Dive into the hardest part: offline sync, pagination, photos, live updates or security. Offer a choice.', '"I can go deeper on sync and conflicts, or on photo uploads. Which is more useful?"', 'Real depth and honest trade-offs.'],
+      bn: ['গভীরে যান', 'সবচেয়ে কঠিন অংশে ঢুকুন: offline sync, pagination, ছবি, লাইভ আপডেট বা security। ইন্টারভিউয়ারকে বাছতে দিন।', '"Sync আর conflict নিয়ে আরো গভীরে যেতে পারি, অথবা ছবি আপলোড নিয়ে। কোনটা বেশি কাজের?"', 'সত্যিকারের গভীরতা আর সৎ trade-off।'], min: 13, col: '#F9C784' },
+    { en: ['Speed + quality', 'Start-up time, smooth scrolling, memory, battery, data use. Then testing, monitoring and a careful rollout.', '"I\'d track time to the ✓ tick and stuck messages, and roll out to 5% first."', 'You ship and run things, not just draw them.'],
+      bn: ['গতি + মান', 'চালু হতে সময়, স্মুথ স্ক্রল, মেমোরি, ব্যাটারি, ডেটা খরচ। তারপর টেস্টিং, মনিটরিং আর সাবধানে রিলিজ।', '"আমি ✓ টিক পর্যন্ত সময় আর আটকে থাকা মেসেজ মাপবো, আর প্রথমে ৫% ইউজারকে দেবো।"', 'আপনি শুধু আঁকেন না, চালাতেও জানেন।'], min: 6, col: '#FDA4AF' },
+    { en: ['Wrap up', 'Summarise in one minute, name the weakest point, and what you\'d do with more time.', '"The weak spot is read receipts in huge groups. With more time I\'d batch them."', 'Self-awareness and clear talking.'],
+      bn: ['শেষ কথা', 'এক মিনিটে সারসংক্ষেপ, সবচেয়ে দুর্বল জায়গাটা বলুন, আর বেশি সময় পেলে কী করতেন।', '"দুর্বল জায়গা হলো বিশাল গ্রুপে read receipt। সময় পেলে এগুলো একসাথে পাঠাতাম।"', 'নিজেকে চেনা আর পরিষ্কার কথা বলা।'], min: 4, col: '#93C5FD' }
   ];
-  var md = document.getElementById('methodDemo');
-  var tl = md.querySelector('[data-tl]');
-  tl.innerHTML = phases.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === 0) + '" style="flex:' + p.min + ';background:' + p.col + '">' + p.name + '</button>'; }).join('');
+  var md = document.getElementById('methodDemo'), tl = md.querySelector('[data-tl]'), cur = 0;
+  function paintTl() {
+    var k = L.lang();
+    tl.innerHTML = phases.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === cur) + '" style="flex:' + p.min + ';background:' + p.col + '">' + p[k][0] + '</button>'; }).join('');
+    showPhase(cur);
+  }
   function showPhase(i) {
-    var p = phases[i], start = phases.slice(0, i).reduce(function (a, x) { return a + x.min; }, 0);
+    cur = i;
+    var k = L.lang(), p = phases[i], s = p[k], start = phases.slice(0, i).reduce(function (a, x) { return a + x.min; }, 0);
     tl.querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
-    md.querySelector('[data-phase-time]').textContent = 'minute ' + start + ' to ' + (start + p.min);
-    md.querySelector('[data-phase]').innerHTML = '<div class="phase-card"><h4>' + p.name + ' · ' + p.min + ' min</h4><p>' + p.what + '</p><p><strong>Sounds like:</strong> ' + p.say + '</p><p class="hint">// what it shows: ' + p.signal + '</p></div>';
+    md.querySelector('[data-phase-time]').textContent = T('minute ' + start + ' to ' + (start + p.min), bnNum(start) + ' থেকে ' + bnNum(start + p.min) + ' মিনিট');
+    md.querySelector('[data-phase]').innerHTML = '<div class="phase-card"><h4>' + s[0] + ' · ' + bnNum(p.min) + T(' min', ' মিনিট') + '</h4><p>' + s[1] + '</p><p><strong>' + T('Sounds like:', 'যেমন বলবেন:') + '</strong> ' + s[2] + '</p><p class="hint">// ' + T('what it shows: ', 'এতে বোঝা যায়: ') + s[3] + '</p></div>';
   }
   tl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showPhase(Number(b.dataset.i)); });
-  showPhase(0);
+  paintTl();
+  L.onLang(paintTl);
 
   /* ---------- pagination ---------- */
   var pd = document.getElementById('pageDemo');
-  var mode = 'offset', server, seen, nextId, loaded1;
-  function resetP() { server = []; for (var i = 20; i >= 1; i--) server.push(i); nextId = 21; seen = []; loaded1 = false; renderP(); pd.querySelector('[data-req]').textContent = ''; }
+  var mode = 'offset', server, seen, nextId, loaded1, lastReq = '';
+  function resetP() { server = []; for (var i = 20; i >= 1; i--) server.push(i); nextId = 21; seen = []; loaded1 = false; lastReq = ''; renderP(); }
   function renderP() {
-    pd.querySelector('[data-srv]').innerHTML = server.slice(0, 13).map(function (id) { return '<div class="post' + (id >= 21 ? ' new' : '') + '">post #' + id + (id >= 21 ? ' · new' : '') + '</div>'; }).join('');
-    var counts = {};
-    seen.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+    pd.querySelector('[data-srv]').innerHTML = server.slice(0, 13).map(function (id) { return '<div class="post' + (id >= 21 ? ' new' : '') + '">' + T('post #', 'পোস্ট #') + id + (id >= 21 ? T(' · new', ' · নতুন') : '') + '</div>'; }).join('');
     var dup = 0;
     pd.querySelector('[data-seen]').innerHTML = seen.map(function (id, i) {
       var isDup = seen.indexOf(id) !== i;
       if (isDup) dup++;
-      return '<div class="post' + (isDup ? ' dupe' : '') + '">post #' + id + (isDup ? ' · shown twice' : '') + '</div>';
-    }).join('') || '<p class="hint">Nothing loaded</p>';
-    pd.querySelector('[data-pg-stat]').textContent = seen.length ? (dup ? dup + ' duplicates on screen' : 'no duplicates') : '';
+      return '<div class="post' + (isDup ? ' dupe' : '') + '">' + T('post #', 'পোস্ট #') + id + (isDup ? T(' · seen twice! 😵', ' · দুইবার দেখাচ্ছে! 😵') : '') + '</div>';
+    }).join('') || '<p class="hint">' + T('Nothing loaded yet', 'এখনো কিছু লোড হয়নি') + '</p>';
+    pd.querySelector('[data-pg-stat]').textContent = seen.length ? (dup ? T(dup + ' duplicates on screen', 'স্ক্রিনে ' + bnNum(dup) + 'টা ডুপ্লিকেট') : T('no duplicates ✓', 'কোনো ডুপ্লিকেট নেই ✓')) : '';
+    var reqs = {
+      p1o: ['GET /feed?offset=0&limit=5', 'GET /feed?offset=0&limit=5'],
+      p1c: ['GET /feed?limit=5', 'GET /feed?limit=5'],
+      nw: ['3 posts were added at the top on the server', 'সার্ভারে উপরে ৩টা পোস্ট যোগ হলো'],
+      p2o: ['GET /feed?offset=5&limit=5 → skips 5 from the NEW top', 'GET /feed?offset=5&limit=5 → নতুন উপর থেকে ৫টা বাদ দিলো'],
+      p2c: ['GET /feed?before=' + (seen[4] || '') + '&limit=5 → tied to the last post you saw', 'GET /feed?before=' + (seen[4] || '') + '&limit=5 → আপনার দেখা শেষ পোস্টের সাথে বাঁধা'],
+      first: ['Load page 1 first', 'আগে পেজ ১ লোড করুন']
+    };
+    pd.querySelector('[data-req]').textContent = lastReq ? T(reqs[lastReq][0], reqs[lastReq][1]) : '';
   }
   pd.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    var req = pd.querySelector('[data-req]');
-    if (b.dataset.pg) { mode = b.dataset.pg; pd.querySelectorAll('[data-pg]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); resetP(); }
-    if (b.dataset.act === 'reset') resetP();
-    if (b.dataset.act === 'p1') { seen = server.slice(0, 5); loaded1 = true; req.textContent = mode === 'offset' ? 'GET /feed?offset=0&limit=5' : 'GET /feed?limit=5'; renderP(); }
-    if (b.dataset.act === 'new') { for (var i = 0; i < 3; i++) server.unshift(nextId++); req.textContent = '3 posts were added at the top on the server'; renderP(); }
+    if (b.dataset.pg) { mode = b.dataset.pg; pd.querySelectorAll('[data-pg]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); resetP(); return; }
+    if (b.dataset.act === 'reset') return resetP();
+    if (b.dataset.act === 'p1') { seen = server.slice(0, 5); loaded1 = true; lastReq = mode === 'offset' ? 'p1o' : 'p1c'; }
+    if (b.dataset.act === 'new') { for (var i = 0; i < 3; i++) server.unshift(nextId++); lastReq = 'nw'; }
     if (b.dataset.act === 'p2') {
-      if (!loaded1) { req.textContent = 'Load page 1 first'; return; }
-      var page;
-      if (mode === 'offset') { page = server.slice(5, 10); req.textContent = 'GET /feed?offset=5&limit=5 → skips 5 from the NEW top'; }
-      else { var lastSeen = seen[seen.length - 1]; var idx = server.indexOf(lastSeen); page = server.slice(idx + 1, idx + 6); req.textContent = 'GET /feed?before=' + lastSeen + '&limit=5 → anchored to the last post you saw'; }
-      seen = seen.concat(page); renderP();
+      if (!loaded1) { lastReq = 'first'; }
+      else if (mode === 'offset') { seen = seen.concat(server.slice(5, 10)); lastReq = 'p2o'; }
+      else { var idx = server.indexOf(seen[seen.length - 1]); lastReq = 'p2c'; renderP(); seen = seen.concat(server.slice(idx + 1, idx + 6)); }
     }
+    renderP();
   });
   resetP();
+  L.onLang(renderP);
 
-  /* ---------- transport ---------- */
+  /* ---------- transport picker ---------- */
   var rd = document.getElementById('rtDemo');
   function rt() {
     var v = {}; rd.querySelectorAll('[data-rt]').forEach(function (c) { v[c.dataset.rt] = c.checked; });
     var reco, why;
-    if (v.two) { reco = 'WebSocket'; why = 'Two-way, frequent traffic (typing, presence, messages) needs one long-lived connection.'; }
-    else if (v.often) { reco = 'Server-Sent Events (or WebSocket)'; why = 'Frequent one-way updates. SSE is simpler and works over plain HTTP; WebSocket if you already run one.'; }
-    else { reco = 'Polling, or fetch on screen open'; why = 'Rare updates don\'t justify a held connection. Refresh when the user opens the screen and on pull-to-refresh.'; }
-    if (v.bg) { reco += ' + push notifications'; why += ' Closed apps can\'t hold a connection, so add push for anything the user must hear about, then catch up when the app opens.'; }
+    if (v.two) { reco = T('WebSocket (the open phone call)', 'WebSocket (খোলা ফোন কল)'); why = T('Lots of traffic both ways (typing, online status, messages) needs one connection that stays open.', 'দুই দিকেই অনেক কথা (typing, অনলাইন স্ট্যাটাস, মেসেজ) মানে একটা খোলা থাকা কানেকশন লাগবে।'); }
+    else if (v.often) { reco = T('SSE (the radio), or WebSocket', 'SSE (রেডিও), অথবা WebSocket'); why = T('Frequent updates in one direction. SSE is simpler and works over normal HTTP; use WebSocket if you already have one.', 'এক দিকে ঘনঘন আপডেট। SSE সহজ আর সাধারণ HTTP তে চলে; আগে থেকেই WebSocket থাকলে সেটাই নিন।'); }
+    else { reco = T('Polling, or just refresh when the screen opens', 'Polling, অথবা স্ক্রিন খুললে রিফ্রেশ'); why = T('Rare updates don\'t need an open connection. Refresh when the user opens the screen or pulls down.', 'কম আপডেটের জন্য খোলা কানেকশন লাগে না। ইউজার স্ক্রিন খুললে বা টেনে নামালে রিফ্রেশ করুন।'); }
+    if (v.bg) { reco += T(' + push notifications (the doorbell)', ' + push notification (কলিং বেল)'); why += T(' A closed app can\'t keep a connection, so add push for anything urgent, then catch up when it opens.', ' বন্ধ অ্যাপ কানেকশন রাখতে পারে না, তাই জরুরি জিনিসের জন্য push যোগ করুন, তারপর অ্যাপ খুললে catch-up।'); }
     rd.querySelector('[data-reco]').textContent = reco;
     rd.querySelector('[data-why]').textContent = why;
   }
   rd.addEventListener('change', rt); rt();
+  L.onLang(rt);
 
-  /* ---------- image memory ---------- */
+  /* ---------- photo memory ---------- */
   var mm = document.getElementById('memDemo');
-  function mb(b) { return b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : (b / 1e6).toFixed(1) + ' MB'; }
+  function mb(b) { return bnNum(b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : (b / 1e6).toFixed(1) + ' MB'); }
   function mem() {
     var v = {};
-    mm.querySelectorAll('[data-m]').forEach(function (i) { v[i.dataset.m] = i.value; var o = mm.querySelector('[data-mv="' + i.dataset.m + '"]'); if (o && i.tagName !== 'SELECT') o.textContent = i.value; });
-    var wh = v.px.split('x').map(Number);
-    var count = Number(v.count), side = Number(v.dp) * Number(v.dpr);
+    mm.querySelectorAll('[data-m]').forEach(function (i) { v[i.dataset.m] = i.value; var o = mm.querySelector('[data-mv="' + i.dataset.m + '"]'); if (o) o.textContent = bnNum(i.value); });
+    var wh = v.px.split('x').map(Number), count = Number(v.count), side = Number(v.dp) * Number(v.dpr);
     var full = wh[0] * wh[1] * 4 * count;
     var ratio = Math.min(1, side / Math.min(wh[0], wh[1]));
-    var fit = Math.round(wh[0] * ratio) * Math.round(wh[1] * ratio) * 4 * count;
-    var max = Math.max(full, 1);
+    var fw = Math.round(wh[0] * ratio), fh = Math.round(wh[1] * ratio), fit = fw * fh * 4 * count;
     mm.querySelector('[data-bar-full]').style.width = '100%';
-    mm.querySelector('[data-bar-fit]').style.width = Math.max(0.5, fit / max * 100) + '%';
-    mm.querySelector('[data-full-txt]').textContent = count + ' × ' + wh[0] + ' × ' + wh[1] + ' × 4 bytes = ' + mb(full);
-    mm.querySelector('[data-fit-txt]').textContent = 'decoded to about ' + Math.round(wh[0] * ratio) + ' × ' + Math.round(wh[1] * ratio) + ' px each = ' + mb(fit);
-    mm.querySelector('[data-mem-out]').textContent = (full / Math.max(fit, 1)).toFixed(0) + '× less memory';
+    mm.querySelector('[data-bar-fit]').style.width = Math.max(0.5, fit / Math.max(full, 1) * 100) + '%';
+    mm.querySelector('[data-full-txt]').textContent = bnNum(count) + ' × ' + wh[0] + ' × ' + wh[1] + ' × 4 bytes = ' + mb(full) + (full > 400e6 ? T(' 💥 the app may crash', ' 💥 অ্যাপ crash করতে পারে') : '');
+    mm.querySelector('[data-fit-txt]').textContent = T('each shrunk to about ' + fw + ' × ' + fh + ' px = ', 'প্রতিটা ছোট হয়ে প্রায় ' + fw + ' × ' + fh + ' px = ') + mb(fit);
+    mm.querySelector('[data-mem-out]').textContent = T((full / Math.max(fit, 1)).toFixed(0) + '× less memory', bnNum((full / Math.max(fit, 1)).toFixed(0)) + ' গুণ কম মেমোরি');
   }
   mm.addEventListener('input', mem); mm.addEventListener('change', mem); mem();
+  L.onLang(mem);
 })();
 </script>
 </body>
