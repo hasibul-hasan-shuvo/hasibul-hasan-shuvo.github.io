@@ -3,18 +3,18 @@
    Events, each with the guide's name:
      reached   {section, step}  a section came into view (how far people read)
      finished  {}               the end of the guide came into view
-     marked    {}               "Mark this guide as finished" pressed
+     marked    {}               "Mark this guide as finished" turned on (not when undone)
      quiz      {score}          every quiz question answered
      like      {}               the "This helped" button pressed
      language  {to}             the English / Bangla switch used
      topic     {topic}          interview guides: a topic opened
-     learned   {topic}          interview guides: "Mark as learned" pressed */
+     learned   {topic}          interview guides: a topic marked as learned (not when undone) */
 (function () {
   var UMAMI_ID = '84076794-ade9-499c-9aad-437fde3744b2';                                   // Website ID from Umami
   var UMAMI_SRC = 'https://cloud.umami.is/script.js';  // from the Umami tracking code
   var HOST = 'hasibulshuvo.com';
 
-  var guide = location.pathname.replace(/^\/learn\/?/, '').replace(/\/(index\.html)?$/, '') || 'hub';
+  var guide = location.pathname.replace(/^\/learn(\/|$)/, '').replace(/(^|\/)index\.html$/, '').replace(/\/+$/, '') || 'hub';
   var live = UMAMI_ID && (location.hostname === HOST || location.hostname === 'www.' + HOST);
   var queue = [];
   var sent = {};
@@ -59,9 +59,13 @@
     document.addEventListener('click', function (ev) {
       var t = ev.target.closest ? ev.target.closest('button, a') : null;
       if (!t) return;
-      if (t.hasAttribute('data-mark-done')) track('marked', {}, 'marked');
+      // progress buttons toggle both ways: count only a change to finished, read after the page's own handler
+      if (t.hasAttribute('data-mark-done')) setTimeout(function () { if (t.getAttribute('aria-pressed') === 'true') track('marked', {}, 'marked'); }, 0);
       else if (t.hasAttribute('data-lang-btn')) setTimeout(function () { track('language', { to: document.documentElement.getAttribute('data-lang') || document.documentElement.lang }); }, 0);
-      else if (t.classList.contains('done') && t.closest('article[data-id]')) track('learned', { topic: t.closest('article').getAttribute('data-id') });
+      else if (t.classList.contains('done') && t.closest('article[data-id]')) {
+        var topic = t.closest('article').getAttribute('data-id');
+        setTimeout(function () { if (t.classList.contains('is')) track('learned', { topic: topic }, 'l:' + topic); }, 0);
+      }
     });
 
     // quiz: the score message appears once every question is answered
