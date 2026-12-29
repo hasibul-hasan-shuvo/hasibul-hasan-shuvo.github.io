@@ -1,9 +1,11 @@
 {
   "version": 1,
   "meta": {
-    "siteTitle": "Hasibul Hasan — Senior Software Engineer",
-    "description": "Senior Flutter engineer and Certified Scrum Product Owner (CSPO) with 7+ years across mobile apps, payments, hardware integration, AI computer vision and agentic, AI-driven development. Founder of Aromus Signature and long-term investor.",
-    "siteUrl": "https://hasibul-hasan-shuvo.github.io"
+    "siteTitle": "Hasibul Hasan Shuvo | Senior Flutter Engineer in Dhaka",
+    "description": "Hasibul Hasan Shuvo is a senior Flutter engineer in Dhaka, Bangladesh, with 7+ years in mobile apps, POS and payments, hardware and AI computer vision.",
+    "siteUrl": "https://hasibulshuvo.com",
+    "googleVerification": "",
+    "bingVerification": ""
   },
   "settings": {
     "accent": "#3DDC97",
@@ -20,12 +22,12 @@
     "name": "Hasibul",
     "fullName": "Hasibul Hasan Shuvo",
     "role": "Senior Software Engineer",
-    "company": "CHEQ",
-    "companyFull": "CHEQ by Retail Cloud",
+    "company": "",
+    "companyFull": "",
     "experienceYears": 7,
     "headline": "Engineering mobile software for the",
     "headlineHighlight": "real world.",
-    "intro": "I'm Hasibul, a Flutter engineer with {years}+ years across consumer apps, payments, hardware integration and AI computer vision. I work across the full SDLC and AI-driven development (AI-DLC), build with agentic workflows, and as a Certified Scrum Product Owner I can own the product side as well as the code. Beyond code, I'm an investor and the founder of Aromus Signature.",
+    "intro": "I'm Hasibul, a Flutter engineer in Dhaka, Bangladesh, with {years}+ years in consumer apps, payments, hardware and AI computer vision. Most recently I built a camera-based checkout from scratch for a stadium POS. I work with agentic, AI-driven development (AI-DLC), and as a Certified Scrum Product Owner I can own the product side as well as the code.",
     "rotatingWords": [
       "Flutter apps",
       "hardware integrations",
@@ -36,7 +38,15 @@
       "AI-driven delivery"
     ],
     "availability": "Open to senior Flutter, mobile architecture, AI-vision and product-minded tech lead roles. My inbox is always open.",
-    "contactButton": "Get in touch"
+    "contactButton": "Get in touch",
+    "openToWork": "",
+    "location": "Dhaka, Bangladesh",
+    "alternateNames": [
+      "Hasibul Shuvo",
+      "Hasibul Hasan",
+      "MD Hasibul Hasan Shuvo",
+      "hasibul-hasan-shuvo"
+    ]
   },
   "links": {
     "email": "shovocse753@gmail.com",
@@ -53,6 +63,14 @@
       "prefix": "",
       "suffix": "+",
       "label": "years shipping production software"
+    },
+    {
+      "id": "st-users",
+      "enabled": true,
+      "value": 10,
+      "prefix": "",
+      "suffix": "M+",
+      "label": "users reached by apps I helped deliver"
     },
     {
       "id": "st-txn",
@@ -92,27 +110,44 @@
       "id": "pr-vcc",
       "enabled": true,
       "name": "Visual Cart Checkout",
-      "subtitle": "CHEQ · AI",
+      "subtitle": "CHEQ · BUILT FROM SCRATCH",
       "status": "computer vision",
       "glyph": "CV",
       "color": "#5E8CFF",
-      "description": "Camera-based AI checkout that recognizes items in the cart, with no barcode scanning.",
+      "description": "A camera-based checkout: customers place items on a tray, see them recognized on screen and pay, with no barcode scanning.",
       "tags": [
-        "vision",
-        "flutter",
-        "realtime"
+        "YOLO",
+        "SAM 2",
+        "DINOv2",
+        "Ollama",
+        "Flutter"
       ],
-      "url": ""
+      "url": "",
+      "featured": true,
+      "csProblem": "At a barcode checkout, every item has to be found, turned and scanned one at a time. In a stadium, that happens while a queue builds during a break in play.",
+      "csRole": "I built the full system from scratch at CHEQ by Retail Cloud.",
+      "csSteps": "Place: The customer puts their items on a tray under a camera.\nDetect: YOLO finds each item in the camera image.\nIdentify: Each item is matched to a product by comparing visual embeddings, so no barcode is needed.\nConfirm: Results from several frames are combined, so one bad frame doesn't decide the cart.\nPay: The recognized items appear on screen and the customer pays.",
+      "csTools": [
+        "Flutter",
+        "YOLO",
+        "SAM 2",
+        "DINOv2",
+        "Ollama",
+        "Metric learning"
+      ],
+      "csResult": "",
+      "seoTitle": "Visual Cart Checkout: AI camera checkout with YOLO and Flutter",
+      "csVideo": "https://www.linkedin.com/feed/update/urn:li:activity:7542486981935742976/"
     },
     {
       "id": "pr-posx",
       "enabled": true,
       "name": "PosX",
-      "subtitle": "CHEQ · 2025 — NOW",
+      "subtitle": "CHEQ · 2025 — 2026",
       "status": "in production",
       "glyph": "POS",
       "color": "#FFB86B",
-      "description": "Shipped new features at Flutter point-of-sale for concession stands in US stadiums, built for game-day peaks of 15,000+ transactions.",
+      "description": "Flutter point-of-sale for concession stands in US stadiums, built for game days of 15,000+ transactions. I integrated printers and Bluetooth scales, maintained the card-terminal integration and shipped new features.",
       "tags": [
         "flutter",
         "payments",
@@ -129,13 +164,30 @@
       "status": "led the team",
       "glyph": "RL",
       "color": "#FF7B9C",
-      "description": "Led the team as Technical Lead across architecture, code review and delivery on car rental app for US region. ",
+      "description": "Led the team as Technical Lead on a US car rental app, across architecture, Stripe payments, code review and delivery.",
       "tags": [
         "flutter",
         "architecture",
         "leadership"
       ],
       "url": ""
+    },
+    {
+      "id": "pr-peppes",
+      "enabled": true,
+      "name": "Peppes",
+      "subtitle": "BRAIN STATION 23 · SOFTWARE ENGINEER",
+      "status": "live app",
+      "glyph": "PP",
+      "color": "#F78DA7",
+      "description": "Ordering app for a leading Norwegian pizza chain. I drove the system design and integrated Vipps payments.",
+      "tags": [
+        "flutter",
+        "Vipps",
+        "payments",
+        "system design"
+      ],
+      "url": "https://play.google.com/store/apps/details?id=no.peppes.mobile"
     },
     {
       "id": "pr-rizqlens",
@@ -177,7 +229,7 @@
       "status": "live app",
       "glyph": "MD",
       "color": "#12B56E",
-      "description": "Volunteer contributor to a live community app: built the audio Quran, push notifications and feature enhancements.",
+      "description": "Volunteer contributor to a community app with 5M+ downloads: built the audio Quran, push notifications and feature enhancements.",
       "tags": [
         "flutter",
         "audio",
@@ -211,7 +263,7 @@
       "status": "operational",
       "glyph": "DIM",
       "color": "#025F59",
-      "description": "Built an offline-first inventory app with Zebra and Urovo barcode scanning and ERP integration, improving inventory accuracy by 40%.\n",
+      "description": "Built an offline-first inventory app with Zebra and Urovo barcode scanning and ERP integration, improving inventory accuracy by 40%.",
       "tags": [
         "Zebra",
         "Urovo",
@@ -229,9 +281,9 @@
       "title": "Senior Software Engineer",
       "company": "CHEQ by Retail Cloud",
       "start": "Apr 2025",
-      "end": "",
-      "current": true,
-      "description": "Flutter POS for US stadium concessions (15,000+ transactions per game day). Integrated printers and Bluetooth scales, maintain the card-terminal integration, and contributed to Visual Cart Checkout, a camera-based AI checkout. Delivered POS features using agentic development and an AI-driven development lifecycle (AI-DLC)."
+      "end": "Dec 2026",
+      "current": false,
+      "description": "Built Visual Cart Checkout from scratch, a camera-based AI checkout with no barcode scanning.\nMaintained the Adyen card terminal integration on a Flutter POS handling 15,000+ transactions per game day.\nIntegrated thermal and network printers, and Bluetooth scales that stream live weight into the cart.\nDelivered POS features using agentic development and an AI-driven development lifecycle (AI-DLC)."
     },
     {
       "id": "ex-bs23",
@@ -241,7 +293,7 @@
       "start": "Mar 2021",
       "end": "Apr 2025",
       "current": false,
-      "description": "Architected mobile app systems, mentored 4 developers, ran code reviews and set team standards. Led the Ride A Like team as Technical Lead."
+      "description": "Delivered 10+ production Flutter apps reaching 10M+ users across food ordering, property tech and healthcare.\nLed the Ride A Like team as Technical Lead.\nMentored 4 developers, led code reviews, set mobile coding standards and architected app systems."
     },
     {
       "id": "ex-upwork",
@@ -271,7 +323,8 @@
       "event": "Flutter Guild",
       "year": "2026",
       "title": "Offline Sync That Survives the Rush",
-      "url": ""
+      "url": "",
+      "audience": "To 100+ developers"
     },
     {
       "id": "tk-meetup24",
@@ -279,6 +332,16 @@
       "event": "Flutter Meetup",
       "year": "2024",
       "title": "Flutter App Optimization",
+      "url": "",
+      "audience": "To 50+ developers, hosted by Brain Station 23"
+    },
+    {
+      "id": "tk-leading",
+      "enabled": true,
+      "event": "Leading University, Sylhet",
+      "year": "",
+      "title": "Flutter mobile development course",
+      "audience": "Mentored 40 students",
       "url": ""
     }
   ],
@@ -289,7 +352,7 @@
       "name": "Aromus Signature",
       "label": "FOUNDER · FRAGRANCE BRAND",
       "description": "Fragrance as a personal signature, crafted to be distinctly yours. I run the brand end to end, from product to storefront.",
-      "url": "",
+      "url": "https://aromusbd.com",
       "linkText": "visit aromus",
       "logo": "assets/aromus-logo-gold.png",
       "color": "#C9A55C"
@@ -305,23 +368,27 @@
     "stack": [
       {
         "key": "mobile",
-        "value": "Flutter, Dart"
+        "value": "Flutter, Dart, Kotlin, Android, iOS"
+      },
+      {
+        "key": "architecture",
+        "value": "Clean Architecture, Bloc, Riverpod, GetX, offline-first"
       },
       {
         "key": "payments",
-        "value": "POS systems, card terminals"
+        "value": "Adyen, Stripe, Vipps, card terminals"
       },
       {
         "key": "hardware",
-        "value": "printers, Bluetooth scales"
+        "value": "printers, BLE scales, Zebra, Urovo, Salto"
       },
       {
         "key": "ai_cv",
-        "value": "YOLO, metric learning, fusion"
+        "value": "YOLO, SAM 2, DINOv2, Ollama, metric learning"
       },
       {
-        "key": "practice",
-        "value": "offline-first, architecture, mentoring"
+        "key": "release",
+        "value": "GitHub Actions, Fastlane, Crashlytics, Sentry"
       },
       {
         "key": "delivery",
@@ -329,7 +396,7 @@
       },
       {
         "key": "agentic",
-        "value": "AI agents, agentic dev workflows"
+        "value": "Claude, Codex, Cursor, Gemini"
       }
     ],
     "marquee": [

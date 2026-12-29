@@ -2,7 +2,7 @@
 // Builds the static portfolio from data/portfolio.json into _site/.
 // No dependencies: run with `node scripts/build.mjs`.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -13,6 +13,7 @@ const data = JSON.parse(readFileSync(join(DATA_DIR, 'portfolio.json'), 'utf8'));
 
 // ---------- helpers ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const unesc = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const color = (c, fallback = '#3DDC97') => (HEX.test(String(c || '').trim()) ? String(c).trim() : fallback);
 const rgb = (hex) => {
@@ -25,6 +26,22 @@ const rgba = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
 const mix = (hex, base, t) => {
   const a = rgb(hex), b = rgb(base);
   return '#' + a.map((v, i) => Math.round(b[i] + (v - b[i]) * t).toString(16).padStart(2, '0')).join('');
+};
+// lighten a card color until small text in it reads at 4.5:1 on the card background
+const lum = (hex) => {
+  const [r, g, b] = rgb(hex).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const readable = (hex) => {
+  let c = color(hex);
+  for (let t = 0.95; (lum(c) + 0.05) / (lum('#0D1115') + 0.05) < 4.5 && t > 0; t -= 0.05) c = mix(hex, '#FFFFFF', t);
+  return c;
+};
+const lines = (s) => String(s ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
+// one line = a paragraph, several lines = a bullet list
+const textBlock = (s) => {
+  const l = lines(fill(s));
+  return l.length > 1 ? `<ul>${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : l.length ? `<p>${esc(l[0])}</p>` : '';
 };
 const url = (u) => {
   const s = String(u || '').trim();
@@ -53,6 +70,16 @@ const jobs = on(data.experience);
 const talks = on(data.talks);
 const ventures = on(data.ventures);
 const investor = data.investor && data.investor.enabled !== false ? data.investor : null;
+const slugs = new Set();
+for (const p of projects) {
+  // a project gets its own page as soon as its "how it works" steps are filled in
+  if (!lines(p.csSteps).length) continue;
+  const base = String(p.name || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+  let slug = base;
+  for (let i = 2; slugs.has(slug); i++) slug = `${base}-${i}`;
+  slugs.add(slug);
+  p.slug = slug;
+}
 const education = on(data.education);
 const certifications = on(data.certifications);
 const stack = ((data.skills && data.skills.stack) || []).filter((r) => r && r.key);
@@ -103,8 +130,8 @@ const hero = `
   <div class="orb orb-1" aria-hidden="true"></div>
   <div class="orb orb-2" aria-hidden="true"></div>
   <div class="hero-copy">
-    <div class="pill"><span class="dot pulse"></span>${esc(role)}${P.company ? ' @ ' + esc(P.company) : ''}${years ? ' · ' + years + '+ years' : ''}</div>
-    <h1>${esc(P.headline)} <span class="acc">${esc(P.headlineHighlight)}</span></h1>
+    <div class="pill"><span class="dot pulse"></span>${esc(role)}${P.company ? ' @ ' + esc(P.company) : ''}${years ? ' · ' + years + '+ years' : ''}${P.openToWork ? ' · ' + esc(P.openToWork) : ''}</div>
+    <h1>${P.fullName ? `<span class="h1-name">${esc(P.fullName)}</span> ` : ''}${esc(P.headline)} <span class="acc">${esc(P.headlineHighlight)}</span></h1>
     ${rot.length ? `<div class="ship"><span class="k">&gt; currently_shipping:</span> <span class="wd acc" data-words="${esc(JSON.stringify(rot))}">${esc(rot[0])}</span><span class="blink acc" aria-hidden="true">▌</span></div>` : ''}
     <p class="lead">${esc(fill(P.intro))}</p>
     <div class="ctas">
@@ -163,7 +190,7 @@ const whatIDo = !show.whatIDo ? '' : `
         <div class="phone fl"><div class="sk" style="height:34px"></div><div class="sk" style="height:10px;width:70%"></div><div class="sk" style="height:10px"></div><div class="sk" style="height:10px;width:55%"></div><div class="cta"></div></div>
         <div class="ghost-phone fl" style="right:22%;top:60px;animation-delay:-3s"></div>
       </div>
-      <div class="cap-body"><div class="tag-c">// mobile</div><h3>Cross-platform apps</h3><p>Production Flutter apps from first commit to store release, built for performance, offline resilience and clean, testable architecture.</p></div>
+      <div class="cap-body"><div class="tag-c">// mobile</div><h3>Cross-platform Flutter apps</h3><p>Production Flutter apps from first commit to store release, built for performance, offline resilience and clean, testable architecture.</p></div>
     </article>
     <article class="card card-col" data-reveal>
       <div class="cap-vis" style="background:radial-gradient(circle at 50% 120%, rgba(255,184,107,.14), transparent 60%)" aria-hidden="true">
@@ -203,20 +230,21 @@ const whatIDo = !show.whatIDo ? '' : `
 </section>`;
 
 const projectCard = (p) => {
-  const c = color(p.color);
+  const c = color(p.color), ct = readable(p.color);
   const glyph = (p.glyph || (p.name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 3)).toUpperCase();
   const tags = (Array.isArray(p.tags) ? p.tags : String(p.tags || '').split(',')).map((t) => String(t).trim()).filter(Boolean);
   const link = url(p.url);
-  return `<article class="card card-col" data-reveal>
+  return `<article class="card card-col${p.featured ? ' featured' : ''}" data-reveal>
     <div class="proj-top" style="background:linear-gradient(135deg, ${mix(c, '#0D1115', 0.16)}, #0D1115)">
       <div class="proj-glyph" style="color:${c}" aria-hidden="true">${esc(glyph)}</div>
-      ${p.status ? `<span class="proj-status" style="border-color:${c};color:${c}">${esc(p.status)}</span>` : ''}
+      ${p.status ? `<span class="proj-status" style="border-color:${c};color:${ct}">${esc(p.status)}</span>` : ''}
     </div>
     <div class="proj-body">
       ${p.subtitle ? `<div class="where">${esc(p.subtitle)}</div>` : ''}
       <h3>${esc(p.name)}</h3>
       <p>${esc(fill(p.description))}</p>
-      ${tags.length || link ? `<div class="proj-tags">${esc(tags.join(' · '))}${link ? `${tags.length ? '<br>' : ''}<a class="proj-link" href="${esc(link)}"${ext(link)} style="color:${c}">view project ↗</a>` : ''}</div>` : ''}
+      ${tags.length ? `<div class="proj-tags">${esc(tags.join(' · '))}</div>` : ''}
+      ${p.slug || link ? `<div class="proj-links">${p.slug ? `<a class="proj-link" href="projects/${p.slug}/" style="color:${ct}">how it works →</a>` : ''}${link ? `<a class="proj-link" href="${esc(link)}"${ext(link)} style="color:${ct}">view project ↗</a>` : ''}</div>` : ''}
     </div>
   </article>`;
 };
@@ -236,7 +264,7 @@ const jobCard = (j, i) => {
     <span class="node ${node}" aria-hidden="true"></span>
     <div class="when">${esc(when)}</div>
     <h3 class="h">${esc(j.title)}${j.company ? ` <span class="acc">@ ${esc(j.company)}</span>` : ''}</h3>
-    ${j.description ? `<p>${esc(fill(j.description))}</p>` : ''}
+    ${textBlock(j.description)}
   </div>`;
 };
 
@@ -269,26 +297,34 @@ const talksHtml = !show.talks ? '' : `
 <section id="talks" class="section">
   <div class="eyebrow">${nums.talks}. talks</div>
   <h2>On stage</h2>
-  <div class="grid-2">${talks
+  <div class="${talks.length % 3 === 0 ? 'grid-3' : 'grid-2'}">${talks
     .map((t) => {
       const link = url(t.url);
       const tag = link ? 'a' : 'div';
       return `<${tag} class="card talk" data-reveal${link ? ` href="${esc(link)}"${ext(link)}` : ''}>
       <div class="ev">${esc(t.event)}${t.year ? ' · ' + esc(t.year) : ''}</div>
       <div class="tt">“${esc(t.title)}”</div>
+      ${t.audience ? `<div class="aud">${esc(t.audience)}</div>` : ''}
       ${link ? '<div class="go">slides ↗</div>' : ''}
     </${tag}>`;
     })
     .join('\n')}</div>
 </section>`;
 
+// width/height of a local PNG, so the page doesn't jump when it loads
+const pngSize = (rel) => {
+  const f = join(DATA_DIR, rel);
+  if (!/\.png$/i.test(rel) || !existsSync(f)) return '';
+  const b = readFileSync(f);
+  return ` width="${b.readUInt32BE(16)}" height="${b.readUInt32BE(20)}"`;
+};
 const ventureCard = (v) => {
   const c = color(v.color, '#C9A55C');
   const link = url(v.url);
   const logo = url(v.logo);
   return `<article class="card venture" data-reveal style="background:#0B0B0B;border-color:${mix(c, '#0B0B0B', 0.2)}">
     <div class="glow" aria-hidden="true" style="background:radial-gradient(circle, ${rgba(c, 0.22)}, transparent 65%)"></div>
-    ${logo ? `<img class="fl" src="${esc(logo.startsWith('assets/') ? 'data/' + logo : logo)}" alt="${esc(v.name)}" style="filter:drop-shadow(0 0 24px ${rgba(c, 0.35)})">` : `<h3 class="h" style="color:${c}">${esc(v.name)}</h3>`}
+    ${logo ? `<img class="fl" src="${esc(logo.startsWith('assets/') ? 'data/' + logo : logo)}" alt="${esc(v.name)} logo"${pngSize(logo)} loading="lazy" decoding="async" style="filter:drop-shadow(0 0 24px ${rgba(c, 0.35)})">` : `<h3 class="h" style="color:${c}">${esc(v.name)}</h3>`}
     ${v.label ? `<div class="lbl" style="color:${c}">${esc(v.label)}</div>` : ''}
     ${v.description ? `<p style="color:#BDB6AA">${esc(fill(v.description))}</p>` : ''}
     ${link ? `<a href="${esc(link)}"${ext(link)} style="color:${c}">${esc(v.linkText || 'visit')} ↗</a>` : ''}
@@ -336,6 +372,7 @@ const contact = `
   <div class="eyebrow" style="margin:0">${nums.contact}. what's next?</div>
   <h2>Let's build something<br>that ships.</h2>
   ${P.availability ? `<p>${esc(fill(P.availability))}</p>` : ''}
+  ${P.location ? `<div class="loc">${esc(P.location)}</div>` : ''}
   ${email ? `<a class="btn btn-primary" href="mailto:${esc(email)}">${esc(P.contactButton || 'Get in touch')} ${SVG_MAIL}</a>` : ''}
   <div class="socials" style="justify-content:center">${socials}</div>
 </section>`;
@@ -346,6 +383,137 @@ const desc = fill(meta.description || P.intro || '');
 const siteUrl = String(meta.siteUrl || '').replace(/\/$/, '');
 const yearNow = new Date().getFullYear();
 
+// ---------- search engines ----------
+// accepts the bare code or the whole <meta> tag Google/Bing gives you
+const verifyCode = (v) => { const m = /content=["']([^"']+)/.exec(String(v || '')); return (m ? m[1] : String(v || '')).trim(); };
+const verifyTags = [['google-site-verification', meta.googleVerification], ['msvalidate.01', meta.bingVerification]]
+  .map(([name, v]) => (verifyCode(v) ? `<meta name="${name}" content="${esc(verifyCode(v))}">\n` : '')).join('');
+const ldTag = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+const PERSON_ID = `${siteUrl}/#person`;
+const place = String(P.location || '').split('·')[0].split(',').map((x) => x.trim()).filter(Boolean);
+const personLd = {
+  '@type': 'Person',
+  '@id': PERSON_ID,
+  name: P.fullName || P.name,
+  alternateName: (P.alternateNames || []).filter(Boolean),
+  jobTitle: role,
+  description: desc,
+  url: `${siteUrl}/`,
+  email: email ? `mailto:${email}` : undefined,
+  worksFor: P.companyFull ? { '@type': 'Organization', name: P.companyFull } : undefined,
+  address: place.length === 2 ? { '@type': 'PostalAddress', addressLocality: place[0], addressCountry: place[1] } : undefined,
+  alumniOf: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.institution })),
+  hasCredential: certifications.map((c) => ({ '@type': 'EducationalOccupationalCredential', name: c.name, recognizedBy: c.issuer ? { '@type': 'Organization', name: c.issuer } : undefined })),
+  knowsAbout: [...new Set(marquee)],
+  sameAs: [L.github, L.linkedin, L.upwork].filter(Boolean),
+};
+const homeLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${siteUrl}/#website`, url: `${siteUrl}/`, name: P.fullName || P.name, inLanguage: 'en', publisher: { '@id': PERSON_ID } },
+    { '@type': 'ProfilePage', '@id': `${siteUrl}/#profile`, url: `${siteUrl}/`, name: title, isPartOf: { '@id': `${siteUrl}/#website` }, mainEntity: { '@id': PERSON_ID } },
+    personLd,
+  ],
+};
+const authorLd = { '@type': 'Person', '@id': PERSON_ID, name: P.fullName || P.name, url: `${siteUrl}/` };
+const pageLd = (path, name, description, crumb) => ({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Article', headline: name, description, url: `${siteUrl}/${path}`, mainEntityOfPage: `${siteUrl}/${path}`, inLanguage: 'en', image: `${siteUrl}/assets/og.png`, author: authorLd },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: P.fullName || P.name, item: `${siteUrl}/` }, { '@type': 'ListItem', position: 2, name: crumb, item: `${siteUrl}/${path}` }] },
+  ],
+});
+
+const hasOg = existsSync(join(ROOT, 'src', 'og.png'));
+const ogTags = hasOg && siteUrl ? `<meta property="og:image" content="${esc(siteUrl)}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(title)}">
+<meta name="twitter:card" content="summary_large_image">` : '<meta name="twitter:card" content="summary">';
+const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">`;
+const VER = Date.now().toString(36);
+const accentStyle = `<style>:root{--accent:${ACCENT};--accent-rgb:${rgb(ACCENT).join(', ')}}</style>`;
+
+// small standalone pages (project pages, 404) that share the site's look
+const subPage = ({ pageTitle, pageDesc, path, base, body, noindex, ld }) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(pageDesc)}">
+<meta name="theme-color" content="#07090C">
+${noindex ? '<meta name="robots" content="noindex">' : `<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:description" content="${esc(pageDesc)}">
+${siteUrl ? `<meta property="og:url" content="${esc(siteUrl)}/${path}">\n<link rel="canonical" href="${esc(siteUrl)}/${path}">` : ''}
+${ogTags}
+${ld ? ldTag(ld) : ''}`}
+<link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
+${FONTS}
+<link rel="stylesheet" href="${base}assets/site.css?v=${VER}">
+${accentStyle}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<nav class="nav sub" aria-label="Main">
+  <a href="${base}" class="brand">~/${esc(String(P.name || 'me').toLowerCase())}<span class="blink acc" aria-hidden="true">_</span></a>
+  <a class="back" href="${base}#work">← all work</a>
+</nav>
+<main id="main">
+${body}
+</main>
+<footer class="footer"><span>© ${yearNow} ${esc(P.fullName || P.name)}</span><span><a href="${base}">back to portfolio</a></span></footer>
+</div>
+</body>
+</html>
+`;
+
+// a LinkedIn post or YouTube link becomes a player; anything else is ignored
+const videoEmbed = (u) => {
+  const s = String(u || '');
+  const li = /linkedin\.com\/.*?(activity|ugcPost|share)[:-](\d{10,})/.exec(s);
+  if (li) return { src: `https://www.linkedin.com/embed/feed/update/urn:li:${li[1]}:${li[2]}?compact=1`, cls: 'tall', link: `https://www.linkedin.com/feed/update/urn:li:${li[1]}:${li[2]}/`, site: 'LinkedIn' };
+  const yt = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/.exec(s);
+  return yt ? { src: `https://www.youtube-nocookie.com/embed/${yt[1]}`, cls: '', link: `https://youtu.be/${yt[1]}`, site: 'YouTube' } : null;
+};
+
+const projectPage = (p) => {
+  const video = videoEmbed(p.csVideo);
+  const c = readable(p.color);
+  const tools = (Array.isArray(p.csTools) ? p.csTools : []).filter(Boolean);
+  const link = url(p.url);
+  // each step line is "Title: explanation"
+  const steps = lines(p.csSteps).map((l) => { const i = l.indexOf(':'); return i > 0 ? [l.slice(0, i), l.slice(i + 1).trim()] : [l, '']; });
+  const block = (label, text) => (lines(text).length ? `<section class="cs-block"><h2>${label}</h2>${textBlock(text)}</section>` : '');
+  return subPage({
+    pageTitle: `${p.seoTitle || p.name} · ${P.fullName || P.name}`,
+    ld: siteUrl ? pageLd(`projects/${p.slug}/`, p.seoTitle || p.name, fill(p.description), p.name) : null,
+    pageDesc: fill(p.description),
+    path: `projects/${p.slug}/`,
+    base: '../../',
+    body: `<article class="cs">
+  <header>
+    ${p.subtitle ? `<div class="eyebrow" style="color:${c}">${esc(p.subtitle)}</div>` : ''}
+    <h1>${esc(p.name)}</h1>
+    <p class="lead">${esc(fill(p.description))}</p>
+  </header>
+  ${video ? `<section class="cs-block"><h2>See it</h2><iframe class="cs-video ${video.cls}" src="${esc(video.src)}" title="${esc(p.name)} video" loading="lazy" allowfullscreen></iframe><p class="cs-alt"><a href="${esc(video.link)}" target="_blank" rel="noopener">watch on ${video.site} ↗</a></p></section>` : ''}
+  ${block('The problem', p.csProblem)}
+  ${block('My role', p.csRole)}
+  <section class="cs-block"><h2>How it works</h2>
+    <ol class="cs-steps">${steps.map(([t, d]) => `<li class="card" style="--c:${c}"><h3>${esc(t)}</h3>${d ? `<p>${esc(fill(d))}</p>` : ''}</li>`).join('')}</ol>
+  </section>
+  ${tools.length ? `<section class="cs-block"><h2>Built with</h2><ul class="cs-tools">${tools.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
+  ${block('Outcome', p.csResult)}
+  <div class="ctas">${email ? `<a class="btn btn-primary" href="mailto:${esc(email)}?subject=${encodeURIComponent(p.name)}">Ask me about it ${SVG_MAIL}</a>` : ''}${link ? `<a class="btn btn-ghost" href="${esc(link)}"${ext(link)}>View project ↗</a>` : ''}</div>
+</article>`,
+  });
+};
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -353,31 +521,23 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#07090C">
+<meta name="author" content="${esc(P.fullName || P.name)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+${verifyTags}<meta name="theme-color" content="#07090C">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(P.fullName || P.name)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 ${siteUrl ? `<meta property="og:url" content="${esc(siteUrl)}/">\n<link rel="canonical" href="${esc(siteUrl)}/">` : ''}
-<meta name="twitter:card" content="summary">
+${ogTags}
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=${Date.now().toString(36)}">
-<style>:root{--accent:${ACCENT};--accent-rgb:${rgb(ACCENT).join(', ')}}</style>
-<script type="application/ld+json">${JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: P.fullName || P.name,
-  jobTitle: role,
-  worksFor: P.companyFull ? { '@type': 'Organization', name: P.companyFull } : undefined,
-  url: siteUrl || undefined,
-  email: email ? `mailto:${email}` : undefined,
-  sameAs: [L.github, L.linkedin, L.upwork].filter(Boolean),
-}).replace(/</g, '\\u003c')}</script>
+${FONTS}
+<link rel="stylesheet" href="assets/site.css?v=${VER}">
+${accentStyle}
+${ldTag(homeLd)}
 </head>
 <body>
-<a class="sr-only" href="#top">Skip to content</a>
+<a class="skip" href="#top">Skip to content</a>
 <div class="wrap">
 <nav class="nav" aria-label="Main">
   <a href="#top" class="brand">~/${esc(String(P.name || 'me').toLowerCase())}<span class="blink acc">_</span></a>
@@ -388,6 +548,9 @@ ${navHtml}
 ${resume ? `<a class="btn-outline" href="${esc(resume)}"${ext(resume)}>resume.pdf ${SVG_DL}</a>` : ''}
   </div>
 </nav>
+</div>
+<main>
+<div class="wrap">
 ${hero}
 </div>
 ${marqueeHtml}
@@ -401,6 +564,9 @@ ${talksHtml}
 ${beyond}
 ${learnHtml}
 ${contact}
+</div>
+</main>
+<div class="wrap">
 <footer class="footer"><span>© ${yearNow} ${esc(P.fullName || P.name)} · Built by hand, hosted on GitHub Pages</span><span>git commit -m "thanks for scrolling"</span></footer>
 </div>
 <script src="assets/site.js" defer></script>
@@ -428,3 +594,41 @@ if (existsSync(join(DATA_DIR, 'assets'))) copyDir(join(DATA_DIR, 'assets'), join
 if (existsSync(join(ROOT, 'learn'))) copyDir(join(ROOT, 'learn'), join(OUT, 'learn'));
 writeFileSync(join(OUT, '.nojekyll'), '');
 console.log(`Built _site/index.html — ${projects.length} projects, ${jobs.length} roles, ${talks.length} talks, ${ventures.length} ventures.`);
+if (hasOg) copyFileSync(join(ROOT, 'src', 'og.png'), join(OUT, 'assets', 'og.png'));
+for (const p of projects.filter((x) => x.slug)) {
+  mkdirSync(join(OUT, 'projects', p.slug), { recursive: true });
+  writeFileSync(join(OUT, 'projects', p.slug, 'index.html'), projectPage(p));
+}
+writeFileSync(join(OUT, '404.html'), subPage({
+  pageTitle: `Page not found · ${P.fullName || P.name}`, pageDesc: 'This page does not exist.', base: '/', noindex: true,
+  body: '<article class="cs"><header><div class="eyebrow">$ exit 404</div><h1>Nothing lives here.</h1><p class="lead">The link is old or mistyped.</p></header><div class="ctas"><a class="btn btn-primary" href="/">Back to the portfolio</a></div></article>',
+}));
+// robots.txt + sitemap.xml list every page that was built, whatever added it
+if (siteUrl) {
+  const pages = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const f = join(dir, name);
+      if (statSync(f).isDirectory()) walk(f);
+      else if (name === 'index.html') {
+        const path = relative(OUT, dir).split(sep).filter(Boolean).map((x) => x + '/').join('');
+        pages.push(path);
+        // hand-written pages (such as /learn/) get whatever search tags they are missing
+        // and any old github.io address in them becomes the current site address
+        const raw = readFileSync(f, 'utf8');
+        const page = raw.replaceAll('https://hasibul-hasan-shuvo.github.io', siteUrl);
+        const pageTitle = (/<title>([^<]*)/.exec(page) || [])[1];
+        const add = [
+          /rel="canonical"/.test(page) ? '' : `<link rel="canonical" href="${esc(siteUrl)}/${path}">`,
+          /property="og:url"/.test(page) ? '' : `<meta property="og:url" content="${esc(siteUrl)}/${path}">`,
+          /property="og:image"/.test(page) ? '' : ogTags,
+          /application\/ld\+json/.test(page) || !pageTitle ? '' : ldTag(pageLd(path, unesc(pageTitle), unesc((/name="description" content="([^"]*)"/.exec(page) || [])[1] || ''), unesc(pageTitle).split(' · ')[0])),
+        ].filter(Boolean).join('\n');
+        if (add || page !== raw) writeFileSync(f, page.replace('</head>', () => (add ? `${add}\n</head>` : '</head>')));
+      }
+    }
+  };
+  walk(OUT);
+  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.sort().map((x) => `  <url><loc>${esc(siteUrl)}/${x}</loc></url>`).join('\n')}\n</urlset>\n`);
+  writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
+}
