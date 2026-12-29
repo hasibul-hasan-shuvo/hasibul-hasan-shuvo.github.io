@@ -116,3 +116,14 @@
 .vz .node.dead { border-color: var(--bad); color: var(--bad); opacity: .6; text-decoration: line-through; }
 .vz .node.parent { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: reduce) { .vz *, .vz *::before { animation: none !important; transition: none !important; } }
+
+/* ---------- two languages (same switch as the other guides) ---------- */
+html[data-lang="bn"] [lang="en"]:not(html), html:not([data-lang="bn"]) [lang="bn"]:not(html) { display: none !important; }
+html[data-lang="bn"] body, html[data-lang="bn"] .opts button, html[data-lang="bn"] nav.side a, html[data-lang="bn"] .mob select { font-family: 'Hind Siliguri', Inter, system-ui, sans-serif; }
+html[data-lang="bn"] body { line-height: 1.85; }
+html[data-lang="bn"] header h1, html[data-lang="bn"] article h2, html[data-lang="bn"] article h3, html[data-lang="bn"] .vz h4 { font-family: 'Hind Siliguri', 'Inter Tight', Inter, sans-serif; letter-spacing: 0; line-height: 1.35; }
+html[data-lang="bn"] .vz-h, html[data-lang="bn"] .vz .vb, html[data-lang="bn"] .vz .actor, html[data-lang="bn"] .vz .chip { font-family: 'Hind Siliguri', 'JetBrains Mono', ui-monospace, monospace; }
+html[data-lang="bn"] .vz-h { font-size: 14px; }
+.lang-btn { font: 600 13px 'Hind Siliguri', 'JetBrains Mono', ui-monospace, monospace; color: #6EE7B7; background: rgba(110, 231, 183, .08); border: 1px solid rgba(110, 231, 183, .4); border-radius: 999px; padding: 4px 14px; cursor: pointer; min-height: 32px; }
+.lang-btn:hover { background: rgba(110, 231, 183, .16); }
+.lang-btn:focus-visible { outline: 3px solid #6EE7B7; outline-offset: 2px; }
