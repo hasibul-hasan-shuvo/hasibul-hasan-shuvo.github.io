@@ -25,4 +25,5 @@ python3 -m http.server 8080 --directory _site   # http://localhost:8080
 
 ## Pages setting
 
-Settings → Pages → Build and deployment → **Source: GitHub Actions**.
+Settings → Pages → Build and deployment → **Source: GitHub Actions**. Custom domain: `hasibulshuvo.com` (DNS at Cloudflare, all records "DNS only").
+The address used in search tags and the sitemap is "Site URL" in the panel's Settings.

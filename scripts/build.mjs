@@ -595,7 +595,9 @@ if (siteUrl) {
         const path = relative(OUT, dir).split(sep).filter(Boolean).map((x) => x + '/').join('');
         pages.push(path);
         // hand-written pages (such as /learn/) get whatever search tags they are missing
-        const page = readFileSync(f, 'utf8');
+        // and any old github.io address in them becomes the current site address
+        const raw = readFileSync(f, 'utf8');
+        const page = raw.replaceAll('https://hasibul-hasan-shuvo.github.io', siteUrl);
         const pageTitle = (/<title>([^<]*)/.exec(page) || [])[1];
         const add = [
           /rel="canonical"/.test(page) ? '' : `<link rel="canonical" href="${esc(siteUrl)}/${path}">`,
@@ -603,7 +605,7 @@ if (siteUrl) {
           /property="og:image"/.test(page) ? '' : ogTags,
           /application\/ld\+json/.test(page) || !pageTitle ? '' : ldTag(pageLd(path, unesc(pageTitle), unesc((/name="description" content="([^"]*)"/.exec(page) || [])[1] || ''), unesc(pageTitle).split(' · ')[0])),
         ].filter(Boolean).join('\n');
-        if (add) writeFileSync(f, page.replace('</head>', () => `${add}\n</head>`));
+        if (add || page !== raw) writeFileSync(f, page.replace('</head>', () => (add ? `${add}\n</head>` : '</head>')));
       }
     }
   };
