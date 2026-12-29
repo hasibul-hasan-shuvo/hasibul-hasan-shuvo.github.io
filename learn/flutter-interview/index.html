@@ -75,8 +75,9 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}th,td{tex
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="../interview-viz.css">
 </head>
-<body>
+<body data-viz="flutter">
 <div style="background:#0B1118;color:#C7D2DD;font:13px/1.4 'JetBrains Mono',ui-monospace,monospace;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;border-bottom:1px solid #1F2B38"><a href="../" style="color:#6EE7B7;text-decoration:none">&larr; all free guides</a><span>by <a href="../../" style="color:#6EE7B7;text-decoration:none">Hasibul Hasan</a> &middot; free to learn and share</span></div>
 <header><div class="in">
 <h1>Flutter interview prep</h1>
@@ -1225,5 +1226,6 @@ document.querySelectorAll('.why').forEach(w=>w.dataset.why=w.innerHTML);
 paint();show(location.hash.slice(1),false);
 }
 </script>
+<script src="../interview-viz.js"></script>
 </body>
 </html>

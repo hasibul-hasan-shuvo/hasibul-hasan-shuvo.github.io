@@ -139,6 +139,103 @@
   }
   window.LEARN.confetti = confetti;
 
+
+  // ===== widget kit =====
+  var T = window.LEARN.T;
+  var bnNum = function (n) { return getLang() === 'bn' ? String(n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(n); };
+  window.LEARN.bnNum = bnNum;
+  var NAV = '<button class="b" type="button" data-k="prev"><span lang="en">← Back</span><span lang="bn">← পেছনে</span></button>' +
+    '<button class="b pri" type="button" data-k="next"><span lang="en">Next →</span><span lang="bn">পরের ধাপ →</span></button>';
+
+  // sorter game: .sorter > .sort-b (bucket buttons) + .sort-item[data-ans] > .si-q + .si-why
+  [].slice.call(document.querySelectorAll('[data-sorter]')).forEach(function (box) {
+    var tpl = box.querySelector('.sort-b'), items = [].slice.call(box.querySelectorAll('.sort-item'));
+    var score = box.querySelector('[data-sort-score]'), right = 0, answered = 0;
+    items.forEach(function (it) {
+      var wrap = document.createElement('div'); wrap.className = 'si-btns';
+      wrap.innerHTML = tpl.innerHTML;
+      it.querySelector('.si-q').after(wrap);
+      wrap.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b || it.classList.contains('done')) return;
+        var ans = it.getAttribute('data-ans').split(','), pick = b.getAttribute('data-b'), ok = ans.indexOf(pick) >= 0;
+        [].slice.call(wrap.querySelectorAll('button')).forEach(function (x) { x.disabled = true; if (ans.indexOf(x.getAttribute('data-b')) >= 0) x.classList.add('right'); });
+        if (!ok) b.classList.add('wrong');
+        it.classList.add('done', ok ? 'ok' : 'no');
+        answered++; if (ok) right++;
+        paint();
+        if (answered === items.length && right === items.length) confetti();
+      });
+    });
+    function paint() {
+      if (!score) return;
+      var done = answered === items.length;
+      score.textContent = T(right + ' of ' + items.length + ' right' + (done ? (right === items.length ? ' · perfect! 🎉' : ' · nice try') : ''),
+        bnNum(items.length) + 'টার মধ্যে ' + bnNum(right) + 'টা ঠিক' + (done ? (right === items.length ? ' · একদম পারফেক্ট! 🎉' : ' · ভালো চেষ্টা') : ''));
+    }
+    paint(); langCbs.push(paint);
+  });
+
+  // stepper: .stepper[data-stepper] > .stp (one shown at a time). data-onstep fires an event for custom scenes.
+  [].slice.call(document.querySelectorAll('[data-stepper]')).forEach(function (box) {
+    var steps = [].slice.call(box.querySelectorAll(':scope > .stp')), i = 0, timer = null;
+    var ctl = document.createElement('div'); ctl.className = 'st-ctl';
+    ctl.innerHTML = NAV + '<button class="b" type="button" data-k="play"><span lang="en">▶ Play</span><span lang="bn">▶ চালাও</span></button><span class="st-dots">' + steps.map(function () { return '<i></i>'; }).join('') + '</span>';
+    box.appendChild(ctl);
+    var count = box.querySelector('[data-st-count]');
+    function show(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      steps.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+      [].slice.call(ctl.querySelectorAll('.st-dots i')).forEach(function (d, k) { d.className = k === i ? 'on' : (k < i ? 'past' : ''); });
+      if (count) count.textContent = T('step ' + (i + 1) + ' of ' + steps.length, bnNum(steps.length) + 'টার মধ্যে ' + bnNum(i + 1) + ' নম্বর');
+      box.dispatchEvent(new CustomEvent('step', { detail: i }));
+    }
+    ctl.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (timer) { clearInterval(timer); timer = null; }
+      if (k === 'next') show(i + 1 >= steps.length ? 0 : i + 1);
+      if (k === 'prev') show(i - 1);
+      if (k === 'play') { show(0); timer = setInterval(function () { if (i >= steps.length - 1) { clearInterval(timer); timer = null; } else show(i + 1); }, reduce ? 60 : 2800); }
+    });
+    box.LEARNshow = show;
+    show(0); langCbs.push(function () { show(i); });
+  });
+
+  // flip cards
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest('.flip'); if (!f) return;
+    f.classList.toggle('on'); f.setAttribute('aria-pressed', f.classList.contains('on') ? 'true' : 'false');
+  });
+  [].slice.call(document.querySelectorAll('.flip')).forEach(function (f) { f.setAttribute('aria-pressed', 'false'); });
+
+  // code walkthrough: .walk[data-walk] > figure.code + ol.walk-steps > li[data-lines="3-5,9"]
+  [].slice.call(document.querySelectorAll('[data-walk]')).forEach(function (box) {
+    var code = box.querySelector('pre code'), lis = [].slice.call(box.querySelectorAll('.walk-steps li')), i = 0;
+    if (!code || !lis.length) return;
+    code.innerHTML = code.innerHTML.split('\n').map(function (l) { return '<span class="ln">' + (l || ' ') + '</span>'; }).join('');
+    var lines = [].slice.call(code.querySelectorAll('.ln')), pre = box.querySelector('pre');
+    var ctl = document.createElement('div'); ctl.className = 'st-ctl';
+    ctl.innerHTML = NAV + '<span class="hint" data-w-count></span><span class="st-dots">' + lis.map(function () { return '<i></i>'; }).join('') + '</span>';
+    box.querySelector('.walk-steps').after(ctl);
+    function parse(r) { var out = []; r.split(',').forEach(function (p) { var a = p.split('-').map(Number); for (var n = a[0]; n <= (a[1] || a[0]); n++) out.push(n - 1); }); return out; }
+    function show(n) {
+      i = Math.max(0, Math.min(lis.length - 1, n));
+      box.classList.add('active');
+      var hl = parse(lis[i].getAttribute('data-lines'));
+      lines.forEach(function (l, k) { l.classList.toggle('hl', hl.indexOf(k) >= 0); });
+      lis.forEach(function (l, k) { l.classList.toggle('on', k === i); });
+      [].slice.call(ctl.querySelectorAll('.st-dots i')).forEach(function (d, k) { d.className = k === i ? 'on' : (k < i ? 'past' : ''); });
+      ctl.querySelector('[data-w-count]').textContent = T((i + 1) + ' / ' + lis.length, bnNum(i + 1) + ' / ' + bnNum(lis.length));
+      var first = lines[hl[0]];
+      if (first && pre) { var top = first.offsetTop - pre.clientHeight / 3; pre.scrollTop = top > 0 ? top : 0; }
+    }
+    ctl.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      show(b.getAttribute('data-k') === 'next' ? (i + 1 >= lis.length ? 0 : i + 1) : i - 1);
+    });
+    show(0); langCbs.push(function () { show(i); });
+  });
+
   // mark guide as finished
   var slug = document.body.getAttribute('data-guide');
   var doneBtn = document.querySelector('[data-mark-done]');

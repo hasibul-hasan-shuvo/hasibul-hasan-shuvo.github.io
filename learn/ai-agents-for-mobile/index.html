@@ -38,6 +38,12 @@ html[data-lang="bn"] .loop span.st { font-family: 'Hind Siliguri', sans-serif; f
 .dots i.ok { background: var(--accent); } .dots i.no { background: var(--red); } .dots i.cur { border-color: var(--accent); }
 .chk { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; background: var(--card); cursor: pointer; }
 .chk input { margin-top: 4px; flex: none; }
+.sk-rows { margin-top: 14px; display: grid; gap: 12px; }
+.sk-row b { display: block; font: 500 14px Inter, sans-serif; color: var(--ink); margin-bottom: 5px; }
+html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-size: 15px; }
+.sk-bar { display: grid; grid-template-columns: 26px 1fr 40px; align-items: center; gap: 8px; margin: 3px 0; font: 12px var(--mono); color: var(--muted); }
+.sk-bar .tr { height: 12px; border-radius: 999px; background: #0E1621; border: 1px solid var(--line); overflow: hidden; }
+.sk-bar .tr i { display: block; height: 100%; border-radius: 999px; transition: width .7s cubic-bezier(.2,.7,.2,1); }
 </style>
 </head>
 <body data-guide="ai-agents-for-mobile">
@@ -93,6 +99,17 @@ html[data-lang="bn"] .loop span.st { font-family: 'Hind Siliguri', sans-serif; f
     <li><strong>ভালো কোড কেমন দেখতে চেনা:</strong> নিজের লেখা না এমন কোডে বাগ বা বাদ পড়া error স্ক্রিন খুঁজে পাওয়া।</li>
     <li><strong>কাজ করছে, সেটা প্রমাণ করা:</strong> টেস্ট, আসল ফোন আর মাপজোখ দিয়ে, "compile হয়ে গেছে" দিয়ে না।</li>
   </ul>
+  
+  <div class="demo" id="skillDemo">
+    <div class="demo-h"><span class="live"><span lang="en">who’s better at what?</span><span lang="bn">কে কোনটায় ভালো?</span></span></div>
+    <div class="seg" role="group" aria-label="Situation">
+      <button type="button" data-sk="0" aria-pressed="true"><span lang="en">Agent, day one</span><span lang="bn">এজেন্ট, প্রথম দিন</span></button>
+      <button type="button" data-sk="1" aria-pressed="false"><span lang="en">+ a good brief</span><span lang="bn">+ ভালো একটা brief</span></button>
+      <button type="button" data-sk="2" aria-pressed="false"><span lang="en">You + agent together</span><span lang="bn">আপনি + এজেন্ট একসাথে</span></button>
+    </div>
+    <div class="sk-rows" data-sk-rows></div>
+    <p class="hint" data-sk-note></p>
+  </div>
   <div class="insight" lang="en"><p>Agents slip up most where mobile is hardest: <strong>screens opening and closing, waiting for the network, memory, and each platform's rules</strong>. Their code usually looks neat. The bugs hide in the gap between "works on my simulator" and "works on a cheap phone with one bar of signal". The game below is all about that gap.</p></div>
   <div class="insight" lang="bn"><p>মোবাইলের সবচেয়ে কঠিন জায়গাগুলোতেই এজেন্ট বেশি ভুল করে: <strong>স্ক্রিন খোলা-বন্ধ, নেটওয়ার্কের জন্য অপেক্ষা, মেমরি, আর প্রতিটা প্ল্যাটফর্মের নিয়ম</strong>। তার কোড সাধারণত দেখতে খুব গোছানো। বাগ লুকিয়ে থাকে "আমার simulator এ চলে" আর "এক দাগ নেটওয়ার্কের সস্তা ফোনে চলে" এর মাঝের ফাঁকে। নিচের খেলাটা পুরোপুরি সেই ফাঁক নিয়েই।</p></div>
 </section>
@@ -162,7 +179,7 @@ html[data-lang="bn"] .loop span.st { font-family: 'Hind Siliguri', sans-serif; f
   <h2 lang="bn">এজেন্টকে আপনার প্রজেক্ট একবারই শেখান</h2>
   <p lang="en">Most coding agents read an instructions file in your repository (often called <code>AGENTS.md</code> or similar; check your tool's docs). Put the rules you'd otherwise repeat in every brief there. It's like the welcome note you'd leave for a new teammate.</p>
   <p lang="bn">বেশিরভাগ কোডিং এজেন্ট আপনার repository তে একটা নির্দেশনা ফাইল পড়ে (প্রায়ই নাম <code>AGENTS.md</code> বা এমন কিছু; আপনার টুলের docs দেখুন)। যে নিয়মগুলো প্রতিটা brief এ বারবার লিখতেন, সেগুলো এখানে রাখুন। নতুন সহকর্মীর জন্য রেখে যাওয়া স্বাগত নোটের মতো।</p>
-  <figure class="code"><figcaption>AGENTS.md (example)</figcaption><pre><code># How we build this app
+  <div class="walk" data-walk><figure class="code"><figcaption>AGENTS.md (example)</figcaption><pre><code># How we build this app
 
 ## Architecture
 - Screens read from repositories; repositories read the local DB first.
@@ -179,7 +196,7 @@ html[data-lang="bn"] .loop span.st { font-family: 'Hind Siliguri', sans-serif; f
 ## Done means
 - `flutter analyze` is clean and `flutter test` passes.
 - New logic has a test. Bug fixes start with a failing test.
-- Screenshots of changed screens in light and dark mode in the PR.</code></pre></figure>
+- Screenshots of changed screens in light and dark mode in the PR.</code></pre></figure><ol class="walk-steps"><li data-lines="4-5"><span lang="en"><b>Where things live.</b> Without this, an agent happily calls the API straight from a button.</span><span lang="bn"><b>কোন জিনিস কোথায়।</b> এটা না থাকলে এজেন্ট খুশিমনে একটা বাটন থেকেই সরাসরি API কল করে বসে।</span></li><li data-lines="9"><span lang="en"><b>Stops bug #5 in the game</b>: money in <code>double</code>.</span><span lang="bn"><b>খেলার ৫ নম্বর বাগ আটকায়</b>: <code>double</code> এ টাকা।</span></li><li data-lines="10"><span lang="en"><b>Stops bug #1</b>: using <code>context</code> after the screen is gone.</span><span lang="bn"><b>১ নম্বর বাগ আটকায়</b>: স্ক্রিন বন্ধ হওয়ার পরে <code>context</code> ব্যবহার।</span></li><li data-lines="11"><span lang="en"><b>Stops bug #3</b>: the listener that never stops.</span><span lang="bn"><b>৩ নম্বর বাগ আটকায়</b>: যে listener কখনো থামে না।</span></li><li data-lines="12"><span lang="en"><b>Stops bug #6</b>: building 5,000 rows at once.</span><span lang="bn"><b>৬ নম্বর বাগ আটকায়</b>: একসাথে ৫,০০০ row বানানো।</span></li><li data-lines="15-18"><span lang="en"><b>What "done" means.</b> The agent can check these itself before it tells you it’s finished.</span><span lang="bn"><b>"শেষ" মানে কী।</b> "শেষ" বলার আগে এজেন্ট নিজেই এগুলো যাচাই করে নিতে পারে।</span></li></ol></div>
   <p lang="en">This pays off again and again: every rule you write down is one less mistake to catch in every review after it.</p>
   <p lang="bn">এর লাভ বারবার আসে: প্রতিটা লিখে রাখা নিয়ম মানে এরপরের প্রতিটা রিভিউতে ধরার মতো একটা ভুল কম।</p>
 </section>
@@ -412,6 +429,29 @@ html[data-lang="bn"] .loop span.st { font-family: 'Hind Siliguri', sans-serif; f
   rv.addEventListener('change', function (e) { store('learn:rv:' + e.target.dataset.c, e.target.checked ? '1' : '0'); });
   reviewHtml();
   L.onLang(reviewHtml);
+
+  /* ---------- who's better at what ---------- */
+  (function () {
+    var d = document.getElementById('skillDemo'); if (!d) return;
+    var skills = [['Typing code fast', 'দ্রুত কোড টাইপ করা'], ['Knowing your app, users and rules', 'আপনার অ্যাপ, ইউজার আর নিয়ম জানা'], ['Catching real-phone bugs', 'আসল ফোনের বাগ ধরা'], ['Proving it works', 'কাজ করছে, তা প্রমাণ করা']];
+    var states = [
+      { agent: [98, 8, 25, 20], you: [25, 95, 80, 85], note: ['Super fast, but it doesn’t know your app yet. Like a new teammate on day one.', 'দারুণ দ্রুত, কিন্তু এখনো আপনার অ্যাপ চেনে না। প্রথম দিনের নতুন সহকর্মীর মতো।'] },
+      { agent: [98, 60, 40, 55], you: [25, 95, 80, 85], note: ['A clear brief and an instructions file teach it your rules. Big jump, but still not enough on its own.', 'পরিষ্কার brief আর নির্দেশনা ফাইল তাকে আপনার নিয়ম শেখায়। বড় লাফ, কিন্তু একা এখনো যথেষ্ট না।'] },
+      { agent: [98, 95, 92, 95], you: null, note: ['Together you get the agent’s speed and your judgment. This is the engineer companies want now.', 'একসাথে পাওয়া যায় এজেন্টের গতি আর আপনার বিচারবুদ্ধি। কোম্পানিগুলো এখন ঠিক এই ইঞ্জিনিয়ারই চায়।'] }
+    ];
+    var cur = 0;
+    function paint() {
+      var st = states[cur];
+      d.querySelector('[data-sk-rows]').innerHTML = skills.map(function (sk, i) {
+        var bar = function (ic, v, col) { return '<div class="sk-bar"><span>' + ic + '</span><span class="tr"><i style="width:' + v + '%;background:' + col + '"></i></span><span>' + L.bnNum(v) + '</span></div>'; };
+        return '<div class="sk-row"><b>' + T(sk[0], sk[1]) + '</b>' + (st.you ? bar('🤖', st.agent[i], '#7DD3FC') + bar('🧑', st.you[i], '#6EE7B7') : bar('🤝', st.agent[i], 'linear-gradient(90deg,#7DD3FC,#6EE7B7)')) + '</div>';
+      }).join('');
+      d.querySelector('[data-sk-note]').textContent = T(st.note[0], st.note[1]);
+      d.querySelectorAll('[data-sk]').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-sk')) === cur ? 'true' : 'false'); });
+    }
+    d.addEventListener('click', function (e) { var b = e.target.closest('[data-sk]'); if (b) { cur = Number(b.getAttribute('data-sk')); paint(); } });
+    paint(); L.onLang(paint);
+  })();
 })();
 </script>
 </body>

@@ -42,6 +42,25 @@ html[data-lang="bn"] .step-card h4, html[data-lang="bn"] .lv h4, html[data-lang=
 .lv div { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 14px; }
 .lv h4 { margin: 0 0 6px; font: 600 16px var(--display); }
 .lv p { margin: 4px 0; font-size: 14.5px; }
+.api-io { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+@media (max-width: 640px) { .api-io { grid-template-columns: 1fr; } }
+.api-io .hint { margin: 0 0 4px; }
+.api-pre { margin: 0; font: 12px/1.6 var(--mono); background: #0C141E; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 92px; white-space: pre-wrap; color: var(--ink-2); animation: pop .25s ease-out; }
+.api-pre .ok { color: var(--accent); } .api-pre .bad { color: var(--red); }
+.req-rows { display: grid; gap: 6px; margin-top: 12px; }
+.req { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: center; font: 12.5px var(--mono); }
+html[data-lang="bn"] .req { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+.req .st { padding: 6px 10px; border-radius: 8px; background: #132030; border: 1px solid var(--line-2); color: var(--muted); animation: pop .25s ease-out; }
+.req .st.ok { border-color: var(--accent); color: var(--accent); }
+.req .st.bad { border-color: var(--red); color: var(--red); }
+.req .st.wait { border-color: var(--amber); color: var(--amber); }
+.lv-step { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; }
+@media (max-width: 560px) { .lv-step { grid-template-columns: 1fr; } }
+.rings { width: 150px; height: 150px; }
+.rings .rg { fill: #132030; stroke: #2B3A4B; stroke-width: 1.5; transition: all .5s; }
+.rings .rg.past { fill: #11241F; stroke: #2E6B5C; }
+.rings .rg.on { fill: rgba(110,231,183,.18); stroke: #6EE7B7; stroke-width: 2.5; animation: ringpop .6s ease-out; transform-origin: 100px 100px; }
+@keyframes ringpop { from { transform: scale(.85); opacity: .4; } to { transform: none; opacity: 1; } }
 </style>
 </head>
 <body data-guide="mobile-to-full-stack">
@@ -87,18 +106,7 @@ html[data-lang="bn"] .step-card h4, html[data-lang="bn"] .lv h4, html[data-lang=
   <h2 lang="bn">সুখবর: এর অর্ধেক আপনি আগেই জানেন</h2>
   <p lang="en">The backend isn't a foreign country. Almost every idea has a mobile twin you've used for years.</p>
   <p lang="bn">ব্যাকএন্ড কোনো অচেনা দেশ না। প্রায় প্রতিটা আইডিয়ার একটা মোবাইল যমজ আছে, যেটা আপনি বছরের পর বছর ব্যবহার করছেন।</p>
-  <div class="tbl"><table>
-    <thead><tr><th><span lang="en">You know this on mobile</span><span lang="bn">মোবাইলে যা জানেন</span></th><th><span lang="en">Its backend twin</span><span lang="bn">ব্যাকএন্ডে তার যমজ</span></th></tr></thead>
-    <tbody>
-      <tr><td>Screen → ViewModel → Repository</td><td>Route → Service → Repository</td></tr>
-      <tr><td><span lang="en">Local database migrations</span><span lang="bn">লোকাল database migration</span></td><td><span lang="en">Database migrations, run on deploy</span><span lang="bn">Database migration, deploy এর সময় চলে</span></td></tr>
-      <tr><td><span lang="en">Retries and offline queues</span><span lang="bn">Retry আর অফলাইন queue</span></td><td><span lang="en">Safe-to-repeat APIs and job queues</span><span lang="bn">বারবার চালালেও নিরাপদ API, আর job queue</span></td></tr>
-      <tr><td><span lang="en">Isolates / background work</span><span lang="bn">Isolate / background কাজ</span></td><td><span lang="en">Worker processes reading a queue</span><span lang="bn">Queue থেকে কাজ নেওয়া worker</span></td></tr>
-      <tr><td>Remote config, feature flags</td><td><span lang="en">Environment variables and flags</span><span lang="bn">Environment variable আর flag</span></td></tr>
-      <tr><td><span lang="en">Crash reports and analytics</span><span lang="bn">Crash রিপোর্ট আর analytics</span></td><td><span lang="en">Logs, metrics and traces</span><span lang="bn">Log, metric আর trace</span></td></tr>
-      <tr><td><span lang="en">Store release, staged rollout</span><span lang="bn">Store release, ধাপে ধাপে rollout</span></td><td><span lang="en">CI/CD, gradual deploys, rollback</span><span lang="bn">CI/CD, ধীরে deploy, rollback</span></td></tr>
-    </tbody>
-  </table></div>
+  <p class="flip-hint"><span lang="en">// the front is mobile. Tap to see its backend twin</span><span lang="bn">// সামনে মোবাইলের জিনিস। ট্যাপ করে দেখুন ব্যাকএন্ডে তার যমজ</span></p><div class="flips"><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🧱</span><span class="f-t"><span lang="en">Screen → ViewModel → Repository</span><span lang="bn">Screen → ViewModel → Repository</span></span></span><span class="f-back"><span class="f-ico">🖥️</span><span class="f-s"><span lang="en">Route → Service → Repository. Same layers, different names.</span><span lang="bn">Route → Service → Repository। একই layer, শুধু নাম আলাদা।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🗃️</span><span class="f-t"><span lang="en">Local database migrations</span><span lang="bn">লোকাল database migration</span></span></span><span class="f-back"><span class="f-ico">🖥️</span><span class="f-s"><span lang="en">Database migrations, run when you deploy.</span><span lang="bn">Database migration, deploy এর সময় চলে।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🔁</span><span class="f-t"><span lang="en">Retries and offline queues</span><span lang="bn">Retry আর অফলাইন queue</span></span></span><span class="f-back"><span class="f-ico">🖥️</span><span class="f-s"><span lang="en">Safe-to-repeat APIs and job queues.</span><span lang="bn">বারবার চালালেও নিরাপদ API, আর job queue।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🧵</span><span class="f-t"><span lang="en">Isolates and background work</span><span lang="bn">Isolate আর background কাজ</span></span></span><span class="f-back"><span class="f-ico">🖥️</span><span class="f-s"><span lang="en">Worker processes that take jobs from a queue.</span><span lang="bn">Queue থেকে কাজ নেওয়া worker process।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🎚️</span><span class="f-t"><span lang="en">Remote config, feature flags</span><span lang="bn">Remote config, feature flag</span></span></span><span class="f-back"><span class="f-ico">🖥️</span><span class="f-s"><span lang="en">Environment variables and flags.</span><span lang="bn">Environment variable আর flag।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🐞</span><span class="f-t"><span lang="en">Crash reports and analytics</span><span lang="bn">Crash রিপোর্ট আর analytics</span></span></span><span class="f-back"><span class="f-ico">🖥️</span><span class="f-s"><span lang="en">Logs, metrics and traces.</span><span lang="bn">Log, metric আর trace।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🚀</span><span class="f-t"><span lang="en">Store release, staged rollout</span><span lang="bn">Store release, ধাপে ধাপে rollout</span></span></span><span class="f-back"><span class="f-ico">🖥️</span><span class="f-s"><span lang="en">CI/CD, gradual deploys and rollback.</span><span lang="bn">CI/CD, ধীরে ধীরে deploy আর rollback।</span></span></span></span></button></div>
   <div class="insight" lang="en"><p>Mobile engineers have a secret advantage: you've lived with <strong>bad networks and apps you can't force-update</strong>. Many backend bugs come from assuming the app behaves nicely. You already know it doesn't, so you'll build APIs that survive retries, old versions and double taps.</p></div>
   <div class="insight" lang="bn"><p>মোবাইল ইঞ্জিনিয়ারদের একটা গোপন সুবিধা আছে: আপনি <strong>খারাপ নেট আর জোর করে আপডেট করানো যায় না এমন অ্যাপ</strong> নিয়ে দিন কাটিয়েছেন। অনেক ব্যাকএন্ড বাগ আসে এই ধারণা থেকে যে অ্যাপ ভালো ছেলের মতো আচরণ করবে। আপনি জানেন করে না, তাই আপনার বানানো API retry, পুরনো ভার্সন আর দুইবার ট্যাপ সবই সামলাবে।</p></div>
 </section>
@@ -213,6 +221,21 @@ def create_order(body: NewOrder, idempotency_key: str = Header()):
     row = db.execute("SELECT id, item, qty, total_cents FROM orders "
                      "WHERE idempotency_key = ?", (idempotency_key,)).fetchone()
     return {"id": row[0], "item": row[1], "qty": row[2], "total_cents": row[3]}</code></pre></figure>
+  
+  <div class="demo" id="apiDemo">
+    <div class="demo-h"><span class="live"><span lang="en">try to break this API</span><span lang="bn">এই API টা ভাঙার চেষ্টা করুন</span></span><span data-api-out></span></div>
+    <div class="ctl" style="flex-wrap:wrap">
+      <button class="b pri" type="button" data-api="ok"><span lang="en">☕ Order 2 lattes</span><span lang="bn">☕ ২টা latte অর্ডার</span></button>
+      <button class="b" type="button" data-api="retry"><span lang="en">🔁 Network blip: send it again</span><span lang="bn">🔁 নেট গেলো: আবার পাঠাও</span></button>
+      <button class="b" type="button" data-api="hack"><span lang="en">😈 Sneak in "price: 1"</span><span lang="bn">😈 চুপিচুপি "price: 1" পাঠাও</span></button>
+      <button class="b" type="button" data-api="zero"><span lang="en">0️⃣ Order zero</span><span lang="bn">0️⃣ শূন্যটা অর্ডার</span></button>
+      <button class="b" type="button" data-api="pizza"><span lang="en">🍕 Order a pizza (not on the menu)</span><span lang="bn">🍕 পিৎজা অর্ডার (মেনুতে নেই)</span></button>
+      <button class="b" type="button" data-api="nokey"><span lang="en">🙈 Forget the key</span><span lang="bn">🙈 Key দিতে ভুলে গেলাম</span></button>
+    </div>
+    <div class="api-io"><div><p class="hint"><span lang="en">request</span><span lang="bn">রিকোয়েস্ট</span></p><pre class="api-pre" data-api-req></pre></div><div><p class="hint"><span lang="en">response</span><span lang="bn">রেসপন্স</span></p><pre class="api-pre" data-api-res></pre></div></div>
+    <p class="scene-cap" data-api-note></p>
+    <div class="rows-mini" data-api-db></div>
+  </div>
   <ul lang="en">
     <li><strong>Checks at the door:</strong> quantity must be 1 to 50, or the request is refused before any work.</li>
     <li><strong>The server owns the price.</strong> The app says what it wants, never what it costs, so nobody can edit a request and pay 1 tk.</li>
@@ -240,6 +263,16 @@ def create_order(body: NewOrder, idempotency_key: str = Header()):
   <h3 lang="bn">যে বাগ হঠাৎ হঠাৎ মানুষকে লগআউট করে দেয়</h3>
   <p lang="en">The day pass expires. Your app fires 5 requests at once; all 5 get "401, pass expired"; all 5 rush to the desk. If each membership card works only once (called rotation), the first one gets a new pass, the other 4 are rejected, and the user is logged out. The fix: let <strong>only one</strong> go to the desk, and the others wait for it.</p>
   <p lang="bn">ডে-পাসের মেয়াদ শেষ। আপনার অ্যাপ একসাথে ৫টা রিকোয়েস্ট পাঠালো; ৫টাই পেল "401, পাস শেষ"; ৫টাই দৌড়ালো ডেস্কে। যদি প্রতিটা মেম্বারশিপ কার্ড একবারই কাজ করে (একে বলে rotation), প্রথমজন নতুন পাস পাবে, বাকি ৪টা বাতিল, আর ইউজার লগআউট। সমাধান: <strong>শুধু একজন</strong> ডেস্কে যাক, বাকিরা তার জন্য অপেক্ষা করুক।</p>
+  <div class="demo" id="authDemo">
+    <div class="demo-h"><span class="live"><span lang="en">5 requests, 1 expired pass</span><span lang="bn">৫টা রিকোয়েস্ট, ১টা মেয়াদোত্তীর্ণ পাস</span></span><span data-auth-out></span></div>
+    <div class="seg" role="group" aria-label="Refresh style">
+      <button type="button" data-am="naive" aria-pressed="true"><span lang="en">😵 Everyone runs to the desk</span><span lang="bn">😵 সবাই ডেস্কে দৌড়ায়</span></button>
+      <button type="button" data-am="safe" aria-pressed="false"><span lang="en">😌 One goes, others wait</span><span lang="bn">😌 একজন যায়, বাকিরা অপেক্ষা করে</span></button>
+    </div>
+    <div class="ctl"><button class="b pri" type="button" data-auth-go><span lang="en">⏰ Expire the day pass</span><span lang="bn">⏰ ডে-পাসের মেয়াদ শেষ করো</span></button></div>
+    <div class="req-rows" data-auth-rows></div>
+    <p class="scene-cap" data-auth-note></p>
+  </div>
   <figure class="code"><figcaption>lib/auth/token_refresher.dart</figcaption><pre><code>class TokenRefresher {
   TokenRefresher(this._doRefresh);
 
@@ -284,6 +317,7 @@ def create_order(body: NewOrder, idempotency_key: str = Header()):
       <tr><td>Log, metric, trace</td><td>ইউজার বলার আগেই জানা কী ভেঙেছে</td><td>Password, token বা ব্যক্তিগত তথ্য log করে ফেলা</td></tr>
     </tbody>
   </table></div>
+  <div class="demo sorter" data-sorter><div class="demo-h"><span class="live"><span lang="en">which tool fits? tap the right one</span><span lang="bn">কোন টুলটা মানাবে? ঠিকটায় ট্যাপ করুন</span></span><span data-sort-score></span></div><div class="sort-b"><button type="button" data-b="0"><span lang="en">Cache</span><span lang="bn">Cache</span></button><button type="button" data-b="1"><span lang="en">Queue + worker</span><span lang="bn">Queue + worker</span></button><button type="button" data-b="2"><span lang="en">File storage</span><span lang="bn">ফাইল storage</span></button><button type="button" data-b="3"><span lang="en">Env variable</span><span lang="bn">Env variable</span></button><button type="button" data-b="4"><span lang="en">Logs & metrics</span><span lang="bn">Log আর metric</span></button></div><div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">Send a welcome email to 10,000 new users</span><span lang="bn">১০,০০০ নতুন ইউজারকে স্বাগত ইমেইল পাঠানো</span></p><p class="si-why"><span lang="en">Queue + worker. Slow, can fail, and nobody needs to wait for it.</span><span lang="bn">Queue + worker। স্লো, ফেইল করতে পারে, আর কারো এর জন্য অপেক্ষা করার দরকার নেই।</span></p></div><div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">The same menu is read 50,000 times an hour</span><span lang="bn">একই মেনু ঘণ্টায় ৫০,০০০ বার পড়া হয়</span></p><p class="si-why"><span lang="en">Cache. Many people reading the same thing. Clear it when the menu changes.</span><span lang="bn">Cache। অনেকে একই জিনিস পড়ে। মেনু বদলালে মুছে দিন।</span></p></div><div class="sort-item" data-ans="2"><p class="si-q"><span lang="en">A user uploads a 6 MB photo for their profile</span><span lang="bn">একজন ইউজার প্রোফাইলের জন্য ৬ MB ছবি আপলোড করে</span></p><p class="si-why"><span lang="en">File storage, with a short-lived upload link, so the photo skips your API.</span><span lang="bn">ফাইল storage, অল্প সময়ের আপলোড লিংক দিয়ে, যেন ছবিটা আপনার API তে না ঢোকে।</span></p></div><div class="sort-item" data-ans="3"><p class="si-q"><span lang="en">The secret key for the payment company</span><span lang="bn">পেমেন্ট কোম্পানির গোপন key</span></p><p class="si-why"><span lang="en">Env variable (or a secret store). Never in the code, never in the app.</span><span lang="bn">Env variable (বা secret store)। কোডে কখনো না, অ্যাপে তো কখনোই না।</span></p></div><div class="sort-item" data-ans="4"><p class="si-q"><span lang="en">Knowing that checkout got slow at 9 pm, before users complain</span><span lang="bn">ইউজার অভিযোগ করার আগেই জানা যে রাত ৯টায় checkout স্লো হয়ে গেছে</span></p><p class="si-why"><span lang="en">Logs & metrics. A dashboard and an alert tell you first.</span><span lang="bn">Log আর metric। একটা dashboard আর alert আপনাকে আগেই জানায়।</span></p></div></div>
   <div class="insight" lang="en"><p><strong>Add first, remove later.</strong> Old app versions keep calling your API for months. To rename a field, add the new one and send both; update the app; only remove the old field when almost nobody uses old versions. This one habit prevents most "the update broke the old app" disasters.</p></div>
   <div class="insight" lang="bn"><p><strong>আগে যোগ, পরে বাদ।</strong> পুরনো অ্যাপ ভার্সন মাসের পর মাস আপনার API কল করতে থাকে। একটা field এর নাম বদলাতে চাইলে নতুনটা যোগ করে দুটোই পাঠান; অ্যাপ আপডেট করুন; প্রায় কেউ পুরনো ভার্সন না চালালে তবেই পুরনো field বাদ দিন। এই একটা অভ্যাস "আপডেট পুরনো অ্যাপ ভেঙে দিলো" ধরনের বেশিরভাগ দুর্ঘটনা আটকায়।</p></div>
 </section>
@@ -302,18 +336,7 @@ def create_order(body: NewOrder, idempotency_key: str = Header()):
   <div class="eyebrow">08.</div>
   <h2 lang="en">Where this takes you: what each level is judged on</h2>
   <h2 lang="bn">এটা কোথায় নিয়ে যাবে: প্রতিটা লেভেলে কী দেখা হয়</h2>
-  <div class="lv" lang="en">
-    <div><h4 class="acc">Mid</h4><p><strong>Scope:</strong> a feature.</p><p><strong>Judged on:</strong> shipping it well, with tests, without hand-holding.</p></div>
-    <div><h4 class="acc">Senior</h4><p><strong>Scope:</strong> a product area, app and API.</p><p><strong>Judged on:</strong> good design choices, reliability, unblocking others, catching problems early.</p></div>
-    <div><h4 class="acc">Staff / lead</h4><p><strong>Scope:</strong> several teams or the whole system.</p><p><strong>Judged on:</strong> direction, trade-offs across teams, making things simpler, growing people.</p></div>
-    <div><h4 class="acc">Product-minded engineer</h4><p><strong>Scope:</strong> a problem, end to end.</p><p><strong>Judged on:</strong> whether users and the business got the result.</p></div>
-  </div>
-  <div class="lv" lang="bn">
-    <div><h4 class="acc">মিড</h4><p><strong>পরিধি:</strong> একটা ফিচার।</p><p><strong>যা দেখা হয়:</strong> টেস্ট সহ ভালোভাবে শিপ করা, কারো হাত ধরা ছাড়াই।</p></div>
-    <div><h4 class="acc">সিনিয়র</h4><p><strong>পরিধি:</strong> প্রোডাক্টের একটা অংশ, অ্যাপ আর API।</p><p><strong>যা দেখা হয়:</strong> ভালো ডিজাইন সিদ্ধান্ত, নির্ভরযোগ্যতা, অন্যদের আটকে থাকা কাজ ছাড়ানো, সমস্যা আগেভাগে ধরা।</p></div>
-    <div><h4 class="acc">স্টাফ / লিড</h4><p><strong>পরিধি:</strong> কয়েকটা টিম বা পুরো সিস্টেম।</p><p><strong>যা দেখা হয়:</strong> দিকনির্দেশনা, টিমগুলোর মধ্যে trade-off, জিনিস সহজ রাখা, মানুষ গড়ে তোলা।</p></div>
-    <div><h4 class="acc">প্রোডাক্ট-মাইন্ডেড ইঞ্জিনিয়ার</h4><p><strong>পরিধি:</strong> একটা সমস্যা, শুরু থেকে শেষ।</p><p><strong>যা দেখা হয়:</strong> ইউজার আর ব্যবসা আসলে ফল পেল কিনা।</p></div>
-  </div>
+  <div class="demo" data-stepper><div class="demo-h"><span class="live"><span lang="en">watch your circle grow</span><span lang="bn">আপনার পরিধি বড় হতে দেখুন</span></span><span data-st-count></span></div><div class="stp"><h4><span lang="en">1. Mid</span><span lang="bn">১. মিড</span></h4><div class="lv-step"><svg class="rings" viewBox="0 0 200 200" aria-hidden="true"><circle class="rg" cx="100" cy="100" r="94"/><circle class="rg" cx="100" cy="100" r="70"/><circle class="rg" cx="100" cy="100" r="46"/><circle class="rg on" cx="100" cy="100" r="22"/></svg><div><p><span lang="en"><strong>Scope:</strong> a feature</span><span lang="bn"><strong>পরিধি:</strong> একটা ফিচার</span></p><p><span lang="en"><strong>Judged on:</strong> shipping it well, with tests, without hand-holding.</span><span lang="bn"><strong>যা দেখা হয়:</strong> টেস্ট সহ ভালোভাবে শিপ করা, কারো হাত ধরা ছাড়াই।</span></p></div></div></div><div class="stp"><h4><span lang="en">2. Senior</span><span lang="bn">২. সিনিয়র</span></h4><div class="lv-step"><svg class="rings" viewBox="0 0 200 200" aria-hidden="true"><circle class="rg" cx="100" cy="100" r="94"/><circle class="rg" cx="100" cy="100" r="70"/><circle class="rg on" cx="100" cy="100" r="46"/><circle class="rg past" cx="100" cy="100" r="22"/></svg><div><p><span lang="en"><strong>Scope:</strong> a product area, app and API</span><span lang="bn"><strong>পরিধি:</strong> প্রোডাক্টের একটা অংশ, অ্যাপ আর API</span></p><p><span lang="en"><strong>Judged on:</strong> good design choices, reliability, unblocking others, catching problems early.</span><span lang="bn"><strong>যা দেখা হয়:</strong> ভালো ডিজাইন সিদ্ধান্ত, নির্ভরযোগ্যতা, অন্যদের আটকে থাকা কাজ ছাড়ানো, সমস্যা আগেভাগে ধরা।</span></p></div></div></div><div class="stp"><h4><span lang="en">3. Staff / lead</span><span lang="bn">৩. স্টাফ / লিড</span></h4><div class="lv-step"><svg class="rings" viewBox="0 0 200 200" aria-hidden="true"><circle class="rg" cx="100" cy="100" r="94"/><circle class="rg on" cx="100" cy="100" r="70"/><circle class="rg past" cx="100" cy="100" r="46"/><circle class="rg past" cx="100" cy="100" r="22"/></svg><div><p><span lang="en"><strong>Scope:</strong> several teams or the whole system</span><span lang="bn"><strong>পরিধি:</strong> কয়েকটা টিম বা পুরো সিস্টেম</span></p><p><span lang="en"><strong>Judged on:</strong> direction, trade-offs across teams, making things simpler, growing people.</span><span lang="bn"><strong>যা দেখা হয়:</strong> দিকনির্দেশনা, টিমগুলোর মধ্যে trade-off, জিনিস সহজ রাখা, মানুষ গড়ে তোলা।</span></p></div></div></div><div class="stp"><h4><span lang="en">4. Product-minded engineer</span><span lang="bn">৪. প্রোডাক্ট-মাইন্ডেড ইঞ্জিনিয়ার</span></h4><div class="lv-step"><svg class="rings" viewBox="0 0 200 200" aria-hidden="true"><circle class="rg on" cx="100" cy="100" r="94"/><circle class="rg past" cx="100" cy="100" r="70"/><circle class="rg past" cx="100" cy="100" r="46"/><circle class="rg past" cx="100" cy="100" r="22"/></svg><div><p><span lang="en"><strong>Scope:</strong> a real problem, end to end</span><span lang="bn"><strong>পরিধি:</strong> একটা আসল সমস্যা, শুরু থেকে শেষ</span></p><p><span lang="en"><strong>Judged on:</strong> whether users and the business actually got the result.</span><span lang="bn"><strong>যা দেখা হয়:</strong> ইউজার আর ব্যবসা আসলে ফল পেল কিনা।</span></p></div></div></div></div>
   <p lang="en">Full-stack knowledge is what moves you from the first box to the others. You don't need to be the best backend engineer in the room. You need to understand the whole system well enough to make good decisions, explain them, and judge code that you or an AI wrote.</p>
   <p lang="bn">ফুল-স্ট্যাক জ্ঞানই আপনাকে প্রথম বক্স থেকে বাকিগুলোতে নিয়ে যায়। রুমের সেরা ব্যাকএন্ড ইঞ্জিনিয়ার হওয়ার দরকার নেই। দরকার পুরো সিস্টেমটা এতটুকু বোঝা, যাতে ভালো সিদ্ধান্ত নিতে পারেন, সেটা বুঝিয়ে বলতে পারেন, আর আপনার বা AI এর লেখা কোড বিচার করতে পারেন।</p>
 </section>
@@ -522,6 +545,84 @@ def create_order(body: NewOrder, idempotency_key: str = Header()):
   pe.addEventListener('change', function (e) { var c = e.target; store('learn:fs-week:' + c.dataset.wk, c.checked ? '1' : '0'); c.closest('.week').classList.toggle('done', c.checked); planStat(); });
   planHtml();
   L.onLang(planHtml);
+  /* ---------- try to break the API ---------- */
+  (function () {
+    var d = document.getElementById('apiDemo'); if (!d) return;
+    var PR = { latte: 22000, water: 3000 }, rows = [], nextId = 1, lastKey = null, keyN = 0;
+    var cur = null;
+    function money(c) { return '৳' + (c / 100).toFixed(2); }
+    function run(kind) {
+      var key = 'k-' + (++keyN), body = { item: 'latte', qty: 2 }, note;
+      if (kind === 'retry') { key = lastKey || key; }
+      if (kind === 'hack') body.price = 1;
+      if (kind === 'zero') body.qty = 0;
+      if (kind === 'pizza') body.item = 'pizza';
+      if (kind === 'nokey') key = null;
+      var req = 'POST /orders\n' + (key ? 'Idempotency-Key: ' + key + '\n' : '') + '\n' + JSON.stringify(body, null, 1).replace(/\n\s*/g, ' ');
+      var status, res;
+      if (!key) { status = 422; res = { detail: 'idempotency-key header missing' }; note = ['Line 21 demands the key. No key, no order, so a retry can never become a duplicate.', '২১ নম্বর লাইন key চায়। Key ছাড়া অর্ডার নেই, তাই retry কখনো duplicate হতে পারে না।']; }
+      else if (!(body.qty > 0 && body.qty <= 50)) { status = 422; res = { detail: 'qty must be 1 to 50' }; note = ['Stopped at the door by line 18, before any work was done.', '১৮ নম্বর লাইন দরজাতেই আটকে দিলো, কোনো কাজ শুরুর আগেই।']; }
+      else if (!PR[body.item]) { status = 422; res = { detail: 'unknown item' }; note = ['Line 22: the server only sells what’s on its own menu.', '২২ নম্বর লাইন: সার্ভার শুধু নিজের মেনুর জিনিসই বেচে।']; }
+      else {
+        var found = rows.filter(function (r) { return r.key === key; })[0];
+        if (!found) { found = { id: nextId++, key: key, item: body.item, qty: body.qty, total: PR[body.item] * body.qty }; rows.push(found); status = 201; note = kind === 'hack' ? ['The sneaky "price: 1" was simply ignored. Line 24 takes the price from the server’s own list. Still ৳440.', 'চালাকির "price: 1" স্রেফ উপেক্ষা হলো। ২৪ নম্বর লাইন দাম নেয় সার্ভারের নিজের লিস্ট থেকে। দাম এখনো ৳৪৪০।'] : ['A new order, saved once. Now try "Network blip".', 'নতুন অর্ডার, একবারই সেভ হলো। এবার "নেট গেলো" চেপে দেখুন।']; }
+        else { status = 201; note = ['Same key, so line 28 did nothing and line 30 returned the first order. Still one row. 🎉', 'একই key, তাই ২৮ নম্বর লাইন কিছুই করলো না, আর ৩০ নম্বর লাইন আগের অর্ডারটাই ফেরত দিলো। row এখনো একটা। 🎉']; }
+        res = { id: found.id, item: found.item, qty: found.qty, total_cents: found.total };
+        lastKey = key;
+      }
+      cur = { req: req, status: status, res: res, note: note };
+      paint();
+    }
+    function paint() {
+      if (!cur) {
+        d.querySelector('[data-api-req]').textContent = T('Tap a button to send a request.', 'একটা বাটন চেপে রিকোয়েস্ট পাঠান।');
+        d.querySelector('[data-api-res]').textContent = '…';
+        d.querySelector('[data-api-note]').textContent = '';
+      } else {
+        d.querySelector('[data-api-req]').textContent = cur.req;
+        d.querySelector('[data-api-res]').innerHTML = '<span class="' + (cur.status === 201 ? 'ok' : 'bad') + '">' + cur.status + (cur.status === 201 ? ' Created' : ' Unprocessable') + '</span>\n' + JSON.stringify(cur.res, null, 1).replace(/</g, '&lt;');
+        d.querySelector('[data-api-note]').textContent = T(cur.note[0], cur.note[1]);
+      }
+      d.querySelector('[data-api-db]').innerHTML = '<div class="t">orders ' + T('table', 'টেবিল') + ' (' + L.bnNum(rows.length) + ')</div>' + (rows.length ? rows.map(function (r) { return '<div>#' + r.id + ' · ' + r.key + ' · ' + r.item + ' ×' + r.qty + ' · ' + money(r.total) + '</div>'; }).join('') : '<div class="t">' + T('empty', 'খালি') + '</div>');
+      d.querySelector('[data-api-out]').textContent = T('rows: ' + rows.length, 'row: ' + L.bnNum(rows.length));
+    }
+    d.addEventListener('click', function (e) { var b = e.target.closest('[data-api]'); if (b) run(b.getAttribute('data-api')); });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- token refresh race ---------- */
+  (function () {
+    var d = document.getElementById('authDemo'); if (!d) return;
+    var mode = 'naive', st = [], timers = [], note = null;
+    var LBL = { idle: ['ready', 'রেডি'], e401: ['401 · pass expired', '401 · পাসের মেয়াদ শেষ'], run: ['🏃 to the desk…', '🏃 ডেস্কে যাচ্ছে…'], newp: ['✓ got a new pass', '✓ নতুন পাস পেলো'], used: ['✗ card already used', '✗ কার্ড আগেই ব্যবহার হয়ে গেছে'], wait: ['⏳ waiting for #1…', '⏳ #১ এর জন্য অপেক্ষা…'], retry: ['✓ retried with the new pass', '✓ নতুন পাস দিয়ে আবার চেষ্টা, সফল'] };
+    var CLS = { e401: 'bad', run: 'wait', newp: 'ok', used: 'bad', wait: 'wait', retry: 'ok' };
+    function reset() { timers.forEach(clearTimeout); timers = []; st = [0, 1, 2, 3, 4].map(function () { return 'idle'; }); note = null; }
+    function paint() {
+      d.querySelector('[data-auth-rows]').innerHTML = st.map(function (k, i) { return '<div class="req"><span>' + T('request #', 'রিকোয়েস্ট #') + L.bnNum(i + 1) + '</span><span class="st ' + (CLS[k] || '') + '">' + T(LBL[k][0], LBL[k][1]) + '</span></div>'; }).join('');
+      d.querySelector('[data-auth-note]').textContent = note ? T(note[0], note[1]) : '';
+      var ok = st.filter(function (k) { return k === 'newp' || k === 'retry'; }).length;
+      d.querySelector('[data-auth-out]').textContent = note ? T(ok + ' of 5 worked', '৫টার মধ্যে ' + L.bnNum(ok) + 'টা সফল') : '';
+    }
+    function at(ms, f) { timers.push(setTimeout(function () { f(); paint(); }, L.reduce ? 0 : ms)); }
+    function go() {
+      reset(); st = st.map(function () { return 'e401'; }); paint();
+      if (mode === 'naive') {
+        at(700, function () { st = st.map(function () { return 'run'; }); });
+        at(1500, function () { st[0] = 'newp'; });
+        at(2100, function () { st = st.map(function (k, i) { return i ? 'used' : k; }); note = ['Four of them showed a card that was already used. The server thinks someone stole it, and logs the user out. 😱', 'চারজন এমন কার্ড দেখালো যেটা আগেই ব্যবহার হয়ে গেছে। সার্ভার ভাবলো কার্ড চুরি হয়েছে, আর ইউজারকে লগআউট করে দিলো। 😱']; });
+      } else {
+        at(700, function () { st = st.map(function (k, i) { return i ? 'wait' : 'run'; }); });
+        at(1500, function () { st[0] = 'newp'; });
+        at(2100, function () { st = st.map(function (k, i) { return i ? 'retry' : k; }); note = ['Only one went to the desk. The other four waited, then used the same new pass. Nobody got logged out. 😌', 'শুধু একজন ডেস্কে গেলো। বাকি চারজন অপেক্ষা করে একই নতুন পাস ব্যবহার করলো। কেউ লগআউট হলো না। 😌']; });
+      }
+    }
+    d.addEventListener('click', function (e) {
+      var m = e.target.closest('[data-am]');
+      if (m) { mode = m.getAttribute('data-am'); d.querySelectorAll('[data-am]').forEach(function (x) { x.setAttribute('aria-pressed', x === m ? 'true' : 'false'); }); reset(); paint(); }
+      if (e.target.closest('[data-auth-go]')) go();
+    });
+    reset(); paint(); L.onLang(paint);
+  })();
 })();
 </script>
 </body>

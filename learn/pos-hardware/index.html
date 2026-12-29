@@ -41,6 +41,17 @@
 .sm .arrow { color: var(--sub); font-family: var(--mono); }
 .scale-face { font: 600 34px var(--mono); color: #8EF0C7; background: #0A1A17; border: 1px solid #23483F; border-radius: 10px; padding: 10px 16px; text-align: right; letter-spacing: .05em; text-shadow: 0 0 12px rgba(142,240,199,.35); }
 .scale-face small { font-size: 12px; color: #5B9C86; display: block; text-align: left; letter-spacing: 0; }
+.lane-box { display: grid; gap: 10px; }
+.lane { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; }
+.lane .pr { font: 12.5px var(--mono); color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+html[data-lang="bn"] .lane .pr { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+.lane .pr i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(110,231,183,.2); }
+.lane.off .pr i { background: var(--red); box-shadow: 0 0 0 3px rgba(248,161,161,.2); }
+.lane .jobs { display: flex; gap: 6px; min-height: 34px; align-items: center; padding: 4px 8px; border-radius: 10px; background: #0C141E; border: 1px dashed var(--line-2); overflow: hidden; }
+.job { font: 600 11.5px var(--mono); padding: 5px 9px; border-radius: 8px; background: #1A2633; color: var(--ink-2); border: 1px solid var(--line-2); animation: pop .3s ease-out; white-space: nowrap; }
+.job.now { background: var(--accent); color: #062014; border-color: var(--accent); animation: printing .9s ease-in-out infinite; }
+.lane.off .job.now { background: var(--amber); border-color: var(--amber); animation: none; }
+@keyframes printing { 50% { transform: translateY(-3px); } }
 </style>
 </head>
 <body data-guide="pos-hardware">
@@ -83,24 +94,7 @@
   <div class="eyebrow">01.</div>
   <h2 lang="en">Meet the machines</h2>
   <h2 lang="bn">যন্ত্রগুলোর সাথে পরিচয়</h2>
-  <div class="tbl" lang="en"><table>
-    <thead><tr><th>Machine</th><th>How it connects</th><th>What it understands</th><th>What usually goes wrong</th></tr></thead>
-    <tbody>
-      <tr><td>Receipt printer</td><td>Wi-Fi/LAN, Bluetooth, USB</td><td>ESC/POS byte commands</td><td>Out of paper, lid open, asleep, IP changed</td></tr>
-      <tr><td>Cash drawer</td><td>A cable into the printer</td><td>A tiny "kick" signal sent through the printer</td><td>Opens on every reprint by mistake</td></tr>
-      <tr><td>Weighing scale</td><td>USB cable, Bluetooth</td><td>A stream of text readings</td><td>Wobbly readings, half messages</td></tr>
-      <tr><td>Card machine</td><td>Local network or the vendor's cloud</td><td>"Charge 450" and "approved / declined"</td><td>Timeouts, lost results, double charges</td></tr>
-    </tbody>
-  </table></div>
-  <div class="tbl" lang="bn"><table>
-    <thead><tr><th>যন্ত্র</th><th>কীভাবে যুক্ত হয়</th><th>কী বোঝে</th><th>সাধারণত কী ঝামেলা হয়</th></tr></thead>
-    <tbody>
-      <tr><td>রিসিট প্রিন্টার</td><td>Wi-Fi/LAN, Bluetooth, USB</td><td>ESC/POS byte কমান্ড</td><td>কাগজ শেষ, ঢাকনা খোলা, ঘুমিয়ে আছে, IP বদলে গেছে</td></tr>
-      <tr><td>ক্যাশ ড্রয়ার</td><td>প্রিন্টারের সাথে একটা তার</td><td>প্রিন্টারের মাধ্যমে পাঠানো ছোট্ট একটা "ধাক্কা" সিগন্যাল</td><td>ভুল করে প্রতিবার reprint এ খুলে যায়</td></tr>
-      <tr><td>ওজন মাপার মেশিন</td><td>USB তার, Bluetooth</td><td>একটানা আসা লেখা (reading)</td><td>ওজন কাঁপতে থাকে, অর্ধেক মেসেজ আসে</td></tr>
-      <tr><td>কার্ড মেশিন</td><td>লোকাল নেটওয়ার্ক বা কোম্পানির cloud</td><td>"৪৫০ চার্জ করো" আর "approved / declined"</td><td>timeout, রেজাল্ট হারানো, দুইবার টাকা কাটা</td></tr>
-    </tbody>
-  </table></div>
+  <p class="flip-hint"><span lang="en">// tap a machine to see what goes wrong with it</span><span lang="bn">// কোন যন্ত্রে কী ঝামেলা হয়, দেখতে ট্যাপ করুন</span></p><div class="flips"><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🧾</span><span class="f-t"><span lang="en">Receipt printer · Wi-Fi, Bluetooth or USB</span><span lang="bn">রিসিট প্রিন্টার · Wi-Fi, Bluetooth বা USB</span></span></span><span class="f-back"><span class="f-ico">⚠️</span><span class="f-s"><span lang="en">Speaks ESC/POS bytes. Goes wrong: out of paper, lid open, asleep, its IP address changed.</span><span lang="bn">ESC/POS byte এ কথা বলে। ঝামেলা: কাগজ শেষ, ঢাকনা খোলা, ঘুমিয়ে আছে, IP ঠিকানা বদলে গেছে।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">💰</span><span class="f-t"><span lang="en">Cash drawer · a cable into the printer</span><span lang="bn">ক্যাশ ড্রয়ার · প্রিন্টারের সাথে একটা তার</span></span></span><span class="f-back"><span class="f-ico">⚠️</span><span class="f-s"><span lang="en">Understands one tiny "kick" signal sent through the printer. Goes wrong: pops open on every reprint by mistake.</span><span lang="bn">প্রিন্টারের মাধ্যমে আসা ছোট্ট একটা "ধাক্কা" সিগন্যাল বোঝে। ঝামেলা: ভুল করে প্রতিবার reprint এ খুলে যায়।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">⚖️</span><span class="f-t"><span lang="en">Weighing scale · USB or Bluetooth</span><span lang="bn">ওজন মাপার মেশিন · USB বা Bluetooth</span></span></span><span class="f-back"><span class="f-ico">⚠️</span><span class="f-s"><span lang="en">Sends a non-stop stream of text readings. Goes wrong: wobbly numbers, half messages.</span><span lang="bn">একটানা লেখা (reading) পাঠাতে থাকে। ঝামেলা: সংখ্যা কাঁপে, অর্ধেক মেসেজ আসে।</span></span></span></span></button><button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">💳</span><span class="f-t"><span lang="en">Card machine · local network or the vendor’s cloud</span><span lang="bn">কার্ড মেশিন · লোকাল নেটওয়ার্ক বা কোম্পানির cloud</span></span></span><span class="f-back"><span class="f-ico">⚠️</span><span class="f-s"><span lang="en">Understands "charge 450" and answers "approved" or "declined". Goes wrong: timeouts, lost results, double charges.</span><span lang="bn">"৪৫০ চার্জ করো" বোঝে, উত্তর দেয় "approved" বা "declined"। ঝামেলা: timeout, রেজাল্ট হারানো, দুইবার টাকা কাটা।</span></span></span></span></button></div>
   <div class="insight" lang="en"><p>Every machine here is <strong>shared, slow and has a mind of its own</strong>. Two tills can print to one kitchen printer at the same time. A scale keeps sending numbers even when your screen is closed. A card machine keeps a payment going even if your app crashes. Plan for the machine's state, not just your app's.</p></div>
   <div class="insight" lang="bn"><p>এখানকার প্রতিটা যন্ত্র <strong>শেয়ার করা, স্লো, আর নিজের মর্জিমতো চলে</strong>। দুটো কাউন্টার একসাথে একই কিচেন প্রিন্টারে প্রিন্ট পাঠাতে পারে। আপনার স্ক্রিন বন্ধ থাকলেও ওজন মেশিন সংখ্যা পাঠাতেই থাকে। আপনার অ্যাপ crash করলেও কার্ড মেশিন পেমেন্ট চালিয়েই যায়। শুধু অ্যাপের অবস্থা না, যন্ত্রের অবস্থা মাথায় রেখে ডিজাইন করুন।</p></div>
 </section>
@@ -321,6 +315,16 @@ class ScaleParser {
   <h2 lang="bn">Flutter কোড: প্রতিটা মেশিনের জন্য একটা লাইন</h2>
   <p lang="en">Keep the hardware behind a small, simple door, so the rest of the app just says "print this receipt" and never cares whether it goes over Wi-Fi or Bluetooth.</p>
   <p lang="bn">হার্ডওয়্যারকে একটা ছোট্ট, সহজ দরজার পেছনে রাখুন, যেন অ্যাপের বাকি অংশ শুধু বলে "এই রিসিটটা প্রিন্ট করো", আর Wi-Fi না Bluetooth দিয়ে যাবে তা নিয়ে মাথা না ঘামায়।</p>
+  <div class="demo" id="laneDemo">
+    <div class="demo-h"><span class="live"><span lang="en">rush hour: one line per printer</span><span lang="bn">ভিড়ের সময়: প্রতিটা প্রিন্টারের আলাদা লাইন</span></span><span data-lane-out></span></div>
+    <div class="lane-box" data-lanes></div>
+    <div class="ctl">
+      <button class="b pri" type="button" data-lane="order"><span lang="en">🍔 New order</span><span lang="bn">🍔 নতুন অর্ডার</span></button>
+      <button class="b" type="button" data-lane="rush"><span lang="en">🔥 Lunch rush (5 orders)</span><span lang="bn">🔥 দুপুরের ভিড় (৫টা অর্ডার)</span></button>
+      <button class="b" type="button" data-lane="paper" aria-pressed="false"><span lang="en">📄 Kitchen printer out of paper</span><span lang="bn">📄 কিচেন প্রিন্টারে কাগজ শেষ</span></button>
+    </div>
+    <p class="hint" data-lane-note></p>
+  </div>
   <figure class="code"><figcaption>lib/hardware/escpos.dart</figcaption><pre><code>import 'dart:convert';
 import 'dart:typed_data';
 
@@ -352,7 +356,7 @@ class EscPos {
   Uint8List bytes() =&gt; _b.toBytes();
   EscPos _add(List&lt;int&gt; b) { _b.add(b); return this; }
 }</code></pre></figure>
-  <figure class="code"><figcaption>lib/hardware/printer.dart</figcaption><pre><code>import 'dart:async';
+  <div class="walk" data-walk><figure class="code"><figcaption>lib/hardware/printer.dart</figcaption><pre><code>import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -388,7 +392,7 @@ class PrintQueue {
     _tail = next.catchError((_) {}); // one failed job doesn't block the next
     return next;
   }
-}</code></pre></figure>
+}</code></pre></figure><ol class="walk-steps"><li data-lines="5-7"><span lang="en"><b>One small door.</b> The rest of the app only knows "send these bytes". Wi-Fi, Bluetooth or USB is hidden behind it.</span><span lang="bn"><b>একটা ছোট্ট দরজা।</b> অ্যাপের বাকি অংশ শুধু জানে "এই byte গুলো পাঠাও"। Wi-Fi, Bluetooth না USB, সেটা এর পেছনে লুকানো।</span></li><li data-lines="16"><span lang="en"><b>Connect with a short timeout.</b> A sleeping or missing printer fails in 3 seconds, not 75.</span><span lang="bn"><b>অল্প timeout দিয়ে connect।</b> ঘুমন্ত বা হারানো প্রিন্টার ৭৫ না, ৩ সেকেন্ডেই ফেইল করে।</span></li><li data-lines="20-22"><span lang="en"><b>Always close the socket</b>, even when sending fails. Cheap printers accept only one or two connections.</span><span lang="bn"><b>সবসময় socket বন্ধ করুন</b>, পাঠানো ফেইল করলেও। সস্তা প্রিন্টার একসাথে মাত্র এক-দুটো কানেকশন নেয়।</span></li><li data-lines="30-33"><span lang="en"><b>The queue is a chain.</b> Each job waits for the one before it, so two receipts never get mixed into one strip of paper.</span><span lang="bn"><b>Queue টা একটা শিকল।</b> প্রতিটা কাজ আগেরটার জন্য অপেক্ষা করে, তাই দুটো রিসিট কখনো এক কাগজে মিশে যায় না।</span></li><li data-lines="34"><span lang="en"><b>One broken job doesn’t block the line.</b> The error goes back to the caller, and the next receipt still prints.</span><span lang="bn"><b>একটা ভাঙা কাজ লাইন আটকায় না।</b> Error ফেরত যায় যে ডেকেছিল তার কাছে, আর পরের রিসিট ঠিকই প্রিন্ট হয়।</span></li></ol></div>
   <div class="insight" lang="en"><p>Treat every print like an order: give it an id, save it before sending, mark it done after. Then "reprint the last receipt" and "the kitchen printer was off for 10 minutes" become normal features, not emergencies. And <strong>never send the drawer kick on a reprint</strong>, or the till pops open every time someone asks for a copy.</p></div>
   <div class="insight" lang="bn"><p>প্রতিটা প্রিন্টকে একটা অর্ডারের মতো দেখুন: একটা id দিন, পাঠানোর আগে সেভ করুন, পরে done মার্ক করুন। তাহলে "শেষ রিসিটটা আবার প্রিন্ট করো" আর "কিচেন প্রিন্টার ১০ মিনিট বন্ধ ছিল" সাধারণ ফিচার হয়ে যায়, ইমার্জেন্সি না। আর <strong>reprint এ কখনো ড্রয়ারের ধাক্কা পাঠাবেন না</strong>, নাহলে কেউ কপি চাইলেই ক্যাশ ড্রয়ার খুলে যাবে।</p></div>
 </section>
@@ -396,7 +400,7 @@ class PrintQueue {
 <section class="s" id="field">
   <div class="eyebrow">07.</div>
   <h2 lang="en">Lessons you only learn in a real shop</h2>
-  <h2 lang="bn">যে শিক্ষা শুধু আসল দোকানেই পাওয়া যায়</h2>
+  <h2 lang="bn">যে শিক্ষা শুধু আসল দোকানেই পাওয়া যায়</h2><div class="demo sorter" data-sorter><div class="demo-h"><span class="live"><span lang="en">true or myth? test your shop sense</span><span lang="bn">সত্যি না গুজব? দোকানের জ্ঞান যাচাই করুন</span></span><span data-sort-score></span></div><div class="sort-b"><button type="button" data-b="0"><span lang="en">✅ True</span><span lang="bn">✅ সত্যি</span></button><button type="button" data-b="1"><span lang="en">🙅 Myth</span><span lang="bn">🙅 গুজব</span></button></div><div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">If the printer accepted the bytes, the receipt is printed.</span><span lang="bn">প্রিন্টার byte নিয়ে নিলে মানেই রিসিট প্রিন্ট হয়ে গেছে।</span></p><p class="si-why"><span lang="en">Myth. "Sent" isn’t "on paper". The paper may be out or the lid open. Ask with <code>DLE EOT</code> when it matters.</span><span lang="bn">গুজব। "পাঠানো" মানে "কাগজে উঠেছে" না। কাগজ শেষ বা ঢাকনা খোলা থাকতে পারে। দরকার হলে <code>DLE EOT</code> দিয়ে জিজ্ঞেস করুন।</span></p></div><div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">The first print after a quiet hour can fail even when nothing is broken.</span><span lang="bn">এক ঘণ্টা চুপ থাকার পর প্রথম প্রিন্ট ফেইল করতে পারে, কিছু না ভাঙলেও।</span></p><p class="si-why"><span lang="en">True. Printers fall asleep. Retry once quickly before showing an error.</span><span lang="bn">সত্যি। প্রিন্টার ঘুমিয়ে পড়ে। এরর দেখানোর আগে একবার দ্রুত আবার চেষ্টা করুন।</span></p></div><div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">If it prints fine on the office printer, it will print fine at the counter.</span><span lang="bn">অফিসের প্রিন্টারে ঠিক প্রিন্ট হলে কাউন্টারেও ঠিক হবে।</span></p><p class="si-why"><span lang="en">Myth. The expensive office printer forgives mistakes the cheap counter one won’t. Test on the cheapest.</span><span lang="bn">গুজব। অফিসের দামি প্রিন্টার যে ভুল মাফ করে, কাউন্টারের সস্তাটা করে না। সবচেয়ে সস্তাটায় টেস্ট করুন।</span></p></div><div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">Several tills printing to one kitchen printer at the same time is normal.</span><span lang="bn">কয়েকটা কাউন্টার একসাথে একই কিচেন প্রিন্টারে প্রিন্ট পাঠানো স্বাভাবিক।</span></p><p class="si-why"><span lang="en">True. Keep tickets short, with the order number big at the top, and give each printer its own queue.</span><span lang="bn">সত্যি। টিকেট ছোট রাখুন, উপরে বড় করে অর্ডার নম্বর, আর প্রতিটা প্রিন্টারকে আলাদা queue দিন।</span></p></div><div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">When a receipt comes out broken, a photo of it is all you need to debug.</span><span lang="bn">রিসিট ভাঙা এলে ডিবাগ করতে শুধু তার একটা ছবিই যথেষ্ট।</span></p><p class="si-why"><span lang="en">Myth. Save the exact bytes. They show the cause in seconds; a photo only shows the symptom.</span><span lang="bn">গুজব। আসল byte গুলো সেভ করুন। ওগুলো কয়েক সেকেন্ডে কারণ দেখায়; ছবি শুধু লক্ষণটা দেখায়।</span></p></div></div>
   <ul lang="en">
     <li><strong>Printers fall asleep.</strong> The first print after a quiet hour may fail. Retry once quickly before showing an error.</li>
     <li><strong>"Sent" isn't "on paper".</strong> The printer got the bytes, but is there paper? Ask it with <code>DLE EOT</code> if it matters.</li>
@@ -673,6 +677,39 @@ class PrintQueue {
   });
   chargeText();
   L.onLang(chargeText);
+
+  /* ---------- one queue per printer ---------- */
+  (function () {
+    var d = document.getElementById('laneDemo'); if (!d) return;
+    var lanes = [{ id: 'r', name: ['🧾 receipt', '🧾 রিসিট'], q: [], off: false }, { id: 'k', name: ['🍳 kitchen', '🍳 কিচেন'], q: [], off: false }];
+    var n = 40, done = 0, msg = ['Tap "New order". Each order sends one receipt and one kitchen ticket, each to its own line.', '"নতুন অর্ডার" চাপুন। প্রতিটা অর্ডার একটা রিসিট আর একটা কিচেন টিকেট পাঠায়, প্রত্যেকটা নিজের লাইনে।'];
+    function paint() {
+      d.querySelector('[data-lanes]').innerHTML = lanes.map(function (l) {
+        return '<div class="lane' + (l.off ? ' off' : '') + '"><span class="pr"><i></i>' + T(l.name[0], l.name[1]) + '</span><div class="jobs">' +
+          (l.q.length ? l.q.map(function (j, k) { return '<span class="job' + (k === 0 ? ' now' : '') + '">#' + L.bnNum(j) + '</span>'; }).join('') : '<span class="hint">' + T('idle', 'ফাঁকা') + '</span>') + '</div></div>';
+      }).join('');
+      d.querySelector('[data-lane-out]').textContent = T('printed: ' + done, 'প্রিন্ট হয়েছে: ' + L.bnNum(done));
+      d.querySelector('[data-lane-note]').textContent = T(msg[0], msg[1]);
+    }
+    function add(k) { for (var i = 0; i < k; i++) { n++; lanes[0].q.push(n); lanes[1].q.push(n); } }
+    setInterval(function () {
+      var moved = false;
+      lanes.forEach(function (l) { if (!l.off && l.q.length) { l.q.shift(); done++; moved = true; } });
+      if (moved) paint();
+    }, L.reduce ? 300 : 1100);
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lane]'); if (!b) return;
+      var k = b.getAttribute('data-lane');
+      if (k === 'order') { add(1); msg = ['Order #' + n + ' joined both lines. Each printer works through its own line, one job at a time.', 'অর্ডার #' + L.bnNum(n) + ' দুই লাইনেই ঢুকলো। প্রতিটা প্রিন্টার নিজের লাইন ধরে একটা একটা করে কাজ করে।']; }
+      if (k === 'rush') { add(5); msg = ['Five orders at once. Nothing gets mixed up: each line keeps its order.', 'একসাথে পাঁচটা অর্ডার। কিছুই মিশে যায় না: প্রতিটা লাইন নিজের ক্রম ধরে রাখে।']; }
+      if (k === 'paper') {
+        var kl = lanes[1]; kl.off = !kl.off; b.setAttribute('aria-pressed', kl.off ? 'true' : 'false');
+        msg = kl.off ? ['The kitchen printer stopped. Its tickets wait safely in line, and receipts keep printing. Now add a few orders.', 'কিচেন প্রিন্টার থেমে গেছে। তার টিকেটগুলো নিরাপদে লাইনে অপেক্ষা করছে, আর রিসিট প্রিন্ট হতেই থাকছে। এবার কয়েকটা অর্ডার দিন।'] : ['Paper’s back. The waiting tickets print in order, and none were lost.', 'কাগজ ফিরে এসেছে। অপেক্ষার টিকেটগুলো ক্রমমতো প্রিন্ট হচ্ছে, একটাও হারায়নি।'];
+      }
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
 })();
 </script>
 </body>
