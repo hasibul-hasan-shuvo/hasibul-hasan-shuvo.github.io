@@ -69,7 +69,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <aside class="toc" aria-label="On this page">
   <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
   <ol>
-    <li><a href="#shift"><span lang="en">What actually changed</span><span lang="bn">আসলে বদলালটা কী</span></a></li>
+    <li><a href="#shift"><span lang="en">What actually changed</span><span lang="bn">আসলে কী বদলেছে</span></a></li>
     <li><a href="#loop"><span lang="en">The loop</span><span lang="bn">কাজের চক্র</span></a></li>
     <li><a href="#brief"><span lang="en">Write a good brief</span><span lang="bn">ভালো brief লেখা</span></a></li>
     <li><a href="#game"><span lang="en">Spot the bug</span><span lang="bn">বাগ খুঁজুন</span></a></li>
@@ -93,7 +93,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
 <section class="s" id="shift">
   <div class="eyebrow">01.</div>
   <h2 lang="en">What actually changed</h2>
-  <h2 lang="bn">আসলে বদলালটা কী</h2>
+  <h2 lang="bn">আসলে কী বদলেছে</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Imagine a super-fast new teammate. They never get tired and type at lightning speed, but it's their first day: they don't know your app, your users or your rules. Would you merge their code without reading it? That's an AI agent.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ভাবুন একজন ভীষণ দ্রুত নতুন সহকর্মী এসেছে। কখনো ক্লান্ত হয় না, বিদ্যুতের গতিতে টাইপ করে, কিন্তু আজ তার প্রথম দিন: আপনার অ্যাপ, ইউজার বা নিয়ম কিছুই জানে না। তার কোড না পড়েই কি merge করে দেবেন? AI এজেন্ট ঠিক এমন।</p></div>
   <p lang="en">Typing code got cheap. Three skills got more valuable:</p>
@@ -120,7 +120,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
     <p class="hint" data-sk-note></p>
   </div>
   <div class="insight" lang="en"><p>Agents slip up most where mobile is hardest: <strong>screens opening and closing, waiting for the network, memory, and each platform's rules</strong>. Their code usually looks neat. The bugs hide in the gap between "works on my simulator" and "works on a cheap phone with one bar of signal". The game below is all about that gap.</p></div>
-  <div class="insight" lang="bn"><p>মোবাইলের সবচেয়ে কঠিন জায়গাগুলোতেই এজেন্ট বেশি ভুল করে: <strong>স্ক্রিন খোলা-বন্ধ, নেটওয়ার্কের জন্য অপেক্ষা, মেমরি, আর প্রতিটা প্ল্যাটফর্মের নিয়ম</strong>। তার কোড সাধারণত দেখতে খুব গোছানো। বাগ লুকিয়ে থাকে "আমার simulator এ চলে" আর "এক দাগ নেটওয়ার্কের সস্তা ফোনে চলে" এর মাঝের ফাঁকে। নিচের খেলাটা পুরোপুরি সেই ফাঁক নিয়েই।</p></div>
+  <div class="insight" lang="bn"><p>মোবাইলের সবচেয়ে কঠিন জায়গাগুলোতেই এজেন্ট বেশি ভুল করে: <strong>স্ক্রিন খোলা-বন্ধ, নেটওয়ার্কের জন্য অপেক্ষা, মেমোরি, আর প্রতিটা প্ল্যাটফর্মের নিয়ম</strong>। তার কোড সাধারণত দেখতে খুব গোছানো। বাগ লুকিয়ে থাকে "আমার simulator এ চলে" আর "এক দাগ নেটওয়ার্কের সস্তা ফোনে চলে" এর মাঝের ফাঁকে। নিচের খেলাটা পুরোপুরি সেই ফাঁক নিয়েই।</p></div>
 </section>
 
 <section class="s" id="loop">
@@ -252,9 +252,9 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
     <label><input type="radio"> <span lang="en">It blocks the UI thread</span><span lang="bn">UI thread আটকে দেয়</span></label>
     <p class="why"><span lang="en">Store the future once (for example in initState) so rebuilds reuse it.</span><span lang="bn">Future টা একবার রেখে দিন (যেমন initState এ), যেন rebuild এ সেটাই আবার ব্যবহার হয়।</span></p></div>
   <div class="q" data-answer="1"><p class="qt"><span lang="en">An agent "fixes" a failing test by changing the expected value. You:</span><span lang="bn">এজেন্ট একটা ফেইল করা টেস্ট "ঠিক" করেছে expected value বদলে দিয়ে। আপনি:</span></p>
-    <label><input type="radio"> <span lang="en">Accept it, the tests pass now</span><span lang="bn">মেনে নেবো, এখন তো টেস্ট পাস করছে</span></label>
-    <label><input type="radio"> <span lang="en">Check whether the code or the test is wrong, and reject it if it's the code</span><span lang="bn">দেখবো কোড ভুল নাকি টেস্ট, আর কোড ভুল হলে বাতিল করবো</span></label>
-    <label><input type="radio"> <span lang="en">Delete the test</span><span lang="bn">টেস্টটা মুছে দেবো</span></label>
+    <label><input type="radio"> <span lang="en">Accept it, the tests pass now</span><span lang="bn">মেনে নেব, এখন তো টেস্ট পাস করছে</span></label>
+    <label><input type="radio"> <span lang="en">Check whether the code or the test is wrong, and reject it if it's the code</span><span lang="bn">দেখব কোড ভুল নাকি টেস্ট, আর কোড ভুল হলে বাতিল করব</span></label>
+    <label><input type="radio"> <span lang="en">Delete the test</span><span lang="bn">টেস্টটা মুছে দেব</span></label>
     <p class="why"><span lang="en">A test says how the app should behave. Changing it to match buggy code hides the bug.</span><span lang="bn">টেস্ট বলে অ্যাপ কীভাবে আচরণ করবে। বাগওয়ালা কোডের সাথে মেলাতে টেস্ট বদলালে বাগটা লুকিয়ে যায়।</span></p></div>
 </section>
 
@@ -283,8 +283,8 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
     [['Understand', 'Read the code and the ticket yourself first. If you can\'t explain the change in two sentences, the agent can\'t either.'], ['বুঝুন', 'আগে নিজে কোড আর টিকেটটা পড়ুন। পরিবর্তনটা দুই বাক্যে বোঝাতে না পারলে এজেন্টও পারবে না।']],
     [['Brief', 'The goal, the rules, which files, what not to touch, and how you\'ll know it\'s done.'], ['Brief', 'লক্ষ্য, নিয়ম, কোন ফাইল, কী ছোঁয়া যাবে না, আর কীভাবে বুঝবেন কাজ শেষ।']],
     [['Plan', 'Ask for a plan before any code. Fixing a plan is ten times cheaper than fixing a big change.'], ['প্ল্যান', 'কোডের আগে একটা প্ল্যান চান। প্ল্যান ঠিক করা বড় পরিবর্তন ঠিক করার চেয়ে দশ গুণ সস্তা।']],
-    [['Small change', 'One idea per change. A 2,000-line change gets skimmed; a 150-line change gets really read.'], ['ছোট পরিবর্তন', 'প্রতিটা পরিবর্তনে একটাই আইডিয়া। ২,০০০ লাইনের পরিবর্তন চোখ বুলিয়ে যায়; ১৫০ লাইনেরটা আসলেই পড়া হয়।']],
-    [['Check', 'Analyzer, tests, then the app on a real, slow phone. Try the unhappy paths: offline, rotate, minimise, force-close.'], ['যাচাই', 'Analyzer, টেস্ট, তারপর আসল একটা স্লো ফোনে অ্যাপ। খারাপ পরিস্থিতিগুলো চেষ্টা করুন: অফলাইন, ফোন ঘোরানো, minimise, জোর করে বন্ধ।']],
+    [['Small change', 'One idea per change. A 2,000-line change gets skimmed; a 150-line change gets really read.'], ['ছোট পরিবর্তন', 'প্রতিটা পরিবর্তনে একটাই আইডিয়া। ২,০০০ লাইনের পরিবর্তনে শুধু চোখ বোলানো হয়; ১৫০ লাইনেরটা আসলেই পড়া হয়।']],
+    [['Check', 'Analyzer, tests, then the app on a real, slow phone. Try the unhappy paths: offline, rotate, minimise, force-close.'], ['যাচাই', 'Analyzer, টেস্ট, তারপর আসল একটা স্লো ফোনে অ্যাপ। খারাপ পরিস্থিতিগুলো চেষ্টা করুন: অফলাইন, ফোন ঘোরানো, ব্যাকগ্রাউন্ডে পাঠানো, জোর করে বন্ধ।']],
     [['Review', 'Read every line as if a new teammate wrote it. Use the checklist below.'], ['রিভিউ', 'প্রতিটা লাইন এমনভাবে পড়ুন যেন নতুন একজন সহকর্মী লিখেছে। নিচের চেকলিস্ট ব্যবহার করুন।']],
     [['Teach', 'Every mistake you catch twice becomes a rule in the project\'s instructions file.'], ['শেখান', 'যে ভুল দুইবার ধরলেন, সেটা প্রজেক্টের নির্দেশনা ফাইলে একটা নিয়ম হয়ে যাক।']]
   ];
@@ -340,22 +340,22 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
   var rounds = [
     { t: ['Saving a form', 'ফর্ম সেভ করা'], ask: ['This runs when the user taps Save.', 'ইউজার Save চাপলে এটা চলে।'], bug: 4, also: [3],
       code: ['Future<void> _save() async {', '  setState(() => _saving = true);', '  await repo.save(_form);', '  setState(() => _saving = false);', '  Navigator.of(context).pop();', '}'],
-      why: ['Lines 4 and 5 run after an <code>await</code>. If the user left the screen while saving, the screen is already gone: <code>setState</code> throws and <code>context</code> may point nowhere. Add <code>if (!mounted) return;</code> right after the await. (Line 4 counts too.)', '৪ আর ৫ নম্বর লাইন চলে <code>await</code> এর পরে। সেভ হওয়ার মধ্যে ইউজার স্ক্রিন ছেড়ে গেলে স্ক্রিনটা আর নেই: <code>setState</code> error দেয়, আর <code>context</code> কোথাও না দেখাতে পারে। await এর ঠিক পরে <code>if (!mounted) return;</code> দিন। (৪ নম্বর লাইনও সঠিক ধরা হয়েছে।)'] },
+      why: ['Lines 4 and 5 run after an <code>await</code>. If the user left the screen while saving, the screen is already gone: <code>setState</code> throws and <code>context</code> may point nowhere. Add <code>if (!mounted) return;</code> right after the await. (Line 4 counts too.)', '৪ আর ৫ নম্বর লাইন চলে <code>await</code> এর পরে। সেভ হওয়ার মধ্যে ইউজার স্ক্রিন ছেড়ে গেলে স্ক্রিনটা আর নেই: <code>setState</code> error দেয়, আর <code>context</code> তখন আর কোনো স্ক্রিনের সাথে যুক্ত থাকে না। await এর ঠিক পরে <code>if (!mounted) return;</code> দিন। (৪ নম্বর লাইনও সঠিক ধরা হয়েছে।)'] },
     { t: ['Loading a profile', 'প্রোফাইল লোড করা'], ask: ['A profile screen that redraws when the theme or keyboard changes.', 'একটা প্রোফাইল স্ক্রিন, থিম বা কিবোর্ড বদলালে যেটা আবার আঁকা হয়।'], bug: 3,
       code: ['@override', 'Widget build(BuildContext context) {', '  return FutureBuilder<User>(', '    future: api.fetchUser(widget.id),', '    builder: (context, snap) {', '      if (!snap.hasData) return const Spinner();', '      return ProfileView(user: snap.data!);', '    },', '  );', '}'],
       why: ['Calling <code>api.fetchUser</code> inside build starts a new request every time the screen redraws: just opening the keyboard can fire it again and flash the spinner. Create the future once in <code>initState</code> and reuse it.', 'build এর ভেতরে <code>api.fetchUser</code> ডাকলে স্ক্রিন যতবার আঁকা হয়, ততবার নতুন রিকোয়েস্ট যায়: শুধু কিবোর্ড খুললেই আবার চলে আর spinner ঝলক দেয়। Future টা <code>initState</code> এ একবার বানিয়ে সেটাই ব্যবহার করুন।'] },
     { t: ['Live order updates', 'লাইভ অর্ডার আপডেট'], ask: ['A screen that listens for order changes.', 'একটা স্ক্রিন, যেটা অর্ডারের পরিবর্তন শুনতে থাকে।'], accept: [3, 8],
       code: ['@override', 'void initState() {', '  super.initState();', '  _sub = orders.watch().listen((o) {', '    setState(() => _orders = o);', '  });', '}', '', '// ...the rest of the State class has no dispose()'],
-      why: ['Nothing cancels <code>_sub</code>. After the screen closes, the listener keeps running, calls <code>setState</code> on a dead screen, and its memory is never freed. Add <code>dispose()</code> with <code>_sub.cancel()</code>. Line 4 or the last line both count.', '<code>_sub</code> কে কেউ বন্ধ করছে না। স্ক্রিন বন্ধ হওয়ার পরেও listener চলতে থাকে, মৃত স্ক্রিনে <code>setState</code> ডাকে, আর মেমরি কখনো ছাড়া পায় না। <code>_sub.cancel()</code> সহ একটা <code>dispose()</code> যোগ করুন। ৪ নম্বর বা শেষ লাইন, দুটোই সঠিক।'] },
+      why: ['Nothing cancels <code>_sub</code>. After the screen closes, the listener keeps running, calls <code>setState</code> on a dead screen, and its memory is never freed. Add <code>dispose()</code> with <code>_sub.cancel()</code>. Line 4 or the last line both count.', '<code>_sub</code> কে কেউ বন্ধ করছে না। স্ক্রিন বন্ধ হওয়ার পরেও listener চলতে থাকে, মৃত স্ক্রিনে <code>setState</code> ডাকে, আর মেমোরি কখনো ছাড়া পায় না। <code>_sub.cancel()</code> সহ একটা <code>dispose()</code> যোগ করুন। ৪ নম্বর বা শেষ লাইন, দুটোই সঠিক।'] },
     { t: ['Retrying an order', 'অর্ডার আবার পাঠানো'], ask: ['Sending an order, with retries.', 'Retry সহ একটা অর্ডার পাঠানো।'], bug: 2,
       code: ['for (var attempt = 0; attempt < 5; attempt++) {', '  try {', '    final key = const Uuid().v4();', '    await api.postOrder(order, idempotencyKey: key);', '    return;', '  } on SocketException {', '    if (attempt == 4) rethrow; // caller keeps it as "not confirmed"', '    await Future.delayed(backoff(attempt));', '  }', '}'],
-      why: ['A brand-new key on every try means the server sees five different orders. If one reply got lost, the customer is charged twice. Make the key once, together with the order, outside the loop. (Notice the last try rethrows, so a failed order is never dropped silently.)', 'প্রতিবার নতুন key মানে সার্ভার দেখে পাঁচটা আলাদা অর্ডার। একটা উত্তর হারিয়ে গেলেই কাস্টমারের টাকা দুইবার কাটবে। Key টা একবারই বানান, অর্ডারের সাথে, লুপের বাইরে। (খেয়াল করুন, শেষ চেষ্টায় rethrow হয়, তাই ফেইল করা অর্ডার কখনো চুপচাপ হারিয়ে যায় না।)'] },
+      why: ['A brand-new key on every try means the server sees five different orders. If one reply got lost, the customer is charged twice. Make the key once, together with the order, outside the loop. (Notice the last try rethrows, so a failed order is never dropped silently.)', 'প্রতিবার নতুন key মানে সার্ভার দেখে পাঁচটা আলাদা অর্ডার। একটা উত্তর হারিয়ে গেলেই কাস্টমারের টাকা দুইবার কাটা যাবে। Key টা একবারই বানান, অর্ডারের সাথে, লুপের বাইরে। (খেয়াল করুন, শেষ চেষ্টায় rethrow হয়, তাই ফেইল করা অর্ডার কখনো চুপচাপ হারিয়ে যায় না।)'] },
     { t: ['Order total', 'অর্ডারের মোট দাম'], ask: ['Adding up the bill.', 'বিল যোগ করা।'], bug: 0,
       code: ['double total = 0;', 'for (final line in cart.lines) {', '  total += line.price * line.qty;', '}', 'return total.toStringAsFixed(2);'],
       why: ['Money in <code>double</code> collects tiny rounding errors (<code>0.1 + 0.2</code> isn\'t exactly <code>0.3</code>), so totals can be off by a paisa and not match the server. Use whole numbers in the smallest unit.', '<code>double</code> এ টাকা রাখলে ছোট ছোট rounding ভুল জমে (<code>0.1 + 0.2</code> ঠিক <code>0.3</code> হয় না), ফলে মোট এক পয়সা এদিক-ওদিক হয়ে সার্ভারের সাথে মেলে না। সবচেয়ে ছোট এককে পূর্ণসংখ্যা ব্যবহার করুন।'] },
     { t: ['Order history', 'অর্ডারের ইতিহাস'], ask: ['A history screen that can have thousands of orders.', 'একটা ইতিহাস স্ক্রিন, যেখানে হাজারো অর্ডার থাকতে পারে।'], bug: 3,
       code: ['return SingleChildScrollView(', '  child: Column(children: [', '    const Header(),', '    ListView(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),', '      children: orders.map((o) => OrderTile(o)).toList()),', '  ]),', ');'],
-      why: ['A shrink-wrapped list inside a scroll view builds every row at once: 5,000 orders means 5,000 widgets and a frozen, memory-hungry screen. Use a <code>CustomScrollView</code> with <code>SliverList</code>, or <code>ListView.builder</code> with the header as its first item.', 'Scroll view এর ভেতরে shrinkWrap করা লিস্ট সব row একসাথে বানায়: ৫,০০০ অর্ডার মানে ৫,০০০ widget, আর একটা জমে যাওয়া, মেমরিখেকো স্ক্রিন। <code>SliverList</code> সহ <code>CustomScrollView</code>, অথবা header কে প্রথম আইটেম করে <code>ListView.builder</code> ব্যবহার করুন।'] }
+      why: ['A shrink-wrapped list inside a scroll view builds every row at once: 5,000 orders means 5,000 widgets and a frozen, memory-hungry screen. Use a <code>CustomScrollView</code> with <code>SliverList</code>, or <code>ListView.builder</code> with the header as its first item.', 'Scroll view এর ভেতরে shrinkWrap করা লিস্ট সব row একসাথে বানায়: ৫,০০০ অর্ডার মানে ৫,০০০ widget, আর একটা জমে যাওয়া, মেমোরিখেকো স্ক্রিন। <code>SliverList</code> সহ <code>CustomScrollView</code>, অথবা header কে প্রথম আইটেম করে <code>ListView.builder</code> ব্যবহার করুন।'] }
   ];
   var gd = document.getElementById('gameDemo'), gi = 0, results = [], picked = null, done = false;
   function dots() { gd.querySelector('[data-dots]').innerHTML = rounds.map(function (r, i) { return '<i class="' + (results[i] === true ? 'ok' : results[i] === false ? 'no' : i === gi ? 'cur' : '') + '"></i>'; }).join(''); }
@@ -428,7 +428,7 @@ html[data-lang="bn"] .sk-row b { font-family: 'Hind Siliguri', sans-serif; font-
     ['Tap targets at least 48 dp, labels for screen readers, text that scales?', 'ট্যাপ করার জায়গা অন্তত 48 dp, screen reader এর জন্য label, আর টেক্সট বড় করা যায়?'],
     ['Any new package or API checked against its real docs and version?', 'নতুন package বা API তার আসল docs আর ভার্সনের সাথে মিলিয়ে দেখা হয়েছে?'],
     ['Do the tests check real behaviour, not just that a mock was called?', 'টেস্টগুলো আসল আচরণ যাচাই করছে, শুধু mock ডাকা হয়েছে কিনা সেটা না?'],
-    ['Could I explain every line of this change to a teammate?', 'এই পরিবর্তনের প্রতিটা লাইন কি একজন সহকর্মীকে বুঝিয়ে বলতে পারবো?']
+    ['Could I explain every line of this change to a teammate?', 'এই পরিবর্তনের প্রতিটা লাইন কি একজন সহকর্মীকে বুঝিয়ে বলতে পারব?']
   ];
   var rv = document.querySelector('[data-review]');
   function reviewHtml() {

@@ -96,7 +96,7 @@ html[data-lang="bn"] .lane .pr { font-family: 'Hind Siliguri', sans-serif; font-
   <h1 lang="bn">আপনার অ্যাপ প্রিন্টারকে কমান্ড পাঠাচ্ছে। কিন্তু প্রিন্টারের ভাষাটা জানেন তো?</h1>
   <p class="lead" lang="en">Receipt printers, cash drawers, weighing scales and card machines don't care how pretty your screen is. They only understand bytes, timing and "did it work or not". This guide shows you what really travels down the wire, so the first time you plug in a real printer, you already know what to expect.</p>
   <p class="lead" lang="bn">রিসিট প্রিন্টার, ক্যাশ ড্রয়ার, ওজনের মেশিন আর কার্ড মেশিন: আপনার স্ক্রিন কত সুন্দর, তাতে এদের কিছুই যায় আসে না। এরা বোঝে শুধু byte, টাইমিং আর "কাজ হলো, নাকি হলো না"। এই গাইডে দেখবেন তারের ভেতর দিয়ে আসলে কী যায়, যাতে প্রথম আসল প্রিন্টার লাগানোর আগেই জানা থাকে সামনে কী অপেক্ষা করছে।</p>
-  <div class="meta-row"><span class="chip g"><span lang="en">beginner friendly → senior</span><span lang="bn">নতুনদের জন্যও → সিনিয়র লেভেল</span></span><span class="chip"><span lang="en">about 35 min</span><span lang="bn">প্রায় ৩৫ মিনিট</span></span><span class="chip"><span lang="en">4 live demos</span><span lang="bn">৪টা লাইভ ডেমো</span></span><span class="chip"><span lang="en">rarely taught</span><span lang="bn">খুব কম শেখানো হয়</span></span></div>
+  <div class="meta-row"><span class="chip g"><span lang="en">beginner friendly → senior</span><span lang="bn">নতুন থেকে সিনিয়র, সবার জন্য</span></span><span class="chip"><span lang="en">about 40 min</span><span lang="bn">প্রায় ৪০ মিনিট</span></span><span class="chip"><span lang="en">a live demo in every section</span><span lang="bn">প্রতিটা অংশে লাইভ ডেমো</span></span><span class="chip"><span lang="en">rarely taught</span><span lang="bn">খুব কম শেখানো হয়</span></span></div>
 </div>
 
 <section class="s" id="map">
@@ -113,7 +113,7 @@ html[data-lang="bn"] .lane .pr { font-family: 'Hind Siliguri', sans-serif; font-
   <h2 lang="en">Printers speak bytes: build a receipt</h2>
   <h2 lang="bn">প্রিন্টার বোঝে byte: চলুন একটা রিসিট বানাই</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A receipt printer is like a very fast typist who only understands secret hand signals. "ESC E 1" means "start writing in bold". "GS V" means "cut the paper now". Everything else is just letters to type. This family of signals is called <strong>ESC/POS</strong>, and almost every receipt printer understands it.</p></div>
-  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>রিসিট প্রিন্টার যেন একজন খুব দ্রুত টাইপিস্ট, যে শুধু কিছু গোপন ইশারা বোঝে। "ESC E 1" মানে "এখন থেকে bold এ লেখো"। "GS V" মানে "এখনই কাগজ কাটো"। বাকি সব শুধু টাইপ করার অক্ষর। এই ইশারাগুলোর নাম <strong>ESC/POS</strong>, আর প্রায় সব রিসিট প্রিন্টার এটা বোঝে।</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>রিসিট প্রিন্টার যেন একজন খুব দ্রুত টাইপিস্ট, যে শুধু কিছু গোপন ইশারা বোঝে। "ESC E 1" মানে "এখন থেকে bold এ লেখো"। "GS V" মানে "এখনই কাগজ কাটা"। বাকি সব শুধু টাইপ করার অক্ষর। এই ইশারাগুলোর নাম <strong>ESC/POS</strong>, আর প্রায় সব রিসিট প্রিন্টার এটা বোঝে।</p></div>
   <p lang="en">Change anything below and watch the exact bytes change. Hover a coloured block to see what it means.</p>
   <p lang="bn">নিচে যেকোনো কিছু বদলান আর দেখুন byte গুলো কীভাবে বদলায়। রঙিন ব্লকের উপর মাউস রাখলে মানে দেখাবে।</p>
   <div class="demo" id="rcDemo">
@@ -130,10 +130,10 @@ Water, 3, 30</textarea></label>
         </div>
         <div class="ctl" style="gap:16px">
           <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="big" checked> <span lang="en">big title</span><span lang="bn">বড় টাইটেল</span></label>
-          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="cut" checked> <span lang="en">cut paper</span><span lang="bn">কাগজ কাটো</span></label>
-          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="drawer"> <span lang="en">open cash drawer</span><span lang="bn">ক্যাশ ড্রয়ার খোলো</span></label>
+          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="cut" checked> <span lang="en">cut paper</span><span lang="bn">কাগজ কাটা</span></label>
+          <label class="ctl" style="margin:0;gap:6px"><input type="checkbox" data-in="drawer"> <span lang="en">open cash drawer</span><span lang="bn">ক্যাশ ড্রয়ার খোলা</span></label>
         </div>
-        <button class="b pri" type="button" data-act="print"><span lang="en">Print it! 🖨️</span><span lang="bn">প্রিন্ট করো! 🖨️</span></button>
+        <button class="b pri" type="button" data-act="print"><span lang="en">Print it! 🖨️</span><span lang="bn">প্রিন্ট করুন! 🖨️</span></button>
         <p class="hint" data-warn style="color:var(--amber)"></p>
       </div>
       <div class="paper-slot"><div class="paper" data-paper aria-label="Receipt preview"></div></div>
@@ -150,16 +150,16 @@ Water, 3, 30</textarea></label>
       <tr><td><code>1B 61 n</code></td><td>ESC a</td><td><span lang="en">Align: 0 left, 1 centre, 2 right</span><span lang="bn">সাজানো: 0 বামে, 1 মাঝে, 2 ডানে</span></td></tr>
       <tr><td><code>1B 45 n</code></td><td>ESC E</td><td><span lang="en">Bold on (1) or off (0)</span><span lang="bn">Bold চালু (1) বা বন্ধ (0)</span></td></tr>
       <tr><td><code>1D 21 n</code></td><td>GS !</td><td><span lang="en">Text size. <code>11</code> = double width and height</span><span lang="bn">লেখার সাইজ। <code>11</code> = দ্বিগুণ চওড়া আর লম্বা</span></td></tr>
-      <tr><td><code>0A</code></td><td>LF</td><td><span lang="en">Print this line, move down</span><span lang="bn">এই লাইন প্রিন্ট করো, নিচে নামো</span></td></tr>
-      <tr><td><code>1D 56 42 00</code></td><td>GS V</td><td><span lang="en">Feed to the cutter and cut</span><span lang="bn">কাটার পর্যন্ত কাগজ এনে কেটে দাও</span></td></tr>
-      <tr><td><code>1B 70 00 19 FA</code></td><td>ESC p</td><td><span lang="en">Send the kick: the cash drawer pops open</span><span lang="bn">ধাক্কা পাঠাও: ক্যাশ ড্রয়ার খুলে যায়</span></td></tr>
-      <tr><td><code>10 04 n</code></td><td>DLE EOT</td><td><span lang="en">"How are you?" The printer replies with paper and lid status</span><span lang="bn">"কেমন আছো?" প্রিন্টার কাগজ আর ঢাকনার অবস্থা জানায়</span></td></tr>
+      <tr><td><code>0A</code></td><td>LF</td><td><span lang="en">Print this line, move down</span><span lang="bn">এই লাইন প্রিন্ট করে, নিচের লাইনে নামে</span></td></tr>
+      <tr><td><code>1D 56 42 00</code></td><td>GS V</td><td><span lang="en">Feed to the cutter and cut</span><span lang="bn">কাগজ কাটার জায়গায় এনে কেটে দেয়</span></td></tr>
+      <tr><td><code>1B 70 00 19 FA</code></td><td>ESC p</td><td><span lang="en">Send the kick: the cash drawer pops open</span><span lang="bn">ধাক্কা পাঠায়: ক্যাশ ড্রয়ার খুলে যায়</span></td></tr>
+      <tr><td><code>10 04 n</code></td><td>DLE EOT</td><td><span lang="en">"How are you?" The printer replies with paper and lid status</span><span lang="bn">প্রিন্টারকে জিজ্ঞেস করে "কেমন আছো?", আর প্রিন্টার কাগজ ও ঢাকনার অবস্থা জানায়</span></td></tr>
     </tbody>
   </table></div>
   <div class="insight" lang="en"><p><strong>The printer has no idea what a "column" is.</strong> A 58 mm printer fits about 32 letters per line, and an 80 mm one about 48. Putting the price neatly on the right edge is your job: add spaces until the line is exactly the right width. Get the width wrong and every line wraps into a mess.</p></div>
   <div class="insight" lang="bn"><p><strong>প্রিন্টার "কলাম" কী জিনিস জানেই না।</strong> ৫৮ মিমি প্রিন্টারে এক লাইনে প্রায় ৩২টা অক্ষর ধরে, ৮০ মিমিতে প্রায় ৪৮টা। দামটা সুন্দর করে ডান কিনারে বসানো আপনার কাজ: লাইনটা ঠিক মাপে না আসা পর্যন্ত স্পেস দিন। মাপ ভুল হলে প্রতিটা লাইন ভেঙে এলোমেলো হয়ে যাবে।</p></div>
   <div class="warn" lang="en"><p>Printers don't understand Bangla, Arabic or emoji text directly: those print as junk or "?". Try typing a Bangla word in the shop name above. The fix: draw that text as a picture in your app and send it as an image (the <code>GS v 0</code> command). It's slower, so use it only where you need it.</p></div>
-  <div class="warn" lang="bn"><p>প্রিন্টার সরাসরি বাংলা, আরবি বা emoji বোঝে না: এগুলো আবর্জনা বা "?" হয়ে প্রিন্ট হয়। উপরে দোকানের নামে একটা বাংলা শব্দ লিখে দেখুন। সমাধান: অ্যাপে ওই লেখাটা ছবি হিসেবে আঁকুন, তারপর image হিসেবে পাঠান (<code>GS v 0</code> কমান্ড)। এটা একটু স্লো, তাই শুধু যেখানে দরকার সেখানেই ব্যবহার করুন।</p></div>
+  <div class="warn" lang="bn"><p>প্রিন্টার সরাসরি বাংলা, আরবি বা emoji বোঝে না: এগুলো হিজিবিজি বা "?" হয়ে প্রিন্ট হয়। উপরে দোকানের নামে একটা বাংলা শব্দ লিখে দেখুন। সমাধান: অ্যাপে ওই লেখাটা ছবি হিসেবে আঁকুন, তারপর image হিসেবে পাঠান (<code>GS v 0</code> কমান্ড)। এটা একটু স্লো, তাই শুধু যেখানে দরকার সেখানেই ব্যবহার করুন।</p></div>
 </section>
 
 <section class="s" id="transport">
@@ -277,7 +277,7 @@ class ScaleParser {
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>You send money on bKash and the screen freezes. Did it go? If you just send it again, your friend might get double. The smart move is to check your transaction history first. Card payments work the same way, and so should your app.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>bKash এ টাকা পাঠালেন, আর স্ক্রিন আটকে গেল। টাকা কি গেছে? আবার পাঠিয়ে দিলে বন্ধু হয়তো দ্বিগুণ পেয়ে যাবে। বুদ্ধিমানের কাজ হলো আগে transaction history চেক করা। কার্ড পেমেন্টও ঠিক এভাবেই কাজ করে, আর আপনার অ্যাপেরও তাই করা উচিত।</p></div>
   <p lang="en">Pick how the app reacts, then try each outcome. Watch the "customer charged" number.</p>
-  <p lang="bn">অ্যাপ কীভাবে সাড়া দেবে বেছে নিন, তারপর প্রতিটা ঘটনা চালিয়ে দেখুন। "কাস্টমারের কাটা গেছে" সংখ্যাটার দিকে খেয়াল রাখুন।</p>
+  <p lang="bn">অ্যাপ কীভাবে সাড়া দেবে বেছে নিন, তারপর প্রতিটা ঘটনা চালিয়ে দেখুন। "কাস্টমারের টাকা কাটা গেছে" সংখ্যাটার দিকে খেয়াল রাখুন।</p>
   <div class="demo" id="payDemo">
     <div class="demo-h"><span class="live"><span lang="en">a 450 tk card payment</span><span lang="bn">৪৫০ টাকার কার্ড পেমেন্ট</span></span><span data-charges></span></div>
     <div class="ctl">
@@ -441,9 +441,9 @@ class PrintQueue {
   </div>
   <div lang="bn">
     <details class="qa"><summary><span class="lvl">mid</span>Flutter থেকে নেটওয়ার্ক প্রিন্টারে কীভাবে রিসিট প্রিন্ট করবেন?</summary><div><p>রিসিটটা ESC/POS byte হিসেবে বানান (রিসেট, সাজানো, line feed সহ লেখা, কাটা)। প্রিন্টারের IP তে port 9100 এ socket খুলুন, লিখুন, flush করুন, বন্ধ করুন। প্রতিটা প্রিন্টারের জন্য একটা queue সহ interface এর পেছনে রাখুন যেন জব মিশে না যায়, আর timeout হলে একবার দ্রুত retry আর পরিষ্কার মেসেজ দেখান।</p></div></details>
-    <details class="qa"><summary><span class="lvl">mid</span>বাংলা নাম কেন আবর্জনা হয়ে প্রিন্ট হয়, আর সমাধান কী?</summary><div><p>ESC/POS লেখা পাঠায় single-byte code page এ, UTF-8 এ না, তাই প্রিন্টারের code page এর বাইরের অক্ষর লেখা হিসেবে পাঠানো যায় না। ফোনেই লেখাটাকে ছবিতে আঁকুন, তারপর bitmap হিসেবে পাঠান, শুধু যে লাইনগুলোতে দরকার, কারণ ছবি পাঠানো স্লো।</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>বাংলা নাম কেন হিজিবিজি হয়ে প্রিন্ট হয়, আর সমাধান কী?</summary><div><p>ESC/POS লেখা পাঠায় single-byte code page এ, UTF-8 এ না, তাই প্রিন্টারের code page এর বাইরের অক্ষর লেখা হিসেবে পাঠানো যায় না। ফোনেই লেখাটাকে ছবিতে আঁকুন, তারপর bitmap হিসেবে পাঠান, শুধু যে লাইনগুলোতে দরকার, কারণ ছবি পাঠানো স্লো।</p></div></details>
     <details class="qa"><summary><span class="lvl">senior</span>BLE দিয়ে রিসিট অর্ধেক ফাঁকা প্রিন্ট হচ্ছে। কী চেক করবেন?</summary><div><p>টুকরোর সাইজ আর গতি। টুকরোগুলো negotiated MTU থেকে ৩ কম কিনা দেখুন, Android এ বড় MTU চান, আর দ্রুত লেখার কারণে প্রিন্টারের buffer উপচে পড়ছে কিনা দেখুন। একটু বিরতি দিন বা acknowledged write ব্যবহার করুন, তারপর সবচেয়ে স্লো প্রিন্টারে টেস্ট করুন।</p></div></details>
-    <details class="qa"><summary><span class="lvl">senior</span>Serial ওজন মেশিন থেকে নির্ভরযোগ্যভাবে কীভাবে পড়বেন?</summary><div><p>ইনপুটকে মেসেজ না, একটা স্রোত হিসেবে দেখুন। জমিয়ে রাখুন আর line ending দেখে ভাগ করুন, ফরম্যাট কড়াভাবে চেক করুন, অস্থির reading বাদ দিন, আর পরপর কয়েকবার একই স্থির reading এলে তবেই নিন। গ্রাম রাখুন পূর্ণসংখ্যায়। Buffer এর একটা সীমা দিন যেন আবর্জনা চিরকাল না বাড়ে।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>Serial ওজন মেশিন থেকে নির্ভরযোগ্যভাবে কীভাবে পড়বেন?</summary><div><p>ইনপুটকে মেসেজ না, একটা স্রোত হিসেবে দেখুন। জমিয়ে রাখুন আর line ending দেখে ভাগ করুন, ফরম্যাট কড়াভাবে চেক করুন, অস্থির reading বাদ দিন, আর পরপর কয়েকবার একই স্থির reading এলে তবেই নিন। গ্রাম রাখুন পূর্ণসংখ্যায়। Buffer এর একটা সীমা দিন যেন হিজিবিজি ডেটা চিরকাল জমতে না থাকে।</p></div></details>
     <details class="qa"><summary><span class="lvl">senior</span>কাস্টমার ট্যাপ করার পর পেমেন্ট timeout হলো। আপনার অ্যাপ কী করবে?</summary><div><p>আবার চার্জ করবে না। পাঠানোর আগেই পেমেন্টটা রেফারেন্স সহ pending হিসেবে সেভ ছিল, তাই অ্যাপ চূড়ান্ত উত্তর না পাওয়া পর্যন্ত মেশিন বা provider কে ওই রেফারেন্স নিয়ে জিজ্ঞেস করবে। প্রথমটা নিশ্চিতভাবে ফেইল করলে তবেই নতুন চেষ্টার সুযোগ দেবে। তার আগে রিসিট নয়, "paid" ও নয়।</p></div></details>
     <details class="qa"><summary><span class="lvl">staff</span>৪০টা কাউন্টার আর ৬টা কিচেন প্রিন্টারের স্টেডিয়ামের জন্য প্রিন্টিং ডিজাইন করুন।</summary><div><p>প্রতিটা অর্ডারের আইটেমকে স্টেশন অনুযায়ী (ড্রিংকস, গ্রিল) পাঠান, প্রতিটা গ্রুপে একটা ব্যাকআপ প্রিন্টার রাখুন। প্রতিটা প্রিন্ট জব স্ট্যাটাসসহ সেভ করা রেকর্ড হোক, যেন প্রিন্টার বন্ধ থাকলে বা reprint এ ঠিক করা যায়। প্রতি প্রিন্টারে একটা queue, কেন্দ্রীয়ভাবে প্রিন্টারের অবস্থা দেখা, আর কোনো প্রিন্টার জব নেওয়া বন্ধ করলে স্টাফকে alert, যেন টিকেট চুপচাপ জমে না যায়।</p></div></details>
   </div>
@@ -473,12 +473,12 @@ class PrintQueue {
     <label><input type="radio"> <span lang="en">Wait 100 ms after each packet</span><span lang="bn">প্রতি প্যাকেটের পর ১০০ ms অপেক্ষা</span></label>
     <label><input type="radio"> <span lang="en">Collect bytes and split only at the line ending</span><span lang="bn">byte জমিয়ে শুধু line ending এ ভাগ করা</span></label>
     <label><input type="radio"> <span lang="en">Ignore short packets</span><span lang="bn">ছোট প্যাকেট বাদ দেওয়া</span></label>
-    <p class="why"><span lang="en">Waiting for the full line works whatever size the pieces are. Timing tricks break on a busy phone.</span><span lang="bn">পুরো লাইনের অপেক্ষা করলে টুকরো যত বড়ই হোক কাজ করে। সময় নিয়ে কৌশল ব্যস্ত ফোনে ভেঙে পড়ে।</span></p></div>
+    <p class="why"><span lang="en">Waiting for the full line works whatever size the pieces are. Timing tricks break on a busy phone.</span><span lang="bn">পুরো লাইনের অপেক্ষা করলে টুকরো যত বড়ই হোক কাজ করে। সময় ধরে অপেক্ষার কৌশল ব্যস্ত ফোনে টেকে না।</span></p></div>
   <div class="q" data-answer="2"><p class="qt"><span lang="en">A payment times out after the card tap. What first?</span><span lang="bn">কার্ড ট্যাপের পর পেমেন্ট timeout। প্রথমে কী করবেন?</span></p>
-    <label><input type="radio"> <span lang="en">Charge again</span><span lang="bn">আবার চার্জ করবো</span></label>
-    <label><input type="radio"> <span lang="en">Mark the order paid</span><span lang="bn">অর্ডার paid মার্ক করবো</span></label>
-    <label><input type="radio"> <span lang="en">Look it up by your reference</span><span lang="bn">রেফারেন্স দিয়ে খোঁজ নেবো</span></label>
-    <p class="why"><span lang="en">The charge may have worked. Find out before doing anything that could charge twice.</span><span lang="bn">চার্জ হয়তো হয়ে গেছে। দুইবার কাটতে পারে এমন কিছু করার আগে আগে জেনে নিন।</span></p></div>
+    <label><input type="radio"> <span lang="en">Charge again</span><span lang="bn">আবার চার্জ করব</span></label>
+    <label><input type="radio"> <span lang="en">Mark the order paid</span><span lang="bn">অর্ডার paid মার্ক করব</span></label>
+    <label><input type="radio"> <span lang="en">Look it up by your reference</span><span lang="bn">রেফারেন্স দিয়ে খোঁজ নেব</span></label>
+    <p class="why"><span lang="en">The charge may have worked. Find out before doing anything that could charge twice.</span><span lang="bn">চার্জ হয়তো হয়ে গেছে। টাকা আবার কাটতে পারে এমন কিছু করার আগে খোঁজ নিন।</span></p></div>
 </section>
 
 <div class="done-box">
@@ -646,7 +646,7 @@ class PrintQueue {
   var plog = pd.querySelector('[data-log]');
   function pl(msg, cls) { var d = document.createElement('div'); d.className = cls || ''; d.textContent = msg; plog.appendChild(d); plog.scrollTop = plog.scrollHeight; }
   function node(n, cls) { pd.querySelectorAll('.node').forEach(function (x) { x.classList.remove('on', 'err'); }); if (n) pd.querySelector('[data-n="' + n + '"]').classList.add(cls || 'on'); }
-  function chargeText() { pd.querySelector('[data-charges]').textContent = T('customer charged: ' + (charges * 450) + ' tk', 'কাস্টমারের কাটা গেছে: ' + bnNum(charges * 450) + ' টাকা') + (charges > 1 ? ' 😱' : ''); }
+  function chargeText() { pd.querySelector('[data-charges]').textContent = T('customer charged: ' + (charges * 450) + ' tk', 'কাস্টমারের টাকা কাটা গেছে: ' + bnNum(charges * 450) + ' টাকা') + (charges > 1 ? ' 😱' : ''); }
   function run(outcome) {
     if (busy) return;
     busy = true; plog.innerHTML = ''; charges = 0;
@@ -657,9 +657,9 @@ class PrintQueue {
     add(function () { node('sent'); pl(T('sent "charge 450 tk" with reference ' + ref, 'রেফারেন্স ' + ref + ' সহ "৪৫০ টাকা চার্জ করো" পাঠানো হলো')); });
     add(function () { node('card'); pl(T('card machine: please tap your card', 'কার্ড মেশিন: কার্ড ট্যাপ করুন')); });
     if (outcome === 'approve') add(function () { charges = 1; node('result'); pl(T('card machine: APPROVED ✓', 'কার্ড মেশিন: APPROVED ✓'), 'g'); pl(T('order marked paid, receipt printed', 'অর্ডার paid, রিসিট প্রিন্ট হলো'), 'g'); });
-    if (outcome === 'decline') add(function () { node('result', 'err'); pl(T('card machine: DECLINED', 'কার্ড মেশিন: DECLINED'), 'r'); pl(T('payment marked failed. Order stays open, ask for another card', 'পেমেন্ট ফেইল মার্ক হলো। অর্ডার খোলা থাকলো, অন্য কার্ড চাওয়া হলো'), 'y'); });
+    if (outcome === 'decline') add(function () { node('result', 'err'); pl(T('card machine: DECLINED', 'কার্ড মেশিন: DECLINED'), 'r'); pl(T('payment marked failed. Order stays open, ask for another card', 'পেমেন্ট ফেইল মার্ক হলো। অর্ডার খোলা থাকল, অন্য কার্ড চাওয়া হলো'), 'y'); });
     if (outcome === 'timeout') {
-      add(function () { charges = 1; node('card', 'err'); pl(T('customer tapped. The machine approved it... but the reply never arrived', 'কাস্টমার ট্যাপ করলেন। মেশিন approve করল... কিন্তু উত্তর আর পৌঁছালো না'), 'y'); pl(T('app: request timed out 🤔', 'অ্যাপ: রিকোয়েস্ট timeout 🤔'), 'r'); });
+      add(function () { charges = 1; node('card', 'err'); pl(T('customer tapped. The machine approved it... but the reply never arrived', 'কাস্টমার ট্যাপ করলেন। মেশিন approve করল... কিন্তু উত্তর আর পৌঁছাল না'), 'y'); pl(T('app: request timed out 🤔', 'অ্যাপ: রিকোয়েস্ট timeout 🤔'), 'r'); });
       if (pmode === 'naive') {
         add(function () { node('sent'); pl(T('app: "it failed, let\'s charge again" → new charge 450 tk', 'অ্যাপ: "ফেইল হয়েছে, আবার চার্জ করি" → নতুন ৪৫০ টাকা চার্জ')); });
         add(function () { charges = 2; node('result', 'err'); pl(T('card machine: APPROVED (again)', 'কার্ড মেশিন: APPROVED (আবার)'), 'r'); pl(T('✗ customer paid 900 tk for a 450 tk order', '✗ ৪৫০ টাকার অর্ডারে কাস্টমারের গেল ৯০০ টাকা'), 'r'); });
@@ -670,7 +670,7 @@ class PrintQueue {
     }
     if (outcome === 'crash') {
       add(function () { charges = 1; node(null); pl(T('customer tapped, machine approved. The app crashed before it saw the result 💥', 'কাস্টমার ট্যাপ করলেন, মেশিন approve করল। ফলাফল দেখার আগেই অ্যাপ crash 💥'), 'r'); });
-      add(function () { pl(T('app restarts and finds ' + ref + ' still PENDING in its database', 'অ্যাপ আবার চালু হয়ে database এ ' + ref + ' এখনো PENDING দেখলো'), 'bl'); });
+      add(function () { pl(T('app restarts and finds ' + ref + ' still PENDING in its database', 'অ্যাপ আবার চালু হয়ে database এ ' + ref + ' এখনো PENDING দেখল'), 'bl'); });
       if (pmode === 'naive') add(function () { pl(T('no recovery step: the order looks unpaid, the cashier charges again', 'কোনো recovery নেই: অর্ডার unpaid দেখাচ্ছে, ক্যাশিয়ার আবার চার্জ করলেন'), 'r'); charges = 2; node('result', 'err'); pl(T('✗ customer charged twice', '✗ কাস্টমারের দুইবার টাকা কাটা গেল'), 'r'); });
       else add(function () { node('result'); pl(T('app checks ' + ref + ': APPROVED. Order marked paid', 'অ্যাপ ' + ref + ' চেক করল: APPROVED। অর্ডার paid'), 'g'); pl(T('✓ recovered with no double charge', '✓ দুইবার না কেটেই সব ঠিক হয়ে গেল'), 'g'); });
     }

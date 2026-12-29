@@ -113,7 +113,7 @@
     out.textContent = bnq ? (qs.length + 'টার মধ্যে ' + right.length + 'টা ঠিক' + (done.length < qs.length ? ' (এখন পর্যন্ত)' : '')) : (right.length + ' of ' + qs.length + ' right' + (done.length < qs.length ? ' so far' : ''));
     var big = out.parentNode.querySelector('.score-big');
     if (done.length < qs.length) { if (big) big.remove(); return; }
-    var msg = right.length === qs.length ? (bnq ? 'ফুল মার্কস! এখন আপনি অন্যকে শেখাতে পারবেন।' : 'Perfect score. You could teach this now.') : right.length >= qs.length - 1 ? (bnq ? 'চমৎকার! যেটা ভুল হলো সেটা আরেকবার পড়ে নিন, ব্যস।' : 'Strong result. Re-read the one you missed and it\'s yours.') : (bnq ? 'ভালো শুরু। ভুলগুলোর অংশ আরেকবার পড়ে আবার চেষ্টা করুন।' : 'Good start. Go back to the sections behind the misses, then try again.');
+    var msg = right.length === qs.length ? (bnq ? 'ফুল মার্কস! এখন আপনি অন্যকে শেখাতে পারবেন।' : 'Perfect score. You could teach this now.') : right.length >= qs.length - 1 ? (bnq ? 'চমৎকার! যেটা ভুল হলো সেটা আরেকবার পড়ে নিন, ব্যস।' : 'Strong result. Re-read the one you missed and it\'s yours.') : (bnq ? 'ভালো শুরু। যেগুলো ভুল হয়েছে, সেই অংশগুলো আরেকবার পড়ে আবার চেষ্টা করুন।' : 'Good start. Go back to the sections behind the misses, then try again.');
     if (!big) { big = document.createElement('span'); big.className = 'score-big'; out.after(big); }
     big.textContent = msg;
     // confetti once per page, the first time the score is high
