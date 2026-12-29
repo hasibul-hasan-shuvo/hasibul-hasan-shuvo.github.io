@@ -1,9 +1,11 @@
 {
   "version": 1,
   "meta": {
-    "siteTitle": "Hasibul Hasan — Senior Software Engineer",
-    "description": "Senior Flutter engineer with 7+ years in mobile apps, POS and payments, hardware integration and AI computer vision. Open to remote and relocation.",
-    "siteUrl": "https://hasibul-hasan-shuvo.github.io"
+    "siteTitle": "Hasibul Hasan Shuvo | Senior Flutter Engineer in Dhaka",
+    "description": "Hasibul Hasan Shuvo is a senior Flutter engineer in Dhaka, Bangladesh, with 7+ years in mobile apps, POS and payments, hardware and AI computer vision.",
+    "siteUrl": "https://hasibul-hasan-shuvo.github.io",
+    "googleVerification": "",
+    "bingVerification": ""
   },
   "settings": {
     "accent": "#3DDC97",
@@ -25,7 +27,7 @@
     "experienceYears": 7,
     "headline": "Engineering mobile software for the",
     "headlineHighlight": "real world.",
-    "intro": "I'm Hasibul, a Flutter engineer with {years}+ years in consumer apps, payments, hardware and AI computer vision. Most recently I built a camera-based checkout from scratch for a stadium POS. I work with agentic, AI-driven development (AI-DLC), and as a Certified Scrum Product Owner I can own the product side as well as the code.",
+    "intro": "I'm Hasibul, a Flutter engineer in Dhaka, Bangladesh, with {years}+ years in consumer apps, payments, hardware and AI computer vision. Most recently I built a camera-based checkout from scratch for a stadium POS. I work with agentic, AI-driven development (AI-DLC), and as a Certified Scrum Product Owner I can own the product side as well as the code.",
     "rotatingWords": [
       "Flutter apps",
       "hardware integrations",
@@ -38,7 +40,12 @@
     "availability": "Open to senior Flutter, mobile architecture, AI-vision and product-minded tech lead roles. My inbox is always open.",
     "contactButton": "Get in touch",
     "openToWork": "available from January 2027",
-    "location": "Dhaka, Bangladesh · open to remote and relocation"
+    "location": "Dhaka, Bangladesh · open to remote and relocation",
+    "alternateNames": [
+      "Hasibul Hasan",
+      "MD Hasibul Hasan Shuvo",
+      "hasibul-hasan-shuvo"
+    ]
   },
   "links": {
     "email": "shovocse753@gmail.com",
@@ -127,7 +134,8 @@
         "Ollama",
         "Metric learning"
       ],
-      "csResult": ""
+      "csResult": "",
+      "seoTitle": "Visual Cart Checkout: AI camera checkout with YOLO and Flutter"
     },
     {
       "id": "pr-posx",
