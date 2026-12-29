@@ -15,7 +15,7 @@
   var HOST = 'hasibulshuvo.com';
 
   var guide = location.pathname.replace(/^\/learn\/?/, '').replace(/\/(index\.html)?$/, '') || 'hub';
-  var live = UMAMI_ID && location.hostname === HOST;
+  var live = UMAMI_ID && (location.hostname === HOST || location.hostname === 'www.' + HOST);
   var queue = [];
   var sent = {};
 
@@ -32,7 +32,7 @@
     var s = document.createElement('script');
     s.defer = true; s.src = UMAMI_SRC;
     s.setAttribute('data-website-id', UMAMI_ID);
-    s.setAttribute('data-domains', HOST);
+    s.setAttribute('data-domains', HOST + ',www.' + HOST);
     s.setAttribute('data-do-not-track', 'true');
     s.setAttribute('data-exclude-search', 'true');
     s.onload = function () { var q = queue; queue = []; q.forEach(function (e) { window.umami && window.umami.track(e[0], e[1]); }); };
