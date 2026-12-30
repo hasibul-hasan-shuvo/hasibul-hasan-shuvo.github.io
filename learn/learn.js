@@ -29,7 +29,9 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-lang-btn]')) setLang(getLang() === 'bn' ? 'en' : 'bn', true);
   });
-  setLang(saved === 'bn' ? 'bn' : 'en', false);
+  // a page built for one language (such as /bn/) opens in it, whatever was chosen before
+  var pageLang = doc.getAttribute('data-default-lang');
+  setLang(pageLang === 'bn' || pageLang === 'en' ? pageLang : (saved === 'bn' ? 'bn' : 'en'), false);
 
   function store(key, val) {
     try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch (e) { return null; }
@@ -103,6 +105,7 @@
     });
   });
   langCbs.push(function () { scoreQuiz(true); });
+  scoreQuiz(); // show the score line in the page's language from the start
   function scoreQuiz() {
     var out = document.querySelector('[data-quiz-score]');
     if (!out) return;
@@ -110,7 +113,8 @@
     var done = qs.filter(function (q) { return q.classList.contains('done'); });
     var right = done.filter(function (q) { var l = q.querySelectorAll('label')[Number(q.getAttribute('data-answer'))]; return l && l.querySelector('input').checked; });
     var bnq = getLang() === 'bn';
-    out.textContent = bnq ? (qs.length + 'টার মধ্যে ' + right.length + 'টা ঠিক' + (done.length < qs.length ? ' (এখন পর্যন্ত)' : '')) : (right.length + ' of ' + qs.length + ' right' + (done.length < qs.length ? ' so far' : ''));
+    var bd = function (n) { return String(n).replace(/[0-9]/g, function (x) { return '০১২৩৪৫৬৭৮৯'[x]; }); };
+    out.textContent = bnq ? (bd(qs.length) + 'টার মধ্যে ' + bd(right.length) + 'টা ঠিক' + (done.length < qs.length ? ' (এখন পর্যন্ত)' : '')) : (right.length + ' of ' + qs.length + ' right' + (done.length < qs.length ? ' so far' : ''));
     var big = out.parentNode.querySelector('.score-big');
     if (done.length < qs.length) { if (big) big.remove(); return; }
     var msg = right.length === qs.length ? (bnq ? 'ফুল মার্কস! এখন আপনি অন্যকে শেখাতে পারবেন।' : 'Perfect score. You could teach this now.') : right.length >= qs.length - 1 ? (bnq ? 'চমৎকার! যেটা ভুল হলো সেটা আরেকবার পড়ে নিন, ব্যস।' : 'Strong result. Re-read the one you missed and it\'s yours.') : (bnq ? 'ভালো শুরু। যেগুলো ভুল হয়েছে, সেই অংশগুলো আরেকবার পড়ে আবার চেষ্টা করুন।' : 'Good start. Go back to the sections behind the misses, then try again.');
