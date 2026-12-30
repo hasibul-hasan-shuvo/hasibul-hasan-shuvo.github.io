@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend system design for mobile developers · Free roadmap by Hasibul Hasan</title>
+<meta name="description" content="A friendly roadmap into backend system design for mobile developers: load balancers, caching and why Redis exists, databases at scale, queues, CDNs, real-time, rate limits, failures and monitoring. Live demos for each, explained through things you already know from mobile. In English and Bangla.">
+<meta property="og:title" content="Backend system design for mobile developers">
+<meta property="og:description" content="Why does every backend have Redis? Grow an app to 10 million users and see each building block appear, with live demos. Free, in English and Bangla.">
+<meta property="og:url" content="https://hasibul-hasan-shuvo.github.io/learn/backend-system-design/">
+<meta property="og:site_name" content="Hasibul Hasan · free guides">
+<meta property="og:image" content="https://hasibul-hasan-shuvo.github.io/learn/og/backend-system-design.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Backend system design for mobile developers: a free interactive guide by Hasibul Hasan">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hasibul-hasan-shuvo.github.io/learn/og/backend-system-design.png">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0B1118">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+<style>
+html[data-lang="bn"] .stop b, html[data-lang="bn"] .lv h4, html[data-lang="bn"] .week b, html[data-lang="bn"] .gcard h4 { font-family: 'Hind Siliguri', sans-serif; }
+/* the map */
+.stops { list-style: none; margin: 18px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; counter-reset: st; }
+.stops li { margin: 0; counter-increment: st; }
+.stops a { position: relative; display: block; height: 100%; padding: 12px 14px 12px 48px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.45; transition: border-color .25s, transform .25s; }
+.stops a::before { content: counter(st); position: absolute; left: 12px; top: 12px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--mono); color: #062014; background: var(--accent); }
+.stops a:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+.stops b { display: block; color: var(--ink); font: 600 15px var(--display); }
+.stops .why { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+/* growth simulator */
+.gsvg text { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; fill: #C7D2DD; pointer-events: none; }
+html[data-lang="bn"] .gsvg text { font-family: 'Hind Siliguri', sans-serif; font-size: 12.5px; }
+.gsvg .nd { transition: opacity .45s; }
+.gsvg .nd rect { fill: #132030; stroke: #2B3A4B; stroke-width: 1.3; transition: stroke .3s, fill .3s; }
+.gsvg .nd.new rect { stroke: #6EE7B7; fill: #11241F; animation: pop .5s ease-out; }
+.gsvg .nd.off, .gsvg .ln.off { opacity: 0; }
+.gsvg .ln { stroke: #2E6B5C; stroke-width: 1.5; fill: none; stroke-dasharray: 6 6; animation: dash 1.6s linear infinite; transition: opacity .45s; }
+.gcard { background: #0E1621; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 12px; animation: pop .25s ease-out; }
+.gcard h4 { margin: 0 0 6px; font: 600 17px var(--display); color: var(--ink); }
+.gcard p { margin: 6px 0; font-size: 15.5px; }
+.gcard .lbl { font: 600 12px var(--mono); color: var(--amber); margin-right: 6px; }
+.gcard .lbl.fix { color: var(--accent); }
+.gr-in { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.gr-in input { flex: 1; min-width: 200px; }
+/* latency ladder */
+.ladder { display: grid; gap: 8px; margin-top: 8px; }
+.rung { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 110px; gap: 10px; align-items: center; font-size: 14px; }
+@media (max-width: 600px) { .rung { grid-template-columns: 1fr 90px; } .rung .bar { grid-column: 1 / -1; grid-row: 2; } }
+.rung .bar { height: 14px; border-radius: 6px; background: #0E1621; border: 1px solid var(--line); overflow: hidden; }
+.rung .bar i { display: block; height: 100%; width: 0; border-radius: 6px; transition: width .7s cubic-bezier(.2,.7,.2,1); }
+.rung .v { font: 12.5px var(--mono); color: var(--ink); text-align: right; }
+html[data-lang="bn"] .rung .v { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+/* load balancer */
+.srvs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.srv { border: 1px solid var(--line-2); background: #0E1621; border-radius: 12px; padding: 10px 12px; transition: border-color .25s, opacity .25s; font: 12.5px var(--mono); color: var(--muted); }
+.srv.hit { border-color: var(--accent); }
+.srv.down { border-color: var(--red); opacity: .55; }
+.srv b { display: block; color: var(--ink); font: 600 15px var(--display); }
+.srv .load { height: 8px; border-radius: 4px; background: #1A2633; margin: 8px 0 4px; overflow: hidden; }
+.srv .load i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.srv.busy .load i { background: var(--amber); }
+/* cache */
+.kv { font: 12.5px/1.7 var(--mono); }
+.kv div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding: 2px 0; animation: pop .25s ease-out; }
+.kv .ttl { color: var(--amber); }
+.kv .stale { color: var(--red); }
+.herd { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+@media (max-width: 560px) { .herd { grid-template-columns: 1fr; } }
+.herd .meter { height: 18px; border-radius: 6px; background: #0E1621; border: 1px solid var(--line); overflow: hidden; margin-top: 6px; }
+.herd .meter i { display: block; height: 100%; width: 0; background: var(--red); transition: width .9s cubic-bezier(.2,.7,.2,1); }
+.herd .meter.ok i { background: var(--accent); }
+/* shards */
+.shbars { display: flex; align-items: flex-end; gap: 8px; height: 130px; margin: 14px 0 4px; padding: 0 4px; border-bottom: 1px solid var(--line-2); }
+.shbars div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font: 11.5px var(--mono); color: var(--sub); }
+.shbars i { display: block; width: 100%; max-width: 54px; border-radius: 6px 6px 0 0; background: var(--blue); transition: height .6s cubic-bezier(.2,.7,.2,1); }
+.shbars div.fresh i { background: var(--accent); }
+.shnames { display: flex; gap: 8px; padding: 4px; font: 11.5px var(--mono); color: var(--sub); }
+.shnames span { flex: 1; text-align: center; }
+/* queue */
+.qrow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .qrow { grid-template-columns: 1fr; } }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 34px; align-content: flex-start; }
+.chips span { font: 600 11px var(--mono); padding: 3px 7px; border-radius: 6px; background: #1A2C3A; color: var(--ink-2); animation: pop .2s ease-out; }
+.chips span.retry { background: #3A3020; color: var(--amber); }
+.chips span.dead { background: #3A2025; color: var(--red); }
+.wk { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.wk div { border: 1px solid var(--line-2); border-radius: 8px; padding: 6px; text-align: center; font: 11px var(--mono); color: var(--sub); min-height: 46px; transition: border-color .2s; }
+.wk div.on { border-color: var(--accent); color: var(--accent); }
+.wk div.on::after { content: ''; display: block; height: 3px; margin-top: 6px; border-radius: 2px; background: var(--accent); animation: work .8s linear infinite; transform-origin: left; }
+@keyframes work { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* three-actor scene */
+.scene3 { display: grid; grid-template-columns: 74px 1fr 74px 1fr 74px; align-items: center; gap: 6px; margin: 10px 0 6px; }
+.scene3 .wire .pkt.r, .scene3 .wire .pkt.l { animation-duration: var(--d, 1.2s); }
+.scene3 .wire .pkt.wait { opacity: 0; }
+/* token bucket */
+.bucket { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+.bucket .tk { width: 22px; height: 22px; border-radius: 50%; border: 2px dashed var(--line-2); transition: all .25s; }
+.bucket .tk.on { background: var(--accent); border: 2px solid var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .15); }
+/* retry storm chart */
+.chart { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 150px; margin: 14px 0 4px; border-bottom: 1px solid var(--line-2); }
+.chart i { flex: 1; background: var(--blue); border-radius: 2px 2px 0 0; transition: height .5s; min-height: 1px; }
+.chart i.over { background: var(--red); }
+.chart .cap { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--amber); }
+.chart .cap span { position: absolute; right: 0; top: -18px; font: 11px var(--mono); color: var(--amber); }
+html[data-lang="bn"] .chart .cap span { font-family: 'Hind Siliguri', sans-serif; font-size: 12px; }
+/* circuit breaker */
+.brk { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--mono); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); transition: all .3s; }
+html[data-lang="bn"] .brk { font-family: 'Hind Siliguri', sans-serif; font-size: 14px; }
+.brk.open { border-color: var(--red); color: var(--red); }
+.brk.half { border-color: var(--amber); color: var(--amber); }
+.brk::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+/* percentiles */
+.hist { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin: 12px 0 4px; border-bottom: 1px solid var(--line-2); }
+.hist i { flex: 1; background: var(--blue); border-radius: 3px 3px 0 0; transition: height .5s; min-height: 1px; }
+.hist i.slow { background: var(--red); }
+/* calculator */
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.calc input { width: 100%; }
+/* learning path tracker */
+.week { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 14px; margin: 8px 0; cursor: pointer; }
+.week.done { border-color: #2E6B5C; background: linear-gradient(135deg, #10211F, #111A24); }
+.week input { margin-top: 5px; flex: none; }
+.week b { font-family: var(--display); color: var(--ink); }
+.week p { margin: 4px 0 0; font-size: 15px; }
+.week .try { color: var(--accent); font: 12.5px var(--mono); }
+html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+</style>
+</head>
+<body data-guide="backend-system-design">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
+    <div class="top-r"><nav aria-label="Site"><a href="../"><span lang="en">all guides</span><span lang="bn">সব গাইড</span></a><a href="../../"><span lang="en">portfolio</span><span lang="bn">পোর্টফোলিও</span></a></nav><button class="lang-btn" type="button" data-lang-btn>বাংলা</button></div>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="page">
+<aside class="toc" aria-label="On this page">
+  <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
+  <ol>
+    <li><a href="#map"><span lang="en">The map</span><span lang="bn">পুরো ম্যাপ</span></a></li>
+    <li><a href="#grow"><span lang="en">Grow an app to 10M users</span><span lang="bn">অ্যাপকে ১ কোটি ইউজারে নিন</span></a></li>
+    <li><a href="#numbers"><span lang="en">Numbers that matter</span><span lang="bn">যে সংখ্যাগুলো জানা দরকার</span></a></li>
+    <li><a href="#lb"><span lang="en">Load balancers</span><span lang="bn">Load balancer</span></a></li>
+    <li><a href="#cache"><span lang="en">Caching, and why Redis</span><span lang="bn">Cache, আর Redis কেন</span></a></li>
+    <li><a href="#db"><span lang="en">Databases at scale</span><span lang="bn">বড় হতে থাকা database</span></a></li>
+    <li><a href="#queue"><span lang="en">Queues and workers</span><span lang="bn">Queue আর worker</span></a></li>
+    <li><a href="#cdn"><span lang="en">Files and CDNs</span><span lang="bn">ফাইল আর CDN</span></a></li>
+    <li><a href="#realtime"><span lang="en">Real-time for millions</span><span lang="bn">লাখো ফোনে রিয়েল-টাইম</span></a></li>
+    <li><a href="#limits"><span lang="en">Rate limits and retries</span><span lang="bn">Rate limit আর retry</span></a></li>
+    <li><a href="#failure"><span lang="en">When parts fail</span><span lang="bn">যখন কিছু ভেঙে পড়ে</span></a></li>
+    <li><a href="#observe"><span lang="en">Seeing inside</span><span lang="bn">ভেতরটা দেখা</span></a></li>
+    <li><a href="#together"><span lang="en">Put it all together</span><span lang="bn">সব একসাথে</span></a></li>
+    <li><a href="#path"><span lang="en">Your learning roadmap</span><span lang="bn">আপনার শেখার রোডম্যাপ</span></a></li>
+    <li><a href="#interview"><span lang="en">Interview questions</span><span lang="bn">ইন্টারভিউ প্রশ্ন</span></a></li>
+    <li><a href="#quiz"><span lang="en">Quick quiz</span><span lang="bn">ছোট্ট কুইজ</span></a></li>
+  </ol>
+</aside>
+
+<main id="main">
+<div class="hero-g">
+  <div class="crumb"><a href="../">learn</a> / backend-system-design</div>
+  <h1 lang="en">Why does every backend have Redis? System design, explained for mobile developers</h1>
+  <h1 lang="bn">সব ব্যাকএন্ডে Redis থাকে কেন? মোবাইল ডেভেলপারের চোখে সিস্টেম ডিজাইন</h1>
+  <p class="lead" lang="en">You call <code>GET /feed</code> and the answer comes back in 80 ms. Behind that one call there might be a load balancer, twenty servers, Redis, three copies of a database and a queue full of jobs. Each piece exists because something broke without it. This guide shows you each piece the way you already think as a mobile developer: what problem it solves, what happens under the hood, and what it costs.</p>
+  <p class="lead" lang="bn">আপনি <code>GET /feed</code> কল করলেন, ৮০ মিলিসেকেন্ডে উত্তর চলে এল। ওই একটা কলের পেছনে থাকতে পারে একটা load balancer, বিশটা সার্ভার, Redis, database এর তিনটা কপি আর কাজে ঠাসা একটা queue। প্রতিটা অংশ আছে কারণ ওটা ছাড়া একদিন কিছু একটা ভেঙে পড়েছিল। এই গাইড প্রতিটা অংশ দেখাবে ঠিক সেভাবে, যেভাবে একজন মোবাইল ডেভেলপার হিসেবে আপনি এমনিতেই ভাবেন: এটা কোন সমস্যা মেটায়, ভেতরে আসলে কী ঘটে, আর এর দাম কী।</p>
+  <div class="meta-row"><span class="chip g"><span lang="en">mobile → backend system design</span><span lang="bn">মোবাইল → ব্যাকএন্ড সিস্টেম ডিজাইন</span></span><span class="chip"><span lang="en">about 60 min + a 6-stage roadmap</span><span lang="bn">প্রায় ৬০ মিনিট + ৬ ধাপের রোডম্যাপ</span></span><span class="chip"><span lang="en">a live demo in every section</span><span lang="bn">প্রতিটা অংশে লাইভ ডেমো</span></span></div>
+</div>
+
+<section class="s" id="map">
+  <div class="eyebrow">01.</div>
+  <h2 lang="en">The map: ten building blocks, in the order you'll need them</h2>
+  <h2 lang="bn">পুরো ম্যাপ: দশটা বিল্ডিং ব্লক, যে ক্রমে আপনার দরকার পড়বে</h2>
+  <p lang="en">System design sounds like a huge topic, but most of it is the same ten blocks, put together in different ways. Learn them in this order, because each one fixes a problem the previous one creates. Tap any stop to jump there.</p>
+  <p lang="bn">সিস্টেম ডিজাইন শুনতে বিশাল মনে হয়, কিন্তু এর বেশিরভাগটাই একই দশটা ব্লক, শুধু ভিন্ন ভিন্নভাবে সাজানো। এগুলো এই ক্রমেই শিখুন, কারণ প্রতিটা ব্লক আগেরটার তৈরি করা একটা সমস্যা মেটায়। যেকোনো ধাপে ট্যাপ করলেই সেখানে চলে যাবেন।</p>
+  <ol class="stops">
+    <li><a href="#numbers"><b><span lang="en">Numbers</span><span lang="bn">সংখ্যা</span></b><span class="why"><span lang="en">How slow is slow? Everything starts here.</span><span lang="bn">ধীর মানে কতটা ধীর? সবকিছুর শুরু এখান থেকে।</span></span></a></li>
+    <li><a href="#lb"><b>Load balancer</b><span class="why"><span lang="en">One server isn't enough any more.</span><span lang="bn">একটা সার্ভারে আর কুলোচ্ছে না।</span></span></a></li>
+    <li><a href="#cache"><b><span lang="en">Cache (Redis)</span><span lang="bn">Cache (Redis)</span></b><span class="why"><span lang="en">The database is tired of the same question.</span><span lang="bn">Database একই প্রশ্নে ক্লান্ত।</span></span></a></li>
+    <li><a href="#db"><b><span lang="en">Replicas and shards</span><span lang="bn">Replica আর shard</span></b><span class="why"><span lang="en">One database can't hold or serve it all.</span><span lang="bn">একটা database সব ধরে রাখতে বা সামলাতে পারছে না।</span></span></a></li>
+    <li><a href="#queue"><b><span lang="en">Queue</span><span lang="bn">Queue</span></b><span class="why"><span lang="en">Slow work is making users wait.</span><span lang="bn">ধীর কাজের জন্য ইউজার বসে আছে।</span></span></a></li>
+    <li><a href="#cdn"><b>CDN</b><span class="why"><span lang="en">Photos travel too far.</span><span lang="bn">ছবিগুলো অনেক দূর থেকে আসছে।</span></span></a></li>
+    <li><a href="#realtime"><b><span lang="en">Pub/sub</span><span lang="bn">Pub/sub</span></b><span class="why"><span lang="en">Phones on different servers need to talk.</span><span lang="bn">আলাদা সার্ভারে থাকা ফোনগুলোর কথা বলা দরকার।</span></span></a></li>
+    <li><a href="#limits"><b>Rate limit</b><span class="why"><span lang="en">Someone (maybe your own app) is flooding you.</span><span lang="bn">কেউ (হয়তো আপনার নিজের অ্যাপই) রিকোয়েস্টে ভাসিয়ে দিচ্ছে।</span></span></a></li>
+    <li><a href="#failure"><b><span lang="en">Failure handling</span><span lang="bn">ফেইলিওর সামলানো</span></b><span class="why"><span lang="en">With many parts, something is always broken.</span><span lang="bn">অংশ বেশি হলে, কোথাও না কোথাও সবসময় কিছু ভাঙা।</span></span></a></li>
+    <li><a href="#observe"><b><span lang="en">Monitoring</span><span lang="bn">মনিটরিং</span></b><span class="why"><span lang="en">You need to know before users tell you.</span><span lang="bn">ইউজার বলার আগেই আপনার জানা দরকার।</span></span></a></li>
+  </ol>
+  <p lang="en">You already met many of these ideas inside your app. The front of each card is something from mobile. Tap it to see its backend twin.</p>
+  <p lang="bn">এর অনেক আইডিয়ার সাথে আপনার অ্যাপের ভেতরেই দেখা হয়ে গেছে। প্রতিটা কার্ডের সামনে আছে মোবাইলের একটা জিনিস। ট্যাপ করে দেখুন ব্যাকএন্ডে তার যমজ কে।</p>
+  <p class="flip-hint"><span lang="en">// tap a card to flip it</span><span lang="bn">// কার্ডে ট্যাপ করে উল্টে দেখুন</span></p>
+  <div class="flips">
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🧠</span><span class="f-t"><span lang="en">An in-memory cache in your repository</span><span lang="bn">Repository তে রাখা in-memory cache</span></span></span><span class="f-back"><span class="f-ico">⚡</span><span class="f-s"><span lang="en">Redis: the same idea, but one shared memory that all servers can read, and it survives a server restart.</span><span lang="bn">Redis: একই আইডিয়া, তবে এমন এক শেয়ার করা মেমোরি, যেটা সব সার্ভার পড়তে পারে, আর কোনো সার্ভার রিস্টার্ট হলেও হারায় না।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🖼️</span><span class="f-t"><span lang="en">Image caching on the phone</span><span lang="bn">ফোনে ছবি cache করা</span></span></span><span class="f-back"><span class="f-ico">🌍</span><span class="f-s"><span lang="en">A CDN: copies of your files kept in cities near your users, so they don't cross the world.</span><span lang="bn">CDN: আপনার ফাইলের কপি রাখা থাকে ইউজারের কাছাকাছি শহরগুলোতে, যাতে পৃথিবী ঘুরে আসতে না হয়।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">📬</span><span class="f-t"><span lang="en">WorkManager or an offline outbox</span><span lang="bn">WorkManager বা অফলাইন outbox</span></span></span><span class="f-back"><span class="f-ico">📦</span><span class="f-s"><span lang="en">A message queue: write the job down now, let a worker do it later, retry if it fails.</span><span lang="bn">Message queue: কাজটা এখনই লিখে রাখুন, পরে একজন worker করবে, ফেইল করলে আবার চেষ্টা।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">⏱️</span><span class="f-t"><span lang="en">Debounce on a search box</span><span lang="bn">সার্চ বক্সে debounce</span></span></span><span class="f-back"><span class="f-ico">🚦</span><span class="f-s"><span lang="en">A rate limiter: the server's way of saying "slow down", with a 429 reply.</span><span lang="bn">Rate limiter: সার্ভারের "একটু আস্তে" বলার উপায়, 429 উত্তর দিয়ে।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">📡</span><span class="f-t"><span lang="en">A broadcast Stream or SharedFlow</span><span lang="bn">Broadcast Stream বা SharedFlow</span></span></span><span class="f-back"><span class="f-ico">📣</span><span class="f-s"><span lang="en">Pub/sub: one server publishes, every server that subscribed hears it.</span><span lang="bn">Pub/sub: একটা সার্ভার খবর ছাড়ে, যারা সাবস্ক্রাইব করেছে সব সার্ভার শুনতে পায়।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🔁</span><span class="f-t"><span lang="en">Retry with backoff in your HTTP client</span><span lang="bn">HTTP client এ backoff সহ retry</span></span></span><span class="f-back"><span class="f-ico">🧯</span><span class="f-s"><span lang="en">A circuit breaker: stop calling a service that is down, try again after a pause.</span><span lang="bn">Circuit breaker: যে সার্ভিস বন্ধ, তাকে ডাকা থামান, একটু বিরতির পর আবার চেষ্টা।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🐞</span><span class="f-t"><span lang="en">Crash reports and ANR traces</span><span lang="bn">Crash রিপোর্ট আর ANR trace</span></span></span><span class="f-back"><span class="f-ico">📈</span><span class="f-s"><span lang="en">Logs, metrics and traces, plus alerts that wake someone up.</span><span lang="bn">Log, metric আর trace, সাথে এমন alert যা কাউকে ঘুম থেকে জাগায়।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">✨</span><span class="f-t"><span lang="en">Optimistic UI</span><span lang="bn">Optimistic UI</span></span></span><span class="f-back"><span class="f-ico">🪞</span><span class="f-s"><span lang="en">Eventual consistency: copies agree a moment later, and the system is designed around that moment.</span><span lang="bn">Eventual consistency: কপিগুলো একটু পরে এক হয়, আর সিস্টেমটা সেই "একটু পরে" মাথায় রেখেই বানানো।</span></span></span></span></button>
+  </div>
+  <div class="note" lang="en"><p>Two other guides here sit next to this one. <a href="../mobile-system-design/">Mobile system design</a> is about the <em>app's</em> side in an interview. <a href="../mobile-to-full-stack/">Mobile to full stack</a> follows one request and teaches you to build an API. This guide is the middle piece: the <em>building blocks</em> a backend is made of, and why each one exists.</p></div>
+  <div class="note" lang="bn"><p>এই গাইডের পাশেই আরো দুটো গাইড আছে। <a href="../mobile-system-design/">মোবাইল সিস্টেম ডিজাইন</a> ইন্টারভিউতে <em>অ্যাপের</em> দিকটা নিয়ে। <a href="../mobile-to-full-stack/">মোবাইল থেকে ফুল স্ট্যাক</a> একটা রিকোয়েস্টের পিছু নেয় আর API বানানো শেখায়। এই গাইডটা মাঝের অংশ: একটা ব্যাকএন্ড যেসব <em>বিল্ডিং ব্লক</em> দিয়ে তৈরি, আর প্রতিটা কেন আছে।</p></div>
+</section>
+
+<section class="s" id="grow">
+  <div class="eyebrow">02.</div>
+  <h2 lang="en">Grow an app from 100 to 10 million users</h2>
+  <h2 lang="bn">একটা অ্যাপকে ১০০ থেকে ১ কোটি ইউজারে নিয়ে যান</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A tea stall starts with one person who takes orders, makes tea and washes cups. When the queue grows, you hire a second person (more servers), keep a flask of tea ready (cache), let someone else wash cups in the back (queue and workers), and open a second stall in the next street (more regions). Nobody plans all of this on day one. Each step comes when something hurts.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একটা চায়ের দোকান শুরু হয় একজন মানুষ দিয়ে: তিনিই অর্ডার নেন, চা বানান, কাপ ধোন। লাইন লম্বা হলে আরেকজন লোক রাখেন (আরো সার্ভার), ফ্লাস্কে আগে থেকে চা বানিয়ে রাখেন (cache), পেছনে আরেকজন কাপ ধোয় (queue আর worker), পাশের গলিতে আরেকটা দোকান খোলেন (আরো region)। প্রথম দিনেই কেউ এসব প্ল্যান করে না। ব্যথা যখন যেখানে, সমাধানও তখন সেখানে।</p></div>
+  <p lang="en">Drag the slider. Watch what breaks at each size and which block arrives to fix it. New blocks glow green.</p>
+  <p lang="bn">স্লাইডারটা টানুন। দেখুন প্রতিটা ধাপে কী ভাঙে, আর কোন ব্লক এসে সেটা সারায়। নতুন ব্লকগুলো সবুজ হয়ে জ্বলবে।</p>
+  <div class="demo" id="growDemo">
+    <div class="demo-h"><span class="live"><span lang="en">the same app, growing</span><span lang="bn">একই অ্যাপ, বড় হচ্ছে</span></span><span data-g-users></span></div>
+    <div class="gr-in"><input type="range" min="0" max="5" step="1" value="0" data-g-range aria-label="Number of users"><span class="hint" data-g-step></span></div>
+    <svg class="gsvg" viewBox="0 0 760 290" role="img" aria-label="Architecture diagram that gains a load balancer, cache, database copies, queue, workers, file storage and CDN as users grow" data-g-svg></svg>
+    <div class="gcard" data-g-card></div>
+  </div>
+  <div class="insight" lang="en"><p><strong>Don't build stage 5 on day one.</strong> Every box costs money, adds a way to fail and needs someone to look after it. A good engineer can explain why each box is there, and which pain it was added for. "Because Netflix does it" is not a reason.</p></div>
+  <div class="insight" lang="bn"><p><strong>প্রথম দিনেই ৫ নম্বর ধাপ বানাবেন না।</strong> প্রতিটা বাক্সের খরচ আছে, ফেইল করার নতুন রাস্তা আছে, আর দেখাশোনার লোক লাগে। ভালো ইঞ্জিনিয়ার বলতে পারেন প্রতিটা বাক্স কেন আছে, কোন ব্যথা সারাতে যোগ হয়েছিল। "Netflix করে, তাই" কোনো কারণ না।</p></div>
+</section>
+
+<section class="s" id="numbers">
+  <div class="eyebrow">03.</div>
+  <h2 lang="en">The numbers that decide almost every design</h2>
+  <h2 lang="bn">যে সংখ্যাগুলো প্রায় সব ডিজাইনের ভাগ্য ঠিক করে</h2>
+  <p lang="en">You don't need to memorise exact numbers. You need a feel for the gaps between them, because the gaps are huge. These are rough, typical values. Switch to <strong>human time</strong> to feel them: if reading memory took one second, how long would the rest take?</p>
+  <p lang="bn">একদম নিখুঁত সংখ্যা মুখস্থ করার দরকার নেই। দরকার এদের মধ্যের ফারাকটা অনুভব করা, কারণ ফারাকগুলো বিশাল। নিচের সংখ্যাগুলো আনুমানিক, সাধারণ মান। <strong>মানুষের সময়ে</strong> চালু করে অনুভব করুন: মেমোরি পড়তে যদি এক সেকেন্ড লাগত, তাহলে বাকিগুলোতে কত লাগত?</p>
+  <div class="demo" id="numDemo">
+    <div class="demo-h"><span class="live"><span lang="en">how long things take</span><span lang="bn">কোন কাজে কত সময়</span></span>
+      <span class="seg" role="group" aria-label="Scale"><button type="button" data-n-mode="real" aria-pressed="true"><span lang="en">real time</span><span lang="bn">আসল সময়</span></button><button type="button" data-n-mode="human" aria-pressed="false"><span lang="en">human time</span><span lang="bn">মানুষের সময়</span></button></span></div>
+    <div class="ladder" data-n-list></div>
+    <p class="hint" style="margin-top:12px"><span lang="en">bars use a log scale: each step right is about 10× slower</span><span lang="bn">বারগুলো log স্কেলে: ডানে প্রতিটা ধাপ মোটামুটি ১০ গুণ ধীর</span></p>
+  </div>
+  <div class="insight" lang="en"><p>Look at where the phone sits. <strong>One trip from a phone to a far server takes as long as hundreds of Redis reads.</strong> That's why mobile developers matter in system design: one screen that makes five calls one after another can be slower than everything the backend does put together. Ask for one call that returns what the screen needs, not five.</p></div>
+  <div class="insight" lang="bn"><p>ফোনটা কোথায় বসে আছে দেখুন। <strong>ফোন থেকে দূরের একটা সার্ভারে একবার যাওয়া-আসায় যে সময় লাগে, তাতে কয়েকশো Redis রিড হয়ে যায়।</strong> এজন্যই সিস্টেম ডিজাইনে মোবাইল ডেভেলপার এত গুরুত্বপূর্ণ: যে স্ক্রিন একটার পর একটা পাঁচটা কল করে, সেটা ব্যাকএন্ডের সব কাজ মিলিয়েও তার চেয়ে ধীর হতে পারে। পাঁচটা না, একটা কল চান, যেটা স্ক্রিনের যা লাগে সব একবারে দেয়।</p></div>
+  <h3 lang="en">Three small sums you'll use everywhere</h3>
+  <h3 lang="bn">তিনটা ছোট হিসাব, যা সবখানে কাজে লাগবে</h3>
+  <ul lang="en">
+    <li><strong>A day has about 86,400 seconds.</strong> Round it to 100,000. So 1 million requests a day is about 10 per second on average.</li>
+    <li><strong>Peaks are 2 to 5 times the average.</strong> Lunch and dinner for food apps, 9 pm for chat. Design for the peak.</li>
+    <li><strong>Reads usually beat writes 10 to 100 times.</strong> People scroll far more than they post. That single fact is why caches and read copies exist.</li>
+  </ul>
+  <ul lang="bn">
+    <li><strong>একদিনে প্রায় ৮৬,৪০০ সেকেন্ড।</strong> ধরে নিন ১,০০,০০০। তাহলে দিনে ১০ লাখ রিকোয়েস্ট মানে গড়ে সেকেন্ডে প্রায় ১০টা।</li>
+    <li><strong>ভিড়ের সময় চাপ গড়ের ২ থেকে ৫ গুণ।</strong> খাবারের অ্যাপে দুপুর আর রাতের খাবারের সময়, চ্যাটে রাত ৯টা। ডিজাইন করুন ভিড়ের সময়ের জন্য।</li>
+    <li><strong>সাধারণত পড়া হয় লেখার চেয়ে ১০ থেকে ১০০ গুণ বেশি।</strong> মানুষ পোস্ট করে কম, স্ক্রল করে অনেক বেশি। Cache আর read copy থাকার পেছনে এই একটা সত্যিই যথেষ্ট।</li>
+  </ul>
+</section>
+
+<section class="s" id="lb">
+  <div class="eyebrow">04.</div>
+  <h2 lang="en">Load balancers, and why servers should forget you</h2>
+  <h2 lang="bn">Load balancer, আর সার্ভারের আপনাকে ভুলে যাওয়া কেন ভালো</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A supermarket with five tills has one person at the front who points you to a free one. That person is the load balancer. It works only if every till can serve any customer. If till 2 kept your shopping list in its drawer, being sent to till 4 would mean starting again.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>পাঁচটা কাউন্টারওয়ালা একটা সুপারশপে সামনে একজন দাঁড়িয়ে থাকেন, যিনি দেখিয়ে দেন কোন কাউন্টার ফাঁকা। উনিই load balancer। এটা কাজ করে শুধু তখনই, যখন যেকোনো কাউন্টার যেকোনো কাস্টমারকে সামলাতে পারে। ২ নম্বর কাউন্টার যদি আপনার বাজারের লিস্ট নিজের ড্রয়ারে রেখে দেয়, তাহলে ৪ নম্বরে পাঠানো মানে আবার গোড়া থেকে শুরু।</p></div>
+  <p lang="en">One server has limits: CPU, memory, and it can crash. The fix is to run several copies behind a <strong>load balancer</strong>, which sends each request to one of them and stops sending to a copy that fails its <strong>health check</strong>. This is called <strong>scaling out</strong> (more machines), as opposed to <strong>scaling up</strong> (a bigger machine). Scaling up is simpler, until you hit the biggest machine you can buy.</p>
+  <p lang="bn">একটা সার্ভারের সীমা আছে: CPU, মেমোরি, আর যেকোনো সময় crash করতে পারে। সমাধান হলো কয়েকটা কপি চালানো, সামনে একটা <strong>load balancer</strong> রেখে। এটা প্রতিটা রিকোয়েস্ট কোনো একটা কপিতে পাঠায়, আর যে কপি <strong>health check</strong> এ ফেইল করে, তাকে পাঠানো বন্ধ করে দেয়। একে বলে <strong>scale out</strong> (বেশি মেশিন), আর এর উল্টো <strong>scale up</strong> (বড় মেশিন)। Scale up সহজ, যতক্ষণ না কেনার মতো সবচেয়ে বড় মেশিনটাও কম পড়ে।</p>
+  <div class="demo" id="lbDemo">
+    <div class="demo-h"><span class="live"><span lang="en">you are the load balancer's traffic</span><span lang="bn">load balancer এর ট্রাফিক আপনার হাতে</span></span><span data-lb-stats></span></div>
+    <div class="ctl">
+      <button class="b pri" type="button" data-lb="one"><span lang="en">Send 1 request</span><span lang="bn">১টা রিকোয়েস্ট পাঠান</span></button>
+      <button class="b" type="button" data-lb="many"><span lang="en">Send 20</span><span lang="bn">২০টা পাঠান</span></button>
+      <span class="seg" role="group" aria-label="Algorithm"><button type="button" data-lb-alg="rr" aria-pressed="true"><span lang="en">round robin</span><span lang="bn">পালা করে</span></button><button type="button" data-lb-alg="least" aria-pressed="false"><span lang="en">least busy</span><span lang="bn">যে কম ব্যস্ত</span></button></span>
+    </div>
+    <div class="ctl">
+      <button class="b" type="button" data-lb="kill" aria-pressed="false"><span lang="en">Crash server 2</span><span lang="bn">২ নম্বর সার্ভার crash করান</span></button>
+      <button class="b" type="button" data-lb="sticky" aria-pressed="false"><span lang="en">Keep logins in server memory</span><span lang="bn">লগইন সার্ভারের মেমোরিতে রাখুন</span></button>
+    </div>
+    <div class="srvs" data-lb-srvs></div>
+    <div class="log" data-lb-log style="margin-top:12px"></div>
+  </div>
+  <p lang="en">Try the last button and send 20 requests. Users get logged out at random, because their login lives in one server's memory and the next request lands somewhere else. The fix is to make servers <strong>stateless</strong>: they keep nothing about you between requests. Your login travels in a token, and anything shared, like sessions or carts, lives in a shared store, very often Redis. Then any server can answer anyone, and you can add or remove servers any time.</p>
+  <p lang="bn">শেষ বাটনটা চালু করে ২০টা রিকোয়েস্ট পাঠান। ইউজাররা এলোমেলোভাবে লগআউট হয়ে যাচ্ছে, কারণ তাদের লগইন একটা সার্ভারের মেমোরিতে, আর পরের রিকোয়েস্ট গিয়ে পড়ছে অন্য কোথাও। সমাধান হলো সার্ভারকে <strong>stateless</strong> বানানো: দুই রিকোয়েস্টের মাঝে সার্ভার আপনার ব্যাপারে কিছুই মনে রাখে না। আপনার লগইন যায় একটা token এ, আর session বা কার্টের মতো শেয়ার করা জিনিস থাকে একটা শেয়ার করা store এ, প্রায়ই সেটা Redis। তখন যেকোনো সার্ভার যে কাউকে উত্তর দিতে পারে, আর যখন খুশি সার্ভার বাড়ানো-কমানো যায়।</p>
+  <div class="note" lang="en"><p><strong>From the app side:</strong> this is why your token refresh must work no matter which server answers, and why a "session expired" bug that happens only sometimes is often a backend storing state on one machine. You can spot it from the phone.</p></div>
+  <div class="note" lang="bn"><p><strong>অ্যাপের দিক থেকে:</strong> এজন্যই token refresh এমন হতে হবে যাতে যে সার্ভারই উত্তর দিক, কাজ করে। আর মাঝে মাঝে হওয়া "session expired" বাগের পেছনে প্রায়ই থাকে কোনো ব্যাকএন্ড, যেটা একটা মেশিনে state রেখে দিয়েছে। আপনি ফোন থেকেই এটা ধরতে পারবেন।</p></div>
+</section>
+
+<section class="s" id="cache">
+  <div class="eyebrow">05.</div>
+  <h2 lang="en">Caching, and why every backend seems to have Redis</h2>
+  <h2 lang="bn">Cache, আর সব ব্যাকএন্ডে Redis থাকে কেন</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A shopkeeper is asked "how much is the biryani?" two hundred times a day. Walking to the back office to check the price book each time is the database. Writing the price on a small board next to the till is the cache. It's fast, but if the price changes and nobody updates the board, customers see the old price.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একজন দোকানদারকে দিনে দুইশবার জিজ্ঞেস করা হয় "বিরিয়ানি কত?"। প্রতিবার পেছনের অফিসে গিয়ে দামের খাতা দেখা হলো database। কাউন্টারের পাশে ছোট একটা বোর্ডে দামটা লিখে রাখা হলো cache। দ্রুত, কিন্তু দাম বদলাল আর কেউ বোর্ড ঠিক করল না, তো কাস্টমার পুরনো দামই দেখবেন।</p></div>
+  <h3 lang="en">So what is Redis, really?</h3>
+  <h3 lang="bn">তাহলে Redis আসলে কী?</h3>
+  <p lang="en"><strong>Redis is a separate server that keeps data in memory (RAM)</strong>, not on disk like a normal database. Reading from RAM over the local network takes well under a millisecond, while a database query often takes a few milliseconds, and much more when it's busy. It's like a giant <code>Map&lt;String, Value&gt;</code> that every one of your servers can share, where each key can have an expiry time.</p>
+  <p lang="bn"><strong>Redis হলো একটা আলাদা সার্ভার, যেটা ডেটা রাখে মেমোরিতে (RAM)</strong>, সাধারণ database এর মতো ডিস্কে না। লোকাল নেটওয়ার্কে RAM থেকে পড়তে এক মিলিসেকেন্ডেরও অনেক কম লাগে, যেখানে একটা database query তে প্রায়ই কয়েক মিলিসেকেন্ড লাগে, আর ব্যস্ত থাকলে আরো অনেক বেশি। ভাবুন বিশাল একটা <code>Map&lt;String, Value&gt;</code>, যেটা আপনার সব সার্ভার শেয়ার করে, আর প্রতিটা key এর একটা মেয়াদ থাকতে পারে।</p>
+  <p lang="en">"Why not just keep a map inside each server?" Good question, and you can, for small things. But with ten servers you get ten different maps that disagree, each one is wiped on every deploy, and memory used for caching is memory your app can't use. A shared Redis solves all three.</p>
+  <p lang="bn">"প্রতিটা সার্ভারের ভেতরেই একটা map রাখলে হয় না?" ভালো প্রশ্ন, আর ছোটখাটো জিনিসের জন্য রাখাই যায়। কিন্তু দশটা সার্ভার মানে দশটা আলাদা map, যারা একে অপরের সাথে মেলে না; প্রতিবার deploy করলে সব মুছে যায়; আর cache যে মেমোরি খায়, সেটা আপনার অ্যাপ আর পায় না। একটা শেয়ার করা Redis তিনটা সমস্যাই মেটায়।</p>
+  <div class="demo" id="cacheDemo">
+    <div class="demo-h"><span class="live"><span lang="en">cache-aside, live</span><span lang="bn">cache-aside, লাইভ</span></span><span data-c-stats></span></div>
+    <div class="ctl">
+      <button class="b pri" type="button" data-c="read" data-item="0"><span lang="en">Read biryani</span><span lang="bn">বিরিয়ানি পড়ুন</span></button>
+      <button class="b pri" type="button" data-c="read" data-item="1"><span lang="en">Read latte</span><span lang="bn">লাটে পড়ুন</span></button>
+      <button class="b" type="button" data-c="burst"><span lang="en">10 random reads</span><span lang="bn">এলোমেলো ১০টা রিড</span></button>
+    </div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="Expiry"><button type="button" data-c-ttl="10" aria-pressed="true"><span lang="en">expire in 10 s</span><span lang="bn">মেয়াদ ১০ সে.</span></button><button type="button" data-c-ttl="0" aria-pressed="false"><span lang="en">never expire</span><span lang="bn">মেয়াদ নেই</span></button></span>
+      <button class="b" type="button" data-c="price"><span lang="en">Raise latte price in the database</span><span lang="bn">Database এ লাটের দাম বাড়ান</span></button>
+      <button class="b" type="button" data-c="inval" aria-pressed="false"><span lang="en">Delete the cache key on every change</span><span lang="bn">প্রতিবার বদলালে cache key মুছুন</span></button>
+    </div>
+    <div class="cols">
+      <div class="pane"><h4><span>Redis</span><span class="hint" style="font-size:11px">key → value</span></h4><div class="kv" data-c-redis></div></div>
+      <div class="pane"><h4><span>database</span><span class="hint" style="font-size:11px">the truth</span></h4><div class="kv" data-c-db></div></div>
+    </div>
+    <div class="log" data-c-log style="margin-top:12px"></div>
+  </div>
+  <p lang="en">This pattern is called <strong>cache-aside</strong>: check the cache first; on a miss, read the database and put a copy in the cache with an expiry. Raise the price and keep reading with "never expire": the cache keeps serving the old price forever. That's the classic cache bug. Two cures, usually used together: an <strong>expiry (TTL)</strong> so wrong data can't live long, and <strong>deleting the key</strong> whenever the data changes.</p>
+  <p lang="bn">এই প্যাটার্নের নাম <strong>cache-aside</strong>: আগে cache দেখুন; না পেলে database পড়ুন, আর একটা মেয়াদ দিয়ে cache এ একটা কপি রাখুন। দাম বাড়িয়ে "মেয়াদ নেই" রেখে পড়তে থাকুন: cache অনন্তকাল পুরনো দামই দিয়ে যাবে। এটাই cache এর ক্লাসিক বাগ। দুটো ওষুধ, সাধারণত একসাথে: একটা <strong>মেয়াদ (TTL)</strong>, যাতে ভুল ডেটা বেশিদিন টিকতে না পারে, আর ডেটা বদলালেই <strong>key মুছে দেওয়া</strong>।</p>
+  <div class="walk" data-walk>
+    <figure class="code"><figcaption>menu.js · cache-aside with Redis</figcaption><pre><code><span class="k">async function</span> getMenu(shopId) {
+  <span class="k">const</span> key = <span class="st">`menu:${shopId}`</span>;
+  <span class="k">const</span> cached = <span class="k">await</span> redis.get(key);
+  <span class="k">if</span> (cached) <span class="k">return</span> JSON.parse(cached);
+
+  <span class="k">const</span> menu = <span class="k">await</span> db.query(
+    <span class="st">'SELECT * FROM items WHERE shop_id = $1'</span>, [shopId]);
+  <span class="k">await</span> redis.set(key, JSON.stringify(menu), <span class="st">'EX'</span>, <span class="n">300</span>);
+  <span class="k">return</span> menu;
+}
+
+<span class="k">async function</span> updatePrice(shopId, itemId, price) {
+  <span class="k">await</span> db.query(<span class="st">'UPDATE items SET price = $1 WHERE id = $2'</span>, [price, itemId]);
+  <span class="k">await</span> redis.del(<span class="st">`menu:${shopId}`</span>);
+}</code></pre></figure>
+    <ol class="walk-steps">
+      <li data-lines="2"><span lang="en"><b>Name the key well.</b> <code>menu:42</code> says what it is and whose. Good names let you delete the right thing later.</span><span lang="bn"><b>Key এর নাম ঠিকঠাক দিন।</b> <code>menu:42</code> বলে দেয় এটা কী আর কার। ভালো নাম থাকলে পরে ঠিক জিনিসটাই মুছতে পারবেন।</span></li>
+      <li data-lines="3-4"><span lang="en"><b>Ask Redis first.</b> A hit returns in about a millisecond and the database never hears about it.</span><span lang="bn"><b>আগে Redis কে জিজ্ঞেস করুন।</b> পেয়ে গেলে মোটামুটি এক মিলিসেকেন্ডে ফেরত, database টের-ই পায় না।</span></li>
+      <li data-lines="6-7"><span lang="en"><b>A miss goes to the database,</b> the slow but trusted source of truth.</span><span lang="bn"><b>না পেলে database এ যান,</b> ধীর, কিন্তু সত্যের ভরসার জায়গা।</span></li>
+      <li data-lines="8"><span lang="en"><b>Keep a copy with an expiry.</b> <code>EX 300</code> means Redis deletes it by itself after 5 minutes. Even if you forget to clear it, it can't stay wrong for long.</span><span lang="bn"><b>মেয়াদসহ একটা কপি রাখুন।</b> <code>EX 300</code> মানে ৫ মিনিট পর Redis নিজেই এটা মুছে দেবে। মুছতে ভুলে গেলেও, বেশিক্ষণ ভুল থাকতে পারবে না।</span></li>
+      <li data-lines="13-14"><span lang="en"><b>On a change: update the database, then delete the key.</b> Don't try to edit the cached copy; the next read rebuilds it fresh. Deleting is simpler and harder to get wrong.</span><span lang="bn"><b>বদলালে: আগে database আপডেট, তারপর key মুছুন।</b> Cache এর কপি এডিট করতে যাবেন না; পরের রিড নিজেই নতুন করে বানিয়ে নেবে। মোছাটা সহজ, আর ভুল হওয়ার সুযোগ কম।</span></li>
+    </ol>
+  </div>
+  <h3 lang="en">The stampede: when a popular key expires</h3>
+  <h3 lang="bn">হুড়োহুড়ি: যখন জনপ্রিয় একটা key এর মেয়াদ ফুরায়</h3>
+  <p lang="en">The home screen menu is cached for 5 minutes and read 500 times a second. The moment it expires, all 500 requests miss at once and all 500 run the same heavy query. The database falls over exactly when it's busiest. It's the same bug as five parallel token refreshes in your app, and the fix is the same: <strong>let one request rebuild it while the others wait</strong> for that result.</p>
+  <p lang="bn">হোম স্ক্রিনের মেনু cache এ থাকে ৫ মিনিট, আর পড়া হয় সেকেন্ডে ৫০০ বার। মেয়াদ ফুরানোর মুহূর্তে ৫০০টা রিকোয়েস্টই একসাথে খালি হাতে ফেরে, আর ৫০০টাই একই ভারী query চালায়। ঠিক সবচেয়ে ব্যস্ত সময়টাতেই database মুখ থুবড়ে পড়ে। এটা আপনার অ্যাপে একসাথে পাঁচটা token refresh এর মতোই বাগ, আর সমাধানও একই: <strong>একটা রিকোয়েস্ট নতুন করে বানাবে, বাকিরা সেই ফলাফলের জন্য অপেক্ষা করবে</strong>।</p>
+  <div class="demo" id="herdDemo">
+    <div class="demo-h"><span class="live"><span lang="en">500 requests, one expired key</span><span lang="bn">৫০০ রিকোয়েস্ট, মেয়াদ ফুরানো একটা key</span></span></div>
+    <div class="ctl"><button class="b pri" type="button" data-h="go"><span lang="en">Let the key expire</span><span lang="bn">Key এর মেয়াদ ফুরাতে দিন</span></button><button class="b" type="button" data-h="lock" aria-pressed="false"><span lang="en">Only one request rebuilds</span><span lang="bn">শুধু একটা রিকোয়েস্ট বানাবে</span></button></div>
+    <div class="herd">
+      <div><span class="hint"><span lang="en">database queries</span><span lang="bn">database query</span></span><div class="meter" data-h-meter><i></i></div></div>
+      <div><span class="hint"><span lang="en">database load</span><span lang="bn">database এর চাপ</span></span><p data-h-out style="margin:6px 0"></p></div>
+    </div>
+  </div>
+  <h3 lang="en">Redis is more than a cache</h3>
+  <h3 lang="bn">Redis শুধু cache না</h3>
+  <p lang="en">This is the real answer to "why Redis". It has small, very fast data structures, each one perfect for a common backend job. Tap to see the job.</p>
+  <p lang="bn">"Redis কেন" এর আসল উত্তর এখানে। এর ভেতরে আছে ছোট, ভীষণ দ্রুত কিছু data structure, যার প্রতিটা ব্যাকএন্ডের একেকটা চেনা কাজের জন্য একদম মাপমতো। ট্যাপ করে দেখুন কোনটা কোন কাজের।</p>
+  <div class="flips">
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🔑</span><span class="f-t">SET key value EX 300</span></span><span class="f-back"><span class="f-s"><span lang="en">Caching, and things that should vanish on their own: OTP codes, password reset links, sessions.</span><span lang="bn">Cache, আর যেসব জিনিস নিজে থেকেই হারিয়ে যাওয়া উচিত: OTP কোড, পাসওয়ার্ড রিসেট লিংক, session।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">➕</span><span class="f-t">INCR likes:post:9</span></span><span class="f-back"><span class="f-s"><span lang="en">Counters that thousands update at once, without two updates overwriting each other. Also how rate limits count requests.</span><span lang="bn">যে counter হাজার জনে একসাথে বাড়ায়, তবু একটা আপডেট আরেকটাকে মুছে দেয় না। Rate limit ও এভাবেই রিকোয়েস্ট গোনে।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🏆</span><span class="f-t">ZADD leaderboard 980 rafi</span></span><span class="f-back"><span class="f-s"><span lang="en">Sorted sets: leaderboards and "top 10" lists that stay sorted as scores change.</span><span lang="bn">Sorted set: লিডারবোর্ড আর "সেরা ১০" এর লিস্ট, স্কোর বদলালেও যা সাজানোই থাকে।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">📣</span><span class="f-t">PUBLISH chat:7 "hi"</span></span><span class="f-back"><span class="f-s"><span lang="en">Pub/sub: tell every server at once that something happened. Section 9 shows why chat needs this.</span><span lang="bn">Pub/sub: সব সার্ভারকে একসাথে জানানো যে কিছু একটা ঘটেছে। চ্যাটের কেন এটা লাগে, ৯ নম্বর অংশে দেখবেন।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🔒</span><span class="f-t">SET lock:order:42 NX EX 10</span></span><span class="f-back"><span class="f-s"><span lang="en">A short lock: only one server may do this job right now. NX means "only if nobody holds it".</span><span lang="bn">ছোট্ট একটা lock: এই মুহূর্তে কাজটা শুধু একটা সার্ভারই করবে। NX মানে "যদি আর কেউ না ধরে থাকে"।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">📜</span><span class="f-t">XADD orders * id 42</span></span><span class="f-back"><span class="f-s"><span lang="en">Streams and lists: a simple job queue, good enough for many apps before you need a bigger tool.</span><span lang="bn">Stream আর list: একটা সহজ job queue, বড় টুল লাগার আগে অনেক অ্যাপের জন্য এটুকুই যথেষ্ট।</span></span></span></span></button>
+  </div>
+  <div class="warn" lang="en"><p><strong>Memory is not a safe.</strong> Redis can save to disk, but treat it as a place you can lose. Never keep the only copy of an order or a payment there. If losing a key would lose money, it belongs in the database.</p></div>
+  <div class="warn" lang="bn"><p><strong>মেমোরি কোনো সিন্দুক না।</strong> Redis ডিস্কে সেভ করতে পারে, তবু ধরে নিন এখান থেকে জিনিস হারাতে পারে। অর্ডার বা পেমেন্টের একমাত্র কপি কখনো এখানে রাখবেন না। কোনো key হারালে যদি টাকা হারায়, তার জায়গা database এ।</p></div>
+</section>
+
+<section class="s" id="db">
+  <div class="eyebrow">06.</div>
+  <h2 lang="en">Databases at scale: pick the right one, copy it, then split it</h2>
+  <h2 lang="bn">বড় হতে থাকা database: ঠিকটা বাছুন, কপি করুন, তারপর ভাগ করুন</h2>
+  <p lang="en">The database is usually the hardest part to scale, because it holds the truth and you can't just start ten copies of the truth. There are three steps, in this order: choose the right kind, add <strong>read copies (replicas)</strong>, and only when one machine truly can't hold the writes, <strong>split the data (sharding)</strong>. Before any of these, check your indexes. <a href="../mobile-to-full-stack/#db">The full-stack guide</a> shows why one missing index can turn 1 ms into 1 second.</p>
+  <p lang="bn">সাধারণত database কে বড় করাই সবচেয়ে কঠিন, কারণ এখানেই থাকে সত্য, আর সত্যের দশটা কপি হুট করে চালু করা যায় না। তিনটা ধাপ, এই ক্রমে: ঠিক ধরনের database বাছুন, <strong>পড়ার জন্য কপি (replica)</strong> যোগ করুন, আর একটা মেশিন যখন সত্যিই লেখার চাপ নিতে পারছে না, শুধু তখনই <strong>ডেটা ভাগ করুন (sharding)</strong>। এর কোনোটার আগে index গুলো দেখে নিন। একটা index না থাকলে ১ ms কীভাবে ১ সেকেন্ড হয়ে যায়, তা দেখাবে <a href="../mobile-to-full-stack/#db">ফুল-স্ট্যাক গাইড</a>।</p>
+  <h3 lang="en">Step 1: which kind of store?</h3>
+  <h3 lang="bn">ধাপ ১: কোন ধরনের store?</h3>
+  <p lang="en">Start with a SQL database such as PostgreSQL unless you have a clear reason not to. It keeps related data consistent with <strong>transactions</strong>: an order and its payment are saved together or not at all. The others are tools for special jobs. Sort these jobs:</p>
+  <p lang="bn">স্পষ্ট কোনো কারণ না থাকলে PostgreSQL এর মতো একটা SQL database দিয়ে শুরু করুন। এটা <strong>transaction</strong> দিয়ে সম্পর্কিত ডেটা ঠিকঠাক রাখে: একটা অর্ডার আর তার পেমেন্ট হয় একসাথে সেভ হবে, নয়তো একটাও না। বাকিগুলো বিশেষ কাজের টুল। নিচের কাজগুলো সাজান:</p>
+  <div class="demo sorter" data-sorter><div class="demo-h"><span class="live"><span lang="en">where should this data live?</span><span lang="bn">এই ডেটা কোথায় থাকবে?</span></span><span data-sort-score></span></div><div class="sort-b"><button type="button" data-b="0"><span lang="en">SQL database</span><span lang="bn">SQL database</span></button><button type="button" data-b="1"><span lang="en">NoSQL (document, wide-column)</span><span lang="bn">NoSQL (document, wide-column)</span></button><button type="button" data-b="2"><span lang="en">Redis</span><span lang="bn">Redis</span></button><button type="button" data-b="3"><span lang="en">Search engine</span><span lang="bn">Search engine</span></button></div>
+    <div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">Orders, payments and stock that must always add up</span><span lang="bn">অর্ডার, পেমেন্ট আর স্টক, যাদের হিসাব সবসময় মিলতে হবে</span></p><p class="si-why"><span lang="en">SQL. Transactions keep the money and the stock in step, even when two people buy the last item at once.</span><span lang="bn">SQL। দুজন একসাথে শেষ জিনিসটা কিনলেও transaction টাকা আর স্টকের হিসাব মিলিয়ে রাখে।</span></p></div>
+    <div class="sort-item" data-ans="2"><p class="si-q"><span lang="en">Login codes (OTP) that must vanish after 5 minutes</span><span lang="bn">লগইন কোড (OTP), যা ৫ মিনিট পর উধাও হওয়া চাই</span></p><p class="si-why"><span lang="en">Redis. SET with an expiry, and Redis deletes it on time by itself.</span><span lang="bn">Redis। মেয়াদসহ SET করুন, Redis নিজেই ঠিক সময়ে মুছে দেবে।</span></p></div>
+    <div class="sort-item" data-ans="3"><p class="si-q"><span lang="en">Searching a menu even when people type "biriyani" or "biryane"</span><span lang="bn">মেনুতে খোঁজা, কেউ "biriyani" বা "biryane" লিখলেও</span></p><p class="si-why"><span lang="en">A search engine (such as Elasticsearch or OpenSearch). It handles typos and ranking, which a normal database does badly.</span><span lang="bn">Search engine (যেমন Elasticsearch বা OpenSearch)। বানান ভুল আর কোনটা আগে দেখাবে, এসব এটা সামলায়, যা সাধারণ database ভালো পারে না।</span></p></div>
+    <div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">Billions of chat messages, always read by conversation, newest first</span><span lang="bn">শত কোটি চ্যাট মেসেজ, সবসময় পড়া হয় কথোপকথন ধরে, নতুনটা আগে</span></p><p class="si-why"><span lang="en">A wide-column NoSQL store (Cassandra-style) is built for huge write volume read in one known pattern. Many teams still start with SQL and move later.</span><span lang="bn">Wide-column NoSQL store (Cassandra ধরনের) বানানোই হয়েছে বিশাল পরিমাণ লেখার জন্য, যা পড়া হয় একটা জানা ধাঁচে। তবু অনেক টিম SQL দিয়ে শুরু করে, পরে সরে।</span></p></div>
+    <div class="sort-item" data-ans="2"><p class="si-q"><span lang="en">A live leaderboard of the top 100 players</span><span lang="bn">সেরা ১০০ খেলোয়াড়ের লাইভ লিডারবোর্ড</span></p><p class="si-why"><span lang="en">Redis sorted set. It stays sorted on every score change, and reading the top 100 is instant.</span><span lang="bn">Redis sorted set। প্রতিবার স্কোর বদলালেও সাজানো থাকে, আর সেরা ১০০ পড়তে সময়ই লাগে না।</span></p></div>
+    <div class="sort-item" data-ans="0,1"><p class="si-q"><span lang="en">Each shop's settings, which have different fields for different shops</span><span lang="bn">প্রতিটা দোকানের সেটিংস, যেখানে একেক দোকানের ফিল্ড একেক রকম</span></p><p class="si-why"><span lang="en">Either works. A document store fits naturally, and PostgreSQL's JSONB column does it too, without a second database to run.</span><span lang="bn">দুটোই চলে। Document store এখানে স্বাভাবিকভাবেই খাপ খায়, আর PostgreSQL এর JSONB কলামও কাজটা পারে, দ্বিতীয় আরেকটা database না চালিয়েই।</span></p></div>
+  </div>
+  <h3 lang="en">Step 2: read copies, and the bug they bring</h3>
+  <h3 lang="bn">ধাপ ২: পড়ার কপি, আর তার সাথে আসা বাগ</h3>
+  <p lang="en">Since reads beat writes many times over, the first move is <strong>replication</strong>: one <strong>primary</strong> takes every write, and copies it to several <strong>replicas</strong> that answer reads. The catch: copying takes time, from milliseconds to seconds. This delay is called <strong>replication lag</strong>. Watch what it does to a user.</p>
+  <p lang="bn">যেহেতু পড়া হয় লেখার চেয়ে অনেকগুণ বেশি, প্রথম চাল হলো <strong>replication</strong>: একটা <strong>primary</strong> সব লেখা নেয়, আর কয়েকটা <strong>replica</strong> তে কপি করে দেয়, যারা পড়ার রিকোয়েস্টের উত্তর দেয়। সমস্যাটা হলো: কপি হতে সময় লাগে, কয়েক মিলিসেকেন্ড থেকে কয়েক সেকেন্ড। এই দেরির নাম <strong>replication lag</strong>। দেখুন একজন ইউজারের সাথে এটা কী করে।</p>
+  <div class="demo" data-stepper><div class="demo-h"><span class="live"><span lang="en">"my change disappeared!"</span><span lang="bn">"আমার পরিবর্তন গেল কোথায়!"</span></span><span data-st-count></span></div>
+    <div class="stp"><h4><span lang="en">1. Rafi saves a new name</span><span lang="bn">১. রাফি নতুন নাম সেভ করলেন</span></h4><div class="scene"><div class="actor"><div class="ic glow">📱</div><span lang="en">app</span><span lang="bn">অ্যাপ</span></div><div class="wire"><span class="pkt r">PUT name</span></div><div class="actor"><div class="ic">🗄️</div><span>primary</span></div></div><p class="scene-cap"><span lang="en">"Rafi" becomes "Rafi Ahmed". Writes always go to the primary.</span><span lang="bn">"Rafi" হলো "Rafi Ahmed"। লেখা সবসময় যায় primary তে।</span></p></div>
+    <div class="stp"><h4><span lang="en">2. The primary says OK</span><span lang="bn">২. Primary বলল OK</span></h4><div class="scene"><div class="actor"><div class="ic">📱</div><span lang="en">app</span><span lang="bn">অ্যাপ</span></div><div class="wire"><span class="pkt l">200 OK</span></div><div class="actor"><div class="ic glow">🗄️</div><span>primary</span></div></div><p class="scene-cap"><span lang="en">Saved. It starts copying to the replica in the background.</span><span lang="bn">সেভ হয়ে গেছে। পেছনে পেছনে replica তে কপি করা শুরু হলো।</span></p><div class="rows-mini"><div><span class="t">primary:</span> Rafi Ahmed ✓</div><div><span class="t">replica:</span> Rafi <span lang="en">(copy on the way…)</span><span lang="bn">(কপি আসছে…)</span></div></div></div>
+    <div class="stp"><h4><span lang="en">3. The profile screen reloads at once</span><span lang="bn">৩. প্রোফাইল স্ক্রিন সাথে সাথে রিলোড হলো</span></h4><div class="scene"><div class="actor"><div class="ic glow">📱</div><span lang="en">app</span><span lang="bn">অ্যাপ</span></div><div class="wire"><span class="pkt r">GET profile</span></div><div class="actor"><div class="ic">📚</div><span>replica</span></div></div><p class="scene-cap"><span lang="en">Reads go to a replica. But the copy hasn't arrived yet.</span><span lang="bn">পড়ার রিকোয়েস্ট যায় replica তে। কিন্তু কপি এখনো পৌঁছায়নি।</span></p></div>
+    <div class="stp"><h4><span lang="en">4. The old name comes back</span><span lang="bn">৪. পুরনো নামটাই ফিরে এল</span></h4><div class="scene"><div class="actor"><div class="ic bad">😕</div><span lang="en">app</span><span lang="bn">অ্যাপ</span></div><div class="wire"><span class="pkt l">"Rafi"</span></div><div class="actor"><div class="ic">📚</div><span>replica</span></div></div><p class="scene-cap"><span lang="en">Rafi thinks the save failed and tries again. Support gets a ticket.</span><span lang="bn">রাফি ভাবলেন সেভ হয়নি, আবার চেষ্টা করলেন। সাপোর্টে একটা অভিযোগ জমা পড়ল।</span></p></div>
+    <div class="stp"><h4><span lang="en">5. The fixes</span><span lang="bn">৫. সমাধান</span></h4><p><span lang="en"><strong>Read your own writes from the primary</strong> for a few seconds after a change. Or <strong>return the saved object in the PUT reply</strong>, and the app shows that instead of fetching again. That's optimistic UI's honest cousin, and it's a fix the mobile side owns.</span><span lang="bn"><strong>নিজের করা পরিবর্তন কয়েক সেকেন্ড primary থেকে পড়ুন।</strong> অথবা <strong>PUT এর উত্তরেই সেভ হওয়া অবজেক্টটা ফেরত দিন</strong>, আর অ্যাপ আবার fetch না করে সেটাই দেখাক। এটা optimistic UI এর সৎ আত্মীয়, আর এই সমাধানটা মোবাইল দিকেরই হাতে।</span></p></div>
+  </div>
+  <h3 lang="en">Step 3: sharding, splitting data across machines</h3>
+  <h3 lang="bn">ধাপ ৩: sharding, ডেটা কয়েকটা মেশিনে ভাগ করা</h3>
+  <p lang="en">When writes or data size outgrow one primary, you split the data into <strong>shards</strong>, each on its own machine, using a <strong>shard key</strong> such as the user id. The simple way is <code>shard = hash(userId) % N</code>. Now try adding a machine and count how many users have to move.</p>
+  <p lang="bn">লেখার চাপ বা ডেটার আকার যখন একটা primary এর সাধ্যের বাইরে যায়, তখন ডেটাকে কয়েকটা <strong>shard</strong> এ ভাগ করা হয়, প্রতিটা আলাদা মেশিনে, একটা <strong>shard key</strong> ধরে, যেমন user id। সহজ উপায় হলো <code>shard = hash(userId) % N</code>। এবার একটা মেশিন যোগ করে দেখুন কতজন ইউজারকে জায়গা বদলাতে হয়।</p>
+  <div class="demo" id="shardDemo">
+    <div class="demo-h"><span class="live"><span lang="en">1,000 users across shards</span><span lang="bn">১,০০০ ইউজার, কয়েকটা shard এ</span></span><span data-sh-moved></span></div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="Method"><button type="button" data-sh-m="mod" aria-pressed="true">hash % N</button><button type="button" data-sh-m="ring" aria-pressed="false"><span lang="en">consistent hashing</span><span lang="bn">consistent hashing</span></button></span>
+      <button class="b pri" type="button" data-sh="add"><span lang="en">Add a shard</span><span lang="bn">একটা shard যোগ করুন</span></button>
+      <button class="b" type="button" data-sh="reset"><span lang="en">Back to 4</span><span lang="bn">আবার ৪টায়</span></button>
+    </div>
+    <div class="shbars" data-sh-bars></div>
+    <div class="shnames" data-sh-names></div>
+    <p class="scene-cap" data-sh-note></p>
+  </div>
+  <p lang="en">With <code>% N</code>, going from 4 to 5 machines moves about 80% of all users, which means copying most of your data while the app is live. <strong>Consistent hashing</strong> places machines and users on a circle; a new machine only takes users from its neighbours, so only about 1 in 5 moves. That's why systems like Cassandra and DynamoDB use it.</p>
+  <p lang="bn"><code>% N</code> দিয়ে ৪ থেকে ৫ মেশিনে গেলে প্রায় ৮০% ইউজারকে সরাতে হয়, মানে অ্যাপ চালু থাকা অবস্থায় বেশিরভাগ ডেটা কপি করা। <strong>Consistent hashing</strong> মেশিন আর ইউজারদের একটা বৃত্তের ওপর বসায়; নতুন মেশিন শুধু পাশের মেশিনগুলোর কাছ থেকে কিছু ইউজার নেয়, তাই সরাতে হয় মোটামুটি ৫ জনে ১ জনকে। এজন্যই Cassandra আর DynamoDB এর মতো সিস্টেম এটা ব্যবহার করে।</p>
+  <div class="warn" lang="en"><p><strong>Sharding has a real cost.</strong> A query that needs many users (like "all orders today") now has to ask every shard. One famous user can make one shard hot while the others rest. Pick the shard key by how the app reads data, and delay sharding as long as a bigger machine and replicas can carry you.</p></div>
+  <div class="warn" lang="bn"><p><strong>Sharding এর আসল দাম আছে।</strong> যে query তে অনেক ইউজার লাগে (যেমন "আজকের সব অর্ডার"), তাকে এখন প্রতিটা shard এ জিজ্ঞেস করতে হয়। একজন বিখ্যাত ইউজার একটা shard কে গরম করে ফেলতে পারেন, বাকিরা বসে থাকে। অ্যাপ কীভাবে ডেটা পড়ে, সেটা দেখে shard key বাছুন, আর বড় মেশিন আর replica দিয়ে যতদিন চলে, sharding ততদিন পিছিয়ে রাখুন।</p></div>
+</section>
+
+<section class="s" id="queue">
+  <div class="eyebrow">07.</div>
+  <h2 lang="en">Queues and workers: do it later, do it safely</h2>
+  <h2 lang="bn">Queue আর worker: পরে করুন, নিরাপদে করুন</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>At a busy restaurant the waiter doesn't cook. They pin the order slip on a rail and go back to the tables. Cooks take slips off the rail one by one. If a cook drops a dish, the slip goes back on the rail. If the rail gets long, you add a cook, not a waiter.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ব্যস্ত রেস্টুরেন্টে ওয়েটার রান্না করেন না। অর্ডারের কাগজটা একটা রেলে গেঁথে দিয়ে আবার টেবিলে ফিরে যান। রাঁধুনিরা একটা একটা করে কাগজ তুলে নেন। কোনো রাঁধুনির হাত থেকে খাবার পড়ে গেলে কাগজটা আবার রেলে ফেরে। রেল লম্বা হতে থাকলে বাড়াতে হয় রাঁধুনি, ওয়েটার না।</p></div>
+  <p lang="en">The API (the waiter) puts a job on a <strong>message queue</strong> and replies to the app right away. <strong>Workers</strong> (the cooks) take jobs and do the slow part: sending emails and push notifications, making PDFs, resizing photos, calling slow outside services. Common tools are RabbitMQ, Amazon SQS, Kafka and Redis streams. Play with it:</p>
+  <p lang="bn">API (ওয়েটার) একটা কাজ <strong>message queue</strong> তে রেখে সাথে সাথে অ্যাপকে উত্তর দেয়। <strong>Worker</strong> রা (রাঁধুনি) কাজ তুলে নিয়ে ধীর অংশটা করে: ইমেইল আর push notification পাঠানো, PDF বানানো, ছবি ছোট করা, বাইরের ধীর সার্ভিসকে ডাকা। পরিচিত টুল হলো RabbitMQ, Amazon SQS, Kafka আর Redis stream। হাতে-কলমে দেখুন:</p>
+  <div class="demo" id="queueDemo">
+    <div class="demo-h"><span class="live"><span lang="en">receipt emails after each order</span><span lang="bn">প্রতিটা অর্ডারের পর রিসিট ইমেইল</span></span><span data-q-stats></span></div>
+    <div class="calc">
+      <label class="f"><span><span lang="en">orders per second:</span><span lang="bn">সেকেন্ডে অর্ডার:</span> <b data-q-rv>4</b></span><input type="range" min="0" max="12" value="4" data-q-rate></label>
+      <label class="f"><span><span lang="en">workers:</span><span lang="bn">worker:</span> <b data-q-wv>2</b></span><input type="range" min="1" max="8" value="2" data-q-workers></label>
+    </div>
+    <div class="ctl">
+      <button class="b" type="button" data-q="crash"><span lang="en">A worker crashes mid-job</span><span lang="bn">কাজের মাঝে একটা worker crash</span></button>
+      <button class="b" type="button" data-q="poison"><span lang="en">Add a job that always fails</span><span lang="bn">সবসময় ফেইল করে এমন কাজ দিন</span></button>
+      <button class="b" type="button" data-q="idem" aria-pressed="false"><span lang="en">Jobs are safe to repeat</span><span lang="bn">কাজ বারবার চালালেও নিরাপদ</span></button>
+    </div>
+    <div class="qrow">
+      <div class="pane"><h4><span lang="en">queue</span><span lang="bn">queue</span><span data-q-len></span></h4><div class="chips" data-q-chips></div></div>
+      <div class="pane"><h4><span lang="en">workers</span><span lang="bn">worker</span><span></span></h4><div class="wk" data-q-wk></div></div>
+    </div>
+    <div class="pane" style="margin-top:12px;min-height:0"><h4><span lang="en">dead-letter queue (gave up after 3 tries)</span><span lang="bn">dead-letter queue (৩ বার চেষ্টার পর হাল ছেড়েছে)</span><span></span></h4><div class="chips" data-q-dlq></div></div>
+  </div>
+  <p lang="en">Three lessons from the demo. <strong>If jobs arrive faster than workers finish, the queue grows without end:</strong> watch the queue length and add workers. <strong>A crashed job is delivered again</strong>, because most queues promise "at least once", not "exactly once". So without "safe to repeat", a customer gets two receipts. And <strong>a job that can never succeed</strong> must stop after a few tries and go to a <strong>dead-letter queue</strong> for a human to look at, or it blocks the line forever.</p>
+  <p lang="bn">ডেমো থেকে তিনটা শিক্ষা। <strong>Worker রা যত দ্রুত শেষ করে, তার চেয়ে দ্রুত কাজ এলে queue অনন্তকাল লম্বা হতেই থাকে:</strong> queue এর দৈর্ঘ্যে চোখ রাখুন, worker বাড়ান। <strong>Crash করা কাজ আবার আসে</strong>, কারণ বেশিরভাগ queue কথা দেয় "অন্তত একবার", "ঠিক একবার" না। তাই "বারবার চালালেও নিরাপদ" না হলে, কাস্টমার দুটো রিসিট পাবেন। আর <strong>যে কাজ কখনোই সফল হবে না</strong>, কয়েকবার চেষ্টার পর তাকে থামিয়ে <strong>dead-letter queue</strong> তে পাঠাতে হয়, যাতে একজন মানুষ দেখতে পারেন, নইলে চিরকাল লাইন আটকে রাখবে।</p>
+  <div class="insight" lang="en"><p>You already solved this on the phone. An offline outbox that retries with a duplicate-guard key is a queue with idempotent jobs. The backend version is the same idea, one level up. If you've read <a href="../offline-first-sync/">the offline-first guide</a>, you know more about queues than you think.</p></div>
+  <div class="insight" lang="bn"><p>এই সমস্যা আপনি ফোনেই মিটিয়ে ফেলেছেন। Duplicate-guard key সহ retry করা একটা অফলাইন outbox আসলে idempotent কাজওয়ালা একটা queue। ব্যাকএন্ডেরটা একই আইডিয়া, শুধু এক ধাপ ওপরে। <a href="../offline-first-sync/">অফলাইন-ফার্স্ট গাইড</a> পড়া থাকলে, queue নিয়ে আপনি যতটা ভাবছেন তার চেয়ে বেশিই জানেন।</p></div>
+</section>
+
+<section class="s" id="cdn">
+  <div class="eyebrow">08.</div>
+  <h2 lang="en">Files and CDNs: let photos skip your servers</h2>
+  <h2 lang="bn">ফাইল আর CDN: ছবিকে আপনার সার্ভার এড়িয়ে যেতে দিন</h2>
+  <p lang="en">Photos and videos don't belong in your database or on your app servers. They go in <strong>object storage</strong> (Amazon S3, Cloudflare R2, Google Cloud Storage), which is cheap, never fills up and copies files to keep them safe. In front of it sits a <strong>CDN</strong>: servers in many cities that keep copies of popular files close to users. Send the same photo twice, with and without a CDN, from a phone in Dhaka to a server in the US.</p>
+  <p lang="bn">ছবি আর ভিডিওর জায়গা আপনার database বা অ্যাপ সার্ভারে না। এরা যায় <strong>object storage</strong> এ (Amazon S3, Cloudflare R2, Google Cloud Storage), যেটা সস্তা, কখনো ভরে না, আর নিরাপদ রাখতে ফাইলের কপি করে রাখে। এর সামনে থাকে একটা <strong>CDN</strong>: বিভিন্ন শহরে থাকা সার্ভার, যারা জনপ্রিয় ফাইলের কপি ইউজারের কাছাকাছি রাখে। ঢাকার একটা ফোন থেকে আমেরিকার সার্ভারে একই ছবি দুবার চান, CDN সহ আর CDN ছাড়া।</p>
+  <div class="demo" id="cdnDemo">
+    <div class="demo-h"><span class="live"><span lang="en">loading one product photo</span><span lang="bn">একটা প্রোডাক্টের ছবি লোড</span></span><span data-cdn-t></span></div>
+    <div class="ctl">
+      <span class="seg" role="group" aria-label="CDN"><button type="button" data-cdn-m="off" aria-pressed="true"><span lang="en">no CDN</span><span lang="bn">CDN ছাড়া</span></button><button type="button" data-cdn-m="on" aria-pressed="false"><span lang="en">with a CDN</span><span lang="bn">CDN সহ</span></button></span>
+      <button class="b pri" type="button" data-cdn="go"><span lang="en">Load the photo</span><span lang="bn">ছবি লোড করুন</span></button>
+    </div>
+    <div class="scene3">
+      <div class="actor"><div class="ic" data-cdn-a="0">📱</div><span lang="en">Dhaka</span><span lang="bn">ঢাকা</span></div>
+      <div class="wire" data-cdn-w="0"></div>
+      <div class="actor"><div class="ic" data-cdn-a="1">🛰️</div><span lang="en">edge, Singapore</span><span lang="bn">edge, সিঙ্গাপুর</span></div>
+      <div class="wire" data-cdn-w="1"></div>
+      <div class="actor"><div class="ic" data-cdn-a="2">🏢</div><span lang="en">storage, US</span><span lang="bn">storage, আমেরিকা</span></div>
+    </div>
+    <p class="scene-cap" data-cdn-cap></p>
+  </div>
+  <p lang="en">The first visitor through a CDN still waits for the long trip, because the edge doesn't have the photo yet (a <strong>cold miss</strong>). Every visitor after that gets it from next door. For a shop app where thousands open the same product photos, that's most of your image traffic, gone from your servers.</p>
+  <p lang="bn">CDN দিয়ে প্রথম যিনি আসেন, তাকে লম্বা পথের অপেক্ষাটা করতেই হয়, কারণ edge এর কাছে ছবিটা তখনো নেই (একে বলে <strong>cold miss</strong>)। এরপর যিনিই আসুন, পাশের বাড়ি থেকেই পেয়ে যান। যে দোকানের অ্যাপে হাজারজন একই প্রোডাক্টের ছবি খোলেন, সেখানে ছবির ট্রাফিকের বেশিরভাগটাই আপনার সার্ভার থেকে উধাও।</p>
+  <h3 lang="en">Uploads: the app talks to storage directly</h3>
+  <h3 lang="bn">আপলোড: অ্যাপ সরাসরি storage এর সাথে কথা বলে</h3>
+  <div class="demo" data-stepper><div class="demo-h"><span class="live"><span lang="en">a profile photo upload, the right way</span><span lang="bn">প্রোফাইল ছবি আপলোড, ঠিক উপায়ে</span></span><span data-st-count></span></div>
+    <div class="stp"><h4><span lang="en">1. Ask for permission</span><span lang="bn">১. অনুমতি চান</span></h4><div class="scene"><div class="actor"><div class="ic glow">📱</div><span lang="en">app</span><span lang="bn">অ্যাপ</span></div><div class="wire"><span class="pkt r">POST /uploads</span></div><div class="actor"><div class="ic">🖥️</div><span>API</span></div></div><p class="scene-cap"><span lang="en">"I want to upload a 3 MB JPEG." The API checks who you are and how big the file is.</span><span lang="bn">"আমি ৩ MB এর একটা JPEG আপলোড করতে চাই।" API দেখে নেয় আপনি কে, আর ফাইল কত বড়।</span></p></div>
+    <div class="stp"><h4><span lang="en">2. Get a short-lived upload link</span><span lang="bn">২. অল্প সময়ের একটা আপলোড লিংক নিন</span></h4><div class="scene"><div class="actor"><div class="ic">📱</div><span lang="en">app</span><span lang="bn">অ্যাপ</span></div><div class="wire"><span class="pkt l">signed URL</span></div><div class="actor"><div class="ic glow">🖥️</div><span>API</span></div></div><p class="scene-cap"><span lang="en">A <strong>presigned URL</strong>: it allows one upload, to one place, for about 10 minutes.</span><span lang="bn">একটা <strong>presigned URL</strong>: এটা দিয়ে একটা জায়গায় একটাই আপলোড করা যায়, মোটামুটি ১০ মিনিটের জন্য।</span></p></div>
+    <div class="stp"><h4><span lang="en">3. Upload straight to storage</span><span lang="bn">৩. সরাসরি storage এ আপলোড</span></h4><div class="scene"><div class="actor"><div class="ic glow">📱</div><span lang="en">app</span><span lang="bn">অ্যাপ</span></div><div class="wire"><span class="pkt r">3 MB ↑</span></div><div class="actor"><div class="ic">🪣</div><span>storage</span></div></div><p class="scene-cap"><span lang="en">The big file never touches your API servers. On a bad network, the app can resume in parts.</span><span lang="bn">বড় ফাইলটা আপনার API সার্ভার ছুঁয়েও যায় না। নেট খারাপ থাকলে অ্যাপ টুকরো টুকরো করে আবার শুরু করতে পারে।</span></p></div>
+    <div class="stp"><h4><span lang="en">4. Tell the API it's done</span><span lang="bn">৪. API কে জানান যে শেষ হয়েছে</span></h4><div class="scene"><div class="actor"><div class="ic glow">📱</div><span lang="en">app</span><span lang="bn">অ্যাপ</span></div><div class="wire"><span class="pkt r">done ✓</span></div><div class="actor"><div class="ic">🖥️</div><span>API</span></div></div><p class="scene-cap"><span lang="en">The API saves the file's address on your profile and puts a "make thumbnails" job on the queue.</span><span lang="bn">API ফাইলের ঠিকানা আপনার প্রোফাইলে সেভ করে, আর queue তে "থাম্বনেইল বানাও" কাজটা রেখে দেয়।</span></p></div>
+    <div class="stp"><h4><span lang="en">5. A worker makes small versions</span><span lang="bn">৫. একজন worker ছোট ভার্সন বানায়</span></h4><div class="scene"><div class="actor"><div class="ic glow">⚙️</div><span>worker</span></div><div class="wire"><span class="pkt r">200px, 800px</span></div><div class="actor"><div class="ic">🛰️</div><span>CDN</span></div></div><p class="scene-cap"><span lang="en">Lists load the 200 px one. Nobody downloads 3 MB to show a 48 px avatar.</span><span lang="bn">লিস্টে লোড হয় ২০০ px এরটা। ৪৮ px এর অ্যাভাটার দেখাতে কেউ ৩ MB নামায় না।</span></p></div>
+  </div>
+</section>
+
+<section class="s" id="realtime">
+  <div class="eyebrow">09.</div>
+  <h2 lang="en">Real-time for millions: how a message finds the right phone</h2>
+  <h2 lang="bn">লাখো ফোনে রিয়েল-টাইম: একটা মেসেজ কীভাবে ঠিক ফোনটা খুঁজে পায়</h2>
+  <p lang="en"><a href="../mobile-system-design/#realtime">The mobile system design guide</a> helps you choose the pipe (polling, SSE or WebSocket) from the app's side. Here is what that choice means on the server. A WebSocket is a connection that stays open, and each server can hold tens of thousands of them. With a million phones online, you need many servers, and a message has to cross from one to another.</p>
+  <p lang="bn">অ্যাপের দিক থেকে কোন পথ বাছবেন (polling, SSE নাকি WebSocket), তা ঠিক করতে সাহায্য করবে <a href="../mobile-system-design/#realtime">মোবাইল সিস্টেম ডিজাইন গাইড</a>। এখানে দেখুন সার্ভারে সেই বাছাইয়ের মানে কী। WebSocket এমন এক কানেকশন, যেটা খোলাই থাকে, আর প্রতিটা সার্ভার এরকম হাজার হাজার কানেকশন ধরে রাখতে পারে। দশ লাখ ফোন অনলাইনে থাকলে অনেকগুলো সার্ভার লাগে, আর একটা মেসেজকে এক সার্ভার থেকে আরেক সার্ভারে পার হতে হয়।</p>
+  <div class="demo" data-stepper><div class="demo-h"><span class="live"><span lang="en">Asha sends Rafi a message</span><span lang="bn">আশা রাফিকে একটা মেসেজ পাঠালেন</span></span><span data-st-count></span></div>
+    <div class="stp"><h4><span lang="en">1. They're on different servers</span><span lang="bn">১. দুজন দুই সার্ভারে</span></h4><div class="scene"><div class="actor"><div class="ic glow">👩</div><span lang="en">Asha · ws-3</span><span lang="bn">আশা · ws-3</span></div><div class="wire"><span class="pkt stuck">"hi!"</span></div><div class="actor"><div class="ic">👨</div><span lang="en">Rafi · ws-17</span><span lang="bn">রাফি · ws-17</span></div></div><p class="scene-cap"><span lang="en">Asha's message reaches server ws-3. But Rafi's open connection lives on ws-17. ws-3 can't reach it.</span><span lang="bn">আশার মেসেজ পৌঁছাল ws-3 সার্ভারে। কিন্তু রাফির খোলা কানেকশন আছে ws-17 এ। ws-3 সেখানে পৌঁছাতে পারে না।</span></p></div>
+    <div class="stp"><h4><span lang="en">2. Save first</span><span lang="bn">২. আগে সেভ</span></h4><div class="scene"><div class="actor"><div class="ic glow">🖥️</div><span>ws-3</span></div><div class="wire"><span class="pkt r">INSERT</span></div><div class="actor"><div class="ic">🗄️</div><span>database</span></div></div><p class="scene-cap"><span lang="en">The message is stored before anything else, so Rafi can still fetch it later if every live path fails.</span><span lang="bn">সবার আগে মেসেজটা সেভ হয়, যাতে সব লাইভ পথ ফেইল করলেও রাফি পরে এটা আনতে পারেন।</span></p></div>
+    <div class="stp"><h4><span lang="en">3. Publish to Rafi's channel</span><span lang="bn">৩. রাফির চ্যানেলে publish</span></h4><div class="scene"><div class="actor"><div class="ic glow">🖥️</div><span>ws-3</span></div><div class="wire"><span class="pkt r">PUBLISH user:rafi</span></div><div class="actor"><div class="ic">⚡</div><span>Redis</span></div></div><p class="scene-cap"><span lang="en">ws-3 doesn't need to know where Rafi is. It just announces it on his channel.</span><span lang="bn">রাফি কোথায়, তা ws-3 এর জানার দরকার নেই। সে শুধু রাফির চ্যানেলে খবরটা ঘোষণা করে দেয়।</span></p></div>
+    <div class="stp"><h4><span lang="en">4. The subscribed server hears it</span><span lang="bn">৪. যে সার্ভার সাবস্ক্রাইব করেছে, সে শুনতে পায়</span></h4><div class="scene"><div class="actor"><div class="ic">⚡</div><span>Redis</span></div><div class="wire"><span class="pkt r">"hi!"</span></div><div class="actor"><div class="ic glow">🖥️</div><span>ws-17</span></div></div><p class="scene-cap"><span lang="en">When Rafi connected, ws-17 subscribed to <code>user:rafi</code>. Now it receives the message.</span><span lang="bn">রাফি যখন কানেক্ট করেছিলেন, ws-17 তখনই <code>user:rafi</code> এ সাবস্ক্রাইব করেছিল। এখন মেসেজটা সে পেয়ে গেল।</span></p></div>
+    <div class="stp"><h4><span lang="en">5. Down the open socket</span><span lang="bn">৫. খোলা socket দিয়ে নিচে</span></h4><div class="scene"><div class="actor"><div class="ic">🖥️</div><span>ws-17</span></div><div class="wire"><span class="pkt r">"hi!"</span></div><div class="actor"><div class="ic glow">👨</div><span lang="en">Rafi</span><span lang="bn">রাফি</span></div></div><p class="scene-cap"><span lang="en">Delivered in well under a second. If Rafi is offline, nobody is subscribed, so a worker sends a push through FCM or APNs instead.</span><span lang="bn">এক সেকেন্ডেরও অনেক কম সময়ে পৌঁছে গেল। রাফি অফলাইন থাকলে কেউ সাবস্ক্রাইব করা নেই, তখন একজন worker FCM বা APNs দিয়ে push পাঠায়।</span></p></div>
+  </div>
+  <h3 lang="en">The celebrity problem: fan-out</h3>
+  <h3 lang="bn">সেলিব্রিটি সমস্যা: fan-out</h3>
+  <p lang="en">A feed has the same question at a bigger size. When someone with 2 million followers posts, do you copy the post into 2 million feeds now, or build each feed when it's opened?</p>
+  <p lang="bn">ফিডে একই প্রশ্ন, শুধু আরো বড় আকারে। ২০ লাখ ফলোয়ারওয়ালা কেউ পোস্ট করলে, এখনই ২০ লাখ ফিডে পোস্টটা কপি করবেন, নাকি ফিড খোলার সময় বানাবেন?</p>
+  <div class="tbl" lang="en"><table>
+    <thead><tr><th>Approach</th><th>Good at</th><th>Hurts when</th></tr></thead>
+    <tbody>
+      <tr><td>Fan-out on write (push into each follower's feed now)</td><td>Opening the feed is instant, it's already built</td><td>A celebrity posts: millions of writes for one post</td></tr>
+      <tr><td>Fan-out on read (build the feed when it's opened)</td><td>Posting is cheap, whoever posts</td><td>Every open has to gather and sort posts from everyone you follow</td></tr>
+      <tr><td>Mix (what big apps do)</td><td>Normal users: on write. Celebrities: merged in on read</td><td>More code, more to test</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl" lang="bn"><table>
+    <thead><tr><th>পদ্ধতি</th><th>কোথায় ভালো</th><th>কখন ঝামেলা</th></tr></thead>
+    <tbody>
+      <tr><td>লেখার সময় fan-out (এখনই প্রতিটা ফলোয়ারের ফিডে ঢুকিয়ে দেওয়া)</td><td>ফিড খোলা সাথে সাথে, কারণ আগেই বানানো</td><td>সেলিব্রিটি পোস্ট করলেন: এক পোস্টে লাখ লাখ লেখা</td></tr>
+      <tr><td>পড়ার সময় fan-out (খোলার সময় ফিড বানানো)</td><td>পোস্ট করা সস্তা, যে-ই করুক</td><td>প্রতিবার খোলার সময় যাদের ফলো করেন সবার পোস্ট জোগাড় করে সাজাতে হয়</td></tr>
+      <tr><td>মিশ্র (বড় অ্যাপগুলো যা করে)</td><td>সাধারণ ইউজার: লেখার সময়। সেলিব্রিটি: পড়ার সময় মিশিয়ে</td><td>কোড বেশি, টেস্টও বেশি</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="s" id="limits">
+  <div class="eyebrow">10.</div>
+  <h2 lang="en">Rate limits and retries: when your own app attacks you</h2>
+  <h2 lang="bn">Rate limit আর retry: যখন আপনার নিজের অ্যাপই আপনাকে আক্রমণ করে</h2>
+  <p lang="en">A <strong>rate limiter</strong> caps how many requests one user, device or IP can make in a time window, and answers <code>429 Too Many Requests</code> beyond it. It protects you from bots, from scripts trying passwords, and, very often, from a bug in your own app that calls an API in a loop. The most common design is the <strong>token bucket</strong>: each user has a bucket of tokens that refills at a steady speed, and each request spends one.</p>
+  <p lang="bn"><strong>Rate limiter</strong> একটা নির্দিষ্ট সময়ে একজন ইউজার, ডিভাইস বা IP কতগুলো রিকোয়েস্ট পাঠাতে পারবে, তার একটা সীমা টেনে দেয়, আর সীমা পার হলে উত্তর দেয় <code>429 Too Many Requests</code>। এটা বাঁচায় বট থেকে, পাসওয়ার্ড আন্দাজ করা স্ক্রিপ্ট থেকে, আর প্রায়ই আপনার নিজের অ্যাপের এমন বাগ থেকে, যেটা লুপে একটা API কল করে যাচ্ছে। সবচেয়ে প্রচলিত ডিজাইন হলো <strong>token bucket</strong>: প্রতিটা ইউজারের একটা বালতি ভর্তি token, যেটা একটা স্থির গতিতে আবার ভরে, আর প্রতিটা রিকোয়েস্টে একটা করে খরচ হয়।</p>
+  <div class="demo" id="bucketDemo">
+    <div class="demo-h"><span class="live"><span lang="en">token bucket: 5 tokens, 1 new token per second</span><span lang="bn">token bucket: ৫টা token, প্রতি সেকেন্ডে ১টা নতুন</span></span><span data-tb-stats></span></div>
+    <div class="bucket" data-tb-tokens aria-hidden="true"></div>
+    <div class="ctl"><button class="b pri" type="button" data-tb="one"><span lang="en">Send a request</span><span lang="bn">একটা রিকোয়েস্ট পাঠান</span></button><button class="b" type="button" data-tb="spam"><span lang="en">Tap 10 times fast</span><span lang="bn">দ্রুত ১০ বার ট্যাপ</span></button></div>
+    <div class="log" data-tb-log></div>
+  </div>
+  <p lang="en">The bucket allows short bursts (a user opening the app fires a few calls at once) but not a steady flood. In Redis it's just a counter per user with <code>INCR</code> and an expiry, which is why rate limits and Redis go together.</p>
+  <p lang="bn">বালতিটা অল্প সময়ের হুড়োহুড়ি মেনে নেয় (অ্যাপ খুললেই একসাথে কয়েকটা কল যায়), কিন্তু টানা বন্যা না। Redis এ এটা শুধু প্রতি ইউজারের একটা counter, <code>INCR</code> আর একটা মেয়াদ দিয়ে, এজন্যই rate limit আর Redis একসাথে চলে।</p>
+  <h3 lang="en">The retry storm: the mobile side of a backend outage</h3>
+  <h3 lang="bn">Retry এর ঝড়: ব্যাকএন্ড বন্ধ হওয়ার মোবাইল দিক</h3>
+  <p lang="en">The server was down for a minute. 10,000 phones failed and are waiting to retry. The server can handle 1,000 requests a second, and if it gets more than 2,500 in a second it falls over again. How should the phones retry? Pick a strategy:</p>
+  <p lang="bn">সার্ভার এক মিনিট বন্ধ ছিল। ১০,০০০ ফোন ফেইল করে retry এর অপেক্ষায়। সার্ভার সেকেন্ডে ১,০০০ রিকোয়েস্ট সামলাতে পারে, আর এক সেকেন্ডে ২,৫০০ এর বেশি পেলে আবার পড়ে যায়। ফোনগুলো কীভাবে retry করবে? একটা কৌশল বাছুন:</p>
+  <div class="demo" id="stormDemo">
+    <div class="demo-h"><span class="live"><span lang="en">requests per second after the server comes back</span><span lang="bn">সার্ভার ফেরার পর সেকেন্ডে রিকোয়েস্ট</span></span></div>
+    <div class="ctl"><span class="seg" role="group" aria-label="Retry strategy"><button type="button" data-rs="now" aria-pressed="true"><span lang="en">retry every second</span><span lang="bn">প্রতি সেকেন্ডে retry</span></button><button type="button" data-rs="fixed" aria-pressed="false"><span lang="en">wait 5 s, then retry</span><span lang="bn">৫ সে. পর retry</span></button><button type="button" data-rs="jitter" aria-pressed="false"><span lang="en">backoff + jitter</span><span lang="bn">backoff + jitter</span></button></span></div>
+    <div class="chart" data-rs-chart></div>
+    <p class="hint"><span lang="en">40 seconds · red = more than the server can take, so it fails again</span><span lang="bn">৪০ সেকেন্ড · লাল = সার্ভারের সাধ্যের বাইরে, তাই আবার ফেইল</span></p>
+    <p class="scene-cap" data-rs-out></p>
+  </div>
+  <p lang="en"><strong>Exponential backoff</strong> doubles the wait after each failure (1, 2, 4, 8 seconds…, up to a limit). <strong>Jitter</strong> adds a random part, so 10,000 phones don't all come back in the same second. Respect the server's <code>Retry-After</code> header when it sends one. This lives in your HTTP client, in the app, and it decides whether a backend recovers in seconds or stays down.</p>
+  <p lang="bn"><strong>Exponential backoff</strong> প্রতিবার ফেইলের পর অপেক্ষা দ্বিগুণ করে (১, ২, ৪, ৮ সেকেন্ড…, একটা সীমা পর্যন্ত)। <strong>Jitter</strong> এর সাথে এলোমেলো একটা অংশ যোগ করে, যাতে ১০,০০০ ফোন একই সেকেন্ডে ফিরে না আসে। সার্ভার <code>Retry-After</code> header পাঠালে সেটা মানুন। এই জিনিসটা থাকে আপনার অ্যাপের HTTP client এ, আর এটাই ঠিক করে ব্যাকএন্ড কয়েক সেকেন্ডে সামলে উঠবে, নাকি বন্ধই পড়ে থাকবে।</p>
+</section>
+
+<section class="s" id="failure">
+  <div class="eyebrow">11.</div>
+  <h2 lang="en">When parts fail: and with enough parts, something always is</h2>
+  <h2 lang="bn">যখন কিছু ভেঙে পড়ে: আর অংশ যথেষ্ট হলে, কিছু না কিছু সবসময়ই ভাঙা</h2>
+  <p lang="en">With one server, failure is rare. With two hundred servers, a database, Redis, a queue and three outside services, some part is failing right now. Good designs expect it. Two ideas carry most of the weight.</p>
+  <p lang="bn">একটা সার্ভার থাকলে ফেইল হওয়া কালেভদ্রে ঘটে। দুইশো সার্ভার, একটা database, Redis, একটা queue আর বাইরের তিনটা সার্ভিস থাকলে, এই মুহূর্তেও কোনো একটা অংশ ফেইল করছে। ভালো ডিজাইন এটা ধরে নিয়েই বানানো হয়। দুটো আইডিয়াই বেশিরভাগ ভার বয়।</p>
+  <h3 lang="en">1. When copies can't talk: answer now, or wait until sure?</h3>
+  <h3 lang="bn">১. কপিগুলো যখন কথা বলতে পারে না: এখনই উত্তর, নাকি নিশ্চিত হয়ে?</h3>
+  <p lang="en">If the network splits two copies of your data, each copy has to choose: keep answering, maybe with old data (<strong>available</strong>), or refuse until it's sure it has the latest (<strong>consistent</strong>). This choice is often called the <strong>CAP theorem</strong>. It's not one choice for the whole app; it's a choice per feature. Sort these:</p>
+  <p lang="bn">নেটওয়ার্ক যদি আপনার ডেটার দুটো কপিকে আলাদা করে ফেলে, প্রতিটা কপিকে বাছতে হয়: উত্তর দিয়েই যাবে, হয়তো পুরনো ডেটা দিয়ে (<strong>available</strong>), নাকি সর্বশেষ ডেটা আছে নিশ্চিত না হওয়া পর্যন্ত মানা করবে (<strong>consistent</strong>)। এই বাছাইকে প্রায়ই বলা হয় <strong>CAP theorem</strong>। এটা পুরো অ্যাপের জন্য একটা বাছাই না; প্রতিটা ফিচারের জন্য আলাদা। এগুলো সাজান:</p>
+  <div class="demo sorter" data-sorter><div class="demo-h"><span class="live"><span lang="en">during a network split, this feature should…</span><span lang="bn">নেটওয়ার্ক ভাগ হয়ে গেলে, এই ফিচারটা…</span></span><span data-sort-score></span></div><div class="sort-b"><button type="button" data-b="0"><span lang="en">keep answering</span><span lang="bn">উত্তর দিয়েই যাবে</span></button><button type="button" data-b="1"><span lang="en">wait until sure</span><span lang="bn">নিশ্চিত হয়ে উত্তর দেবে</span></button></div>
+    <div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">The like count on a post</span><span lang="bn">একটা পোস্টের লাইকের সংখ্যা</span></p><p class="si-why"><span lang="en">Keep answering. Showing 1,204 instead of 1,206 for a moment hurts nobody.</span><span lang="bn">উত্তর দিয়েই যাবে। এক মুহূর্তের জন্য ১,২০৬ এর জায়গায় ১,২০৪ দেখালে কারো ক্ষতি নেই।</span></p></div>
+    <div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">Taking money out of a wallet balance</span><span lang="bn">ওয়ালেটের ব্যালেন্স থেকে টাকা তোলা</span></p><p class="si-why"><span lang="en">Wait until sure. Two copies both allowing the same ৳1,000 means paying it twice.</span><span lang="bn">নিশ্চিত হয়ে। দুটো কপিই একই ৳১,০০০ তুলতে দিলে মানে টাকাটা দুবার দেওয়া।</span></p></div>
+    <div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">Showing someone's news feed</span><span lang="bn">কারো নিউজ ফিড দেখানো</span></p><p class="si-why"><span lang="en">Keep answering. A feed a few seconds old is far better than an error screen.</span><span lang="bn">উত্তর দিয়েই যাবে। কয়েক সেকেন্ড পুরনো ফিডও এরর স্ক্রিনের চেয়ে অনেক ভালো।</span></p></div>
+    <div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">Booking the last seat on a bus</span><span lang="bn">বাসের শেষ সিটটা বুক করা</span></p><p class="si-why"><span lang="en">Wait until sure. Otherwise two people get the same seat.</span><span lang="bn">নিশ্চিত হয়ে। নইলে একই সিট দুজন পেয়ে যাবেন।</span></p></div>
+    <div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">A user's profile picture</span><span lang="bn">ইউজারের প্রোফাইল ছবি</span></p><p class="si-why"><span lang="en">Keep answering. An old picture for a minute is fine.</span><span lang="bn">উত্তর দিয়েই যাবে। এক মিনিট পুরনো ছবি দেখালে সমস্যা নেই।</span></p></div>
+  </div>
+  <h3 lang="en">2. Circuit breakers: stop knocking on a locked door</h3>
+  <h3 lang="bn">২. Circuit breaker: তালাবন্ধ দরজায় কড়া নাড়া থামান</h3>
+  <p lang="en">Your order service calls a payment company. When that company is down, each call waits 10 seconds and fails. Hundreds of requests pile up waiting, and soon your own servers run out of room, so a problem in <em>their</em> system takes down <em>yours</em>. A <strong>circuit breaker</strong> counts failures. After a few in a row it <strong>opens</strong> and fails at once without calling, then after a pause it lets one trial call through (<strong>half-open</strong>) to see if things are back. Try it:</p>
+  <p lang="bn">আপনার অর্ডার সার্ভিস একটা পেমেন্ট কোম্পানিকে ডাকে। কোম্পানিটা বন্ধ থাকলে প্রতিটা কল ১০ সেকেন্ড অপেক্ষা করে ফেইল করে। শত শত রিকোয়েস্ট জমে অপেক্ষা করে, আর শিগগিরই আপনার নিজের সার্ভারেরই জায়গা ফুরায়, তাই <em>ওদের</em> সিস্টেমের সমস্যা <em>আপনারটাকে</em> নামিয়ে দেয়। <strong>Circuit breaker</strong> ফেইলগুলো গোনে। পরপর কয়েকটা হলে এটা <strong>open</strong> হয়ে যায়, আর না ডেকেই সাথে সাথে ফেইল করে; তারপর একটু বিরতি দিয়ে একটা পরীক্ষামূলক কল যেতে দেয় (<strong>half-open</strong>), দেখতে যে সব ঠিক হয়েছে কিনা। চালিয়ে দেখুন:</p>
+  <div class="demo" id="cbDemo">
+    <div class="demo-h"><span class="live"><span lang="en">calling the payment company</span><span lang="bn">পেমেন্ট কোম্পানিকে ডাকা</span></span><span class="brk" data-cb-state></span></div>
+    <div class="ctl">
+      <button class="b pri" type="button" data-cb="call"><span lang="en">Charge a customer</span><span lang="bn">একজন কাস্টমারের পেমেন্ট নিন</span></button>
+      <button class="b" type="button" data-cb="down" aria-pressed="false"><span lang="en">Payment company is down</span><span lang="bn">পেমেন্ট কোম্পানি বন্ধ</span></button>
+    </div>
+    <div class="log" data-cb-log></div>
+  </div>
+  <div class="insight" lang="en"><p>The open breaker still has to say something to the user. Return a clear error the app understands (like <code>503</code> with "payments are slow, your order is saved"), and let the app's outbox try again later. Failing fast with a good message beats spinning for 10 seconds.</p></div>
+  <div class="insight" lang="bn"><p>Breaker open থাকলেও ইউজারকে তো কিছু একটা বলতে হবে। অ্যাপ বোঝে এমন একটা পরিষ্কার এরর ফেরত দিন (যেমন <code>503</code> সাথে "পেমেন্ট ধীর চলছে, আপনার অর্ডার সেভ আছে"), আর অ্যাপের outbox পরে আবার চেষ্টা করুক। ১০ সেকেন্ড ঘুরতে থাকার চেয়ে ভালো একটা মেসেজ দিয়ে দ্রুত ফেইল করা অনেক ভালো।</p></div>
+</section>
+
+<section class="s" id="observe">
+  <div class="eyebrow">12.</div>
+  <h2 lang="en">Seeing inside: why the average lies</h2>
+  <h2 lang="bn">ভেতরটা দেখা: গড় কেন মিথ্যা বলে</h2>
+  <p lang="en">You can't fix what you can't see. Backends use three signals, like the crash reports and traces you know from mobile: <strong>logs</strong> (what happened, line by line), <strong>metrics</strong> (numbers over time: requests per second, errors, slowness) and <strong>traces</strong> (one request followed through every service, with time per step). The most important metric habit is to look at <strong>percentiles</strong>, not the average.</p>
+  <p lang="bn">যা দেখতে পান না, তা সারাতেও পারবেন না। ব্যাকএন্ড তিনটা সংকেত ব্যবহার করে, মোবাইলের চেনা crash রিপোর্ট আর trace এর মতোই: <strong>log</strong> (কী ঘটল, লাইন ধরে ধরে), <strong>metric</strong> (সময়ের সাথে সংখ্যা: সেকেন্ডে রিকোয়েস্ট, এরর, ধীরগতি) আর <strong>trace</strong> (একটা রিকোয়েস্টকে প্রতিটা সার্ভিসের ভেতর দিয়ে অনুসরণ, প্রতিটা ধাপে কত সময় গেল সহ)। Metric নিয়ে সবচেয়ে জরুরি অভ্যাস হলো গড় না দেখে <strong>percentile</strong> দেখা।</p>
+  <div class="demo" id="pctDemo">
+    <div class="demo-h"><span class="live"><span lang="en">1,000 requests to GET /feed</span><span lang="bn">GET /feed এ ১,০০০ রিকোয়েস্ট</span></span></div>
+    <label class="f"><span><span lang="en">share of slow requests (a cold cache, a slow query):</span><span lang="bn">ধীর রিকোয়েস্টের ভাগ (খালি cache, ধীর query):</span> <b data-p-v>2%</b></span><input type="range" min="0" max="10" value="2" data-p-range></label>
+    <div class="hist" data-p-hist></div>
+    <div class="stat-row" data-p-stats></div>
+    <p class="scene-cap" data-p-note></p>
+  </div>
+  <p lang="en"><strong>p99</strong> means 99% of requests were faster than this; 1 in 100 was slower. An app makes dozens of calls per session, so most users hit the p99 at least once. The users who live there are often your real customers on a weak network or a cheap phone. Set alerts on p95 and p99, and on the error rate, not on the average.</p>
+  <p lang="bn"><strong>p99</strong> মানে ৯৯% রিকোয়েস্ট এর চেয়ে দ্রুত ছিল; ১০০টায় ১টা ছিল এর চেয়ে ধীর। একটা অ্যাপ এক সেশনে ডজনখানেক কল করে, তাই বেশিরভাগ ইউজারই অন্তত একবার p99 এর ধাক্কা খান। যারা সেখানে আটকে থাকেন, তারা প্রায়ই দুর্বল নেট বা সস্তা ফোনের আপনার আসল কাস্টমার। Alert বসান p95, p99 আর এরর রেটের ওপর, গড়ের ওপর না।</p>
+</section>
+
+<section class="s" id="together">
+  <div class="eyebrow">13.</div>
+  <h2 lang="en">Put it all together: a food delivery backend</h2>
+  <h2 lang="bn">সব একসাথে: একটা ফুড ডেলিভারি ব্যাকএন্ড</h2>
+  <p lang="en">Every design starts with a rough size, so you know which blocks you actually need. Change the numbers; this is the "back of the envelope" sum that interviewers ask for, and that real teams do before buying anything.</p>
+  <p lang="bn">প্রতিটা ডিজাইনের শুরু একটা আনুমানিক আকার দিয়ে, যাতে বোঝা যায় আসলে কোন কোন ব্লক লাগবে। সংখ্যাগুলো বদলে দেখুন; এটাই সেই "খামের পেছনের হিসাব", যা ইন্টারভিউতে চাওয়া হয়, আর আসল টিমগুলো কিছু কেনার আগে করে নেয়।</p>
+  <div class="demo" id="calcDemo">
+    <div class="demo-h"><span class="live"><span lang="en">back-of-the-envelope calculator</span><span lang="bn">খামের পেছনের হিসাব</span></span></div>
+    <div class="calc">
+      <label class="f"><span><span lang="en">daily active users:</span><span lang="bn">দৈনিক সক্রিয় ইউজার:</span> <b data-k-v="dau"></b></span><input type="range" min="0" max="6" value="3" data-k="dau"></label>
+      <label class="f"><span><span lang="en">requests per user per day:</span><span lang="bn">ইউজারপ্রতি দিনে রিকোয়েস্ট:</span> <b data-k-v="rpu"></b></span><input type="range" min="10" max="200" step="10" value="60" data-k="rpu"></label>
+      <label class="f"><span><span lang="en">busiest hour vs average:</span><span lang="bn">ভিড়ের সময় বনাম গড়:</span> <b data-k-v="peak"></b></span><input type="range" min="1" max="6" value="3" data-k="peak"></label>
+      <label class="f"><span><span lang="en">photos uploaded per user per day:</span><span lang="bn">ইউজারপ্রতি দিনে ছবি আপলোড:</span> <b data-k-v="pho"></b></span><input type="range" min="0" max="2" step="0.1" value="0.1" data-k="pho"></label>
+    </div>
+    <div class="stat-row" data-k-out></div>
+    <p class="scene-cap" data-k-note></p>
+  </div>
+  <h3 lang="en">The design, in six steps</h3>
+  <h3 lang="bn">ডিজাইনটা, ছয় ধাপে</h3>
+  <div class="demo" data-stepper><div class="demo-h"><span class="live"><span lang="en">designing it out loud</span><span lang="bn">মুখে বলে বলে ডিজাইন</span></span><span data-st-count></span></div>
+    <div class="stp"><h4><span lang="en">1. Agree what it does</span><span lang="bn">১. কী করবে সেটা ঠিক করুন</span></h4><p><span lang="en">Browse nearby restaurants and menus, place an order and pay, track the rider live, get push updates. Not now: reviews, group orders. Say what you're leaving out.</span><span lang="bn">কাছের রেস্টুরেন্ট আর মেনু দেখা, অর্ডার দেওয়া আর পেমেন্ট, রাইডারকে লাইভ ট্র্যাক করা, push আপডেট পাওয়া। এখন না: রিভিউ, গ্রুপ অর্ডার। কী বাদ দিচ্ছেন, সেটাও বলুন।</span></p></div>
+    <div class="stp"><h4><span lang="en">2. Size it</span><span lang="bn">২. আকারটা মাপুন</span></h4><p><span lang="en">With the calculator's default (100,000 daily users): about 70 requests per second on average, about 210 at dinner time. One good server could carry that; two or three behind a load balancer give room to grow and survive a crash.</span><span lang="bn">ক্যালকুলেটরের ডিফল্ট ধরে (দিনে ১ লাখ ইউজার): গড়ে সেকেন্ডে প্রায় ৭০টা রিকোয়েস্ট, রাতের খাবারের সময় প্রায় ২১০টা। একটা ভালো সার্ভারই এটা সামলাতে পারে; তবু load balancer এর পেছনে দুই-তিনটা রাখলে বাড়ার জায়গা থাকে, আর একটা crash করলেও টিকে থাকে।</span></p></div>
+    <div class="stp"><h4><span lang="en">3. Where reads are heavy, cache</span><span lang="bn">৩. যেখানে পড়া বেশি, সেখানে cache</span></h4><p><span lang="en">Menus are read thousands of times and change a few times a day: cache them in Redis for minutes, delete on change. Photos go through a CDN. Search for restaurants by area can use the database's geo index at this size.</span><span lang="bn">মেনু পড়া হয় হাজারবার, বদলায় দিনে কয়েকবার: Redis এ কয়েক মিনিটের জন্য cache করুন, বদলালে মুছুন। ছবি যাবে CDN দিয়ে। এই আকারে এলাকা ধরে রেস্টুরেন্ট খোঁজার কাজ database এর geo index দিয়েই চলে।</span></p></div>
+    <div class="stp"><h4><span lang="en">4. Where money moves, be strict</span><span lang="bn">৪. যেখানে টাকা নড়ে, সেখানে কড়া</span></h4><p><span lang="en">Orders and payments in PostgreSQL with transactions. The app sends an idempotency key so a retried "Place order" can't charge twice. The payment call sits behind a circuit breaker.</span><span lang="bn">অর্ডার আর পেমেন্ট PostgreSQL এ, transaction সহ। অ্যাপ একটা idempotency key পাঠায়, যাতে retry করা "Place order" দুবার টাকা কাটতে না পারে। পেমেন্টের কল থাকে একটা circuit breaker এর পেছনে।</span></p></div>
+    <div class="stp"><h4><span lang="en">5. Anything slow goes on a queue</span><span lang="bn">৫. ধীর যা কিছু, সব queue তে</span></h4><p><span lang="en">Telling the restaurant, receipts, push notifications, payouts to riders: all jobs on a queue, safe to repeat, with a dead-letter queue. The order API replies in milliseconds.</span><span lang="bn">রেস্টুরেন্টকে জানানো, রিসিট, push notification, রাইডারদের পেমেন্ট: সব queue তে কাজ হিসেবে, বারবার চালালেও নিরাপদ, সাথে একটা dead-letter queue। অর্ডারের API উত্তর দেয় মিলিসেকেন্ডে।</span></p></div>
+    <div class="stp"><h4><span lang="en">6. Live tracking, carefully</span><span lang="bn">৬. লাইভ ট্র্যাকিং, সাবধানে</span></h4><p><span lang="en">Riders send their location every few seconds. Keep only the latest position in Redis (nobody needs it in the database every 3 seconds), publish it to the order's channel, and the customer's open WebSocket gets it. Measure p99 of the order API and how many orders fail to pay.</span><span lang="bn">রাইডাররা প্রতি কয়েক সেকেন্ডে লোকেশন পাঠান। শুধু সর্বশেষ অবস্থানটা Redis এ রাখুন (প্রতি ৩ সেকেন্ডে এটা database এ কারো দরকার নেই), অর্ডারের চ্যানেলে publish করুন, আর কাস্টমারের খোলা WebSocket সেটা পেয়ে যাবে। মাপুন অর্ডার API এর p99, আর কতগুলো অর্ডারে পেমেন্ট ফেইল করে।</span></p></div>
+  </div>
+  <p lang="en">Notice what's <em>not</em> there: no sharding, no Kafka, no microservices. At this size they would add cost and failure points without fixing any pain. Slide the calculator to 10 million users and the answer changes. That's the whole skill: matching the blocks to the size.</p>
+  <p lang="bn">খেয়াল করুন কী কী <em>নেই</em>: sharding নেই, Kafka নেই, microservice নেই। এই আকারে এগুলো কোনো ব্যথা না সারিয়েই খরচ আর ফেইলের জায়গা বাড়াত। ক্যালকুলেটর টেনে ১ কোটি ইউজারে নিন, উত্তর বদলে যাবে। পুরো দক্ষতাটা এটাই: আকারের সাথে ব্লক মেলানো।</p>
+</section>
+
+<section class="s" id="path">
+  <div class="eyebrow">14.</div>
+  <h2 lang="en">Your learning roadmap, in six stages</h2>
+  <h2 lang="bn">আপনার শেখার রোডম্যাপ, ছয় ধাপে</h2>
+  <p lang="en">Reading is the start. These stages turn it into skill, each with one hands-on exercise you can do on your laptop. Tick a stage when you're done; it's saved in this browser. Give each stage about a week, alongside your normal work.</p>
+  <p lang="bn">পড়াটা শুধু শুরু। এই ধাপগুলো সেটাকে দক্ষতায় বদলাবে, প্রতিটায় এমন একটা হাতে-কলমে কাজ, যা আপনার ল্যাপটপেই করতে পারবেন। একটা ধাপ শেষ হলে টিক দিন; এই ব্রাউজারে সেভ থাকবে। স্বাভাবিক কাজের পাশাপাশি প্রতিটা ধাপকে মোটামুটি এক সপ্তাহ দিন।</p>
+  <div data-path-list>
+    <label class="week"><input type="checkbox" data-pw="1"><div><b><span lang="en">Stage 1 · One server, really understood</span><span lang="bn">ধাপ ১ · একটা সার্ভার, ভালো করে বোঝা</span></b><p><span lang="en">HTTP, status codes, what a database index is, the numbers in section 3. Build a tiny API with one table.</span><span lang="bn">HTTP, status code, database index আসলে কী, ৩ নম্বর অংশের সংখ্যাগুলো। একটা টেবিল নিয়ে ছোট্ট একটা API বানান।</span></p><p class="try"><span lang="en">try: time one query with and without an index, using EXPLAIN</span><span lang="bn">করে দেখুন: EXPLAIN দিয়ে একটা query তে index থাকা আর না থাকার সময় মাপুন</span></p></div></label>
+    <label class="week"><input type="checkbox" data-pw="2"><div><b><span lang="en">Stage 2 · Many servers</span><span lang="bn">ধাপ ২ · অনেকগুলো সার্ভার</span></b><p><span lang="en">Load balancers, health checks, stateless servers, tokens instead of server sessions.</span><span lang="bn">Load balancer, health check, stateless সার্ভার, সার্ভার session এর বদলে token।</span></p><p class="try"><span lang="en">try: run 2 copies of your API behind nginx with Docker Compose, then stop one</span><span lang="bn">করে দেখুন: Docker Compose দিয়ে nginx এর পেছনে আপনার API এর ২টা কপি চালান, তারপর একটা বন্ধ করে দিন</span></p></div></label>
+    <label class="week"><input type="checkbox" data-pw="3"><div><b><span lang="en">Stage 3 · Redis</span><span lang="bn">ধাপ ৩ · Redis</span></b><p><span lang="en">Cache-aside, TTLs, deleting on change, stampedes, counters, sorted sets, a token-bucket rate limit.</span><span lang="bn">Cache-aside, TTL, বদলালে মোছা, হুড়োহুড়ি, counter, sorted set, token-bucket rate limit।</span></p><p class="try"><span lang="en">try: docker run -p 6379:6379 redis, then SET, GET, EXPIRE, INCR in redis-cli</span><span lang="bn">করে দেখুন: docker run -p 6379:6379 redis, তারপর redis-cli তে SET, GET, EXPIRE, INCR</span></p></div></label>
+    <label class="week"><input type="checkbox" data-pw="4"><div><b><span lang="en">Stage 4 · Data at scale</span><span lang="bn">ধাপ ৪ · বড় আকারের ডেটা</span></b><p><span lang="en">SQL vs NoSQL, transactions, replicas and lag, sharding and consistent hashing, the CAP choice per feature.</span><span lang="bn">SQL বনাম NoSQL, transaction, replica আর lag, sharding আর consistent hashing, প্রতিটা ফিচারের জন্য CAP এর বাছাই।</span></p><p class="try"><span lang="en">try: write down the shard key you'd choose for orders, chats and products, and why</span><span lang="bn">করে দেখুন: অর্ডার, চ্যাট আর প্রোডাক্টের জন্য কোন shard key বাছতেন আর কেন, লিখে ফেলুন</span></p></div></label>
+    <label class="week"><input type="checkbox" data-pw="5"><div><b><span lang="en">Stage 5 · Async and real-time</span><span lang="bn">ধাপ ৫ · Async আর রিয়েল-টাইম</span></b><p><span lang="en">Queues, workers, at-least-once delivery, idempotent jobs, dead-letter queues, WebSockets across servers with pub/sub, push.</span><span lang="bn">Queue, worker, অন্তত-একবার ডেলিভারি, idempotent কাজ, dead-letter queue, pub/sub দিয়ে কয়েক সার্ভার জুড়ে WebSocket, push।</span></p><p class="try"><span lang="en">try: move "send receipt" out of your API into a worker, then kill the worker mid-job</span><span lang="bn">করে দেখুন: "রিসিট পাঠাও" কাজটা API থেকে সরিয়ে worker এ দিন, তারপর কাজের মাঝখানে worker টা বন্ধ করে দিন</span></p></div></label>
+    <label class="week"><input type="checkbox" data-pw="6"><div><b><span lang="en">Stage 6 · Design whole systems</span><span lang="bn">ধাপ ৬ · পুরো সিস্টেম ডিজাইন</span></b><p><span lang="en">Rate limits, circuit breakers, monitoring with percentiles. Then practise: food delivery, chat, a URL shortener, a news feed. Size first, then blocks.</span><span lang="bn">Rate limit, circuit breaker, percentile দিয়ে মনিটরিং। তারপর অনুশীলন: ফুড ডেলিভারি, চ্যাট, URL shortener, নিউজ ফিড। আগে আকার, তারপর ব্লক।</span></p><p class="try"><span lang="en">try: design one a week out loud, 45 minutes, on paper</span><span lang="bn">করে দেখুন: সপ্তাহে একটা, মুখে বলে বলে, ৪৫ মিনিটে, কাগজে</span></p></div></label>
+  </div>
+  <p class="hint" data-path-score></p>
+  <div class="note" lang="en"><p><strong>Two books, when you want to go deeper:</strong> <em>Designing Data-Intensive Applications</em> by Martin Kleppmann explains why databases and queues behave the way they do. <em>System Design Interview</em> by Alex Xu walks through common designs step by step. Read them after this guide, not before; they make much more sense once you've played with the pieces.</p></div>
+  <div class="note" lang="bn"><p><strong>আরো গভীরে যেতে চাইলে দুটো বই:</strong> Martin Kleppmann এর <em>Designing Data-Intensive Applications</em> ব্যাখ্যা করে database আর queue কেন এমন আচরণ করে। Alex Xu এর <em>System Design Interview</em> পরিচিত ডিজাইনগুলো ধাপে ধাপে দেখায়। এই গাইডের পরে পড়ুন, আগে না; অংশগুলো নিয়ে একবার খেলা হয়ে গেলে বইগুলো অনেক বেশি পরিষ্কার লাগবে।</p></div>
+</section>
+
+<section class="s" id="interview">
+  <div class="eyebrow">15.</div>
+  <h2 lang="en">Interview questions</h2>
+  <h2 lang="bn">ইন্টারভিউ প্রশ্ন</h2>
+  <p class="hint"><span lang="en">Say your answer out loud first. Then open mine.</span><span lang="bn">আগে নিজে জোরে উত্তরটা বলুন, তারপর আমারটা খুলুন।</span></p>
+  <div lang="en">
+    <details class="qa"><summary><span class="lvl">mid</span>Why would you add Redis to a backend?</summary><div><p>To answer repeated reads from memory instead of the database: menus, profiles, feeds. It's also shared by all servers, so it holds sessions, rate-limit counters, short locks, leaderboards and pub/sub. Mention the trade-off: cached data can be stale, so you need a TTL and to delete keys when data changes, and Redis is not the place for the only copy of important data.</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>What does "stateless server" mean, and why does it matter?</summary><div><p>The server keeps nothing about a user between requests. Login is in a token and shared state lives in a database or Redis. Then the load balancer can send any request anywhere, and servers can be added, removed or restarted without logging anyone out.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>A user edits their profile, but the app shows the old value. What could cause it?</summary><div><p>Most likely replication lag: the write went to the primary and the read came from a replica that hadn't caught up. Or a cache that wasn't cleared. Fixes: read your own writes from the primary for a short time, return the saved object in the write's reply, and delete the cache key on update.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>When would you shard a database, and how do you choose the key?</summary><div><p>Only when one primary can't handle the writes or the data size, after indexes, a bigger machine, caching and replicas. Choose a key that matches how data is read, so most queries hit one shard, and that spreads load evenly. Use consistent hashing so adding a shard moves only a small part of the data.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>A worker crashed after sending an email but before marking the job done. What happens?</summary><div><p>Most queues deliver at least once, so the job runs again and the email goes twice. Make jobs idempotent: record a job id or a "sent" flag with a unique rule, and check it before sending. Jobs that keep failing go to a dead-letter queue after a few tries.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>The backend was down and is coming back. What should the mobile app do?</summary><div><p>Retry with exponential backoff plus random jitter, respect Retry-After, and cap the number of tries. Otherwise every phone retries in the same second and knocks the server down again. Keep the user's work safe locally meanwhile.</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>Why look at p99 latency instead of the average?</summary><div><p>A few very slow requests barely move the average but hurt real users, and each user makes many requests per session, so most of them meet the slow tail. p95 and p99 show it; the average hides it.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>How do two users on different WebSocket servers chat in real time?</summary><div><p>The receiving server stores the message, then publishes it on a channel for the recipient (for example with Redis pub/sub). The server holding the recipient's connection is subscribed to that channel and delivers it. If the recipient is offline, a push notification goes out and the app fetches the message when it opens.</p></div></details>
+  </div>
+  <div lang="bn">
+    <details class="qa"><summary><span class="lvl">mid</span>একটা ব্যাকএন্ডে কেন Redis যোগ করবেন?</summary><div><p>বারবার আসা একই রিডগুলোর উত্তর database থেকে না দিয়ে মেমোরি থেকে দিতে: মেনু, প্রোফাইল, ফিড। এটা সব সার্ভার শেয়ার করে, তাই এখানে থাকে session, rate-limit counter, ছোট lock, লিডারবোর্ড আর pub/sub। দামটাও বলুন: cache এর ডেটা পুরনো হতে পারে, তাই TTL লাগে, ডেটা বদলালে key মুছতে হয়, আর জরুরি ডেটার একমাত্র কপি রাখার জায়গা Redis না।</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>"Stateless সার্ভার" মানে কী, আর এটা কেন জরুরি?</summary><div><p>দুই রিকোয়েস্টের মাঝে সার্ভার ইউজারের ব্যাপারে কিছুই রাখে না। লগইন থাকে token এ, আর শেয়ার করা state থাকে database বা Redis এ। তখন load balancer যেকোনো রিকোয়েস্ট যেকোনো জায়গায় পাঠাতে পারে, আর কাউকে লগআউট না করেই সার্ভার যোগ, বাদ বা রিস্টার্ট করা যায়।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>একজন ইউজার প্রোফাইল এডিট করলেন, কিন্তু অ্যাপ পুরনো মানটাই দেখাচ্ছে। কারণ কী হতে পারে?</summary><div><p>সম্ভবত replication lag: লেখাটা গেছে primary তে, আর পড়াটা এসেছে এমন এক replica থেকে, যেটা তখনো কপি পায়নি। অথবা এমন একটা cache, যেটা মোছা হয়নি। সমাধান: পরিবর্তনের পর অল্প সময় নিজের লেখা primary থেকে পড়ুন, লেখার উত্তরেই সেভ হওয়া অবজেক্ট ফেরত দিন, আর আপডেটের সময় cache key মুছুন।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>কখন database shard করবেন, আর key বাছবেন কীভাবে?</summary><div><p>শুধু তখনই, যখন index, বড় মেশিন, cache আর replica এর পরও একটা primary লেখার চাপ বা ডেটার আকার সামলাতে পারছে না। এমন key বাছুন, যা ডেটা পড়ার ধরনের সাথে মেলে, যাতে বেশিরভাগ query একটা shard এই যায়, আর চাপ সমানভাবে ছড়ায়। Consistent hashing ব্যবহার করুন, যাতে নতুন shard যোগ করলে ডেটার ছোট একটা অংশই সরাতে হয়।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>ইমেইল পাঠানোর পর, কিন্তু কাজটা শেষ বলে চিহ্নিত করার আগে, একটা worker crash করল। কী ঘটবে?</summary><div><p>বেশিরভাগ queue অন্তত একবার ডেলিভারি দেয়, তাই কাজটা আবার চলবে, আর ইমেইল যাবে দুবার। কাজগুলো idempotent বানান: একটা unique নিয়ম দিয়ে job id বা "পাঠানো হয়েছে" চিহ্ন রেখে দিন, আর পাঠানোর আগে সেটা দেখে নিন। যে কাজ বারবার ফেইল করে, কয়েকবার চেষ্টার পর তা যাবে dead-letter queue তে।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>ব্যাকএন্ড বন্ধ ছিল, এখন ফিরে আসছে। মোবাইল অ্যাপের কী করা উচিত?</summary><div><p>Exponential backoff আর এলোমেলো jitter দিয়ে retry করা, Retry-After মানা, আর চেষ্টার সংখ্যায় একটা সীমা রাখা। নইলে সব ফোন একই সেকেন্ডে retry করে সার্ভারকে আবার ফেলে দেবে। এর মধ্যে ইউজারের কাজ ফোনেই নিরাপদে রাখুন।</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>গড়ের বদলে p99 latency কেন দেখবেন?</summary><div><p>খুব ধীর অল্প কয়েকটা রিকোয়েস্ট গড়কে প্রায় নড়ায়ই না, কিন্তু আসল ইউজারকে কষ্ট দেয়। আর প্রতিটা ইউজার এক সেশনে অনেকগুলো রিকোয়েস্ট করেন, তাই বেশিরভাগই সেই ধীর লেজের দেখা পান। p95 আর p99 এটা দেখায়; গড় লুকিয়ে রাখে।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>দুই আলাদা WebSocket সার্ভারে থাকা দুজন ইউজার রিয়েল-টাইমে চ্যাট করেন কীভাবে?</summary><div><p>যে সার্ভার মেসেজটা পায়, সে আগে সেভ করে, তারপর প্রাপকের জন্য একটা চ্যানেলে publish করে (যেমন Redis pub/sub দিয়ে)। প্রাপকের কানেকশন যে সার্ভারে, সে ওই চ্যানেলে সাবস্ক্রাইব করা, তাই মেসেজটা পৌঁছে দেয়। প্রাপক অফলাইন থাকলে push notification যায়, আর অ্যাপ খুললে মেসেজটা নিয়ে আসে।</p></div></details>
+  </div>
+</section>
+
+<section class="s quiz" id="quiz">
+  <div class="eyebrow">16.</div>
+  <h2 lang="en">Quick quiz</h2>
+  <h2 lang="bn">ছোট্ট কুইজ</h2>
+  <p class="hint" data-quiz-score>0 of 8 right so far</p>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">Each of your 10 servers keeps its own in-memory cache. What goes wrong first?</span><span lang="bn">আপনার ১০টা সার্ভারের প্রত্যেকটা নিজের in-memory cache রাখে। প্রথমে কী গড়বড় হবে?</span></p>
+    <label><input type="radio"> <span lang="en">Nothing, it's the fastest setup</span><span lang="bn">কিছুই না, এটাই সবচেয়ে দ্রুত</span></label>
+    <label><input type="radio"> <span lang="en">Users see different data depending on which server answers</span><span lang="bn">কোন সার্ভার উত্তর দিল তার ওপর নির্ভর করে ইউজার ভিন্ন ভিন্ন ডেটা দেখবেন</span></label>
+    <label><input type="radio"> <span lang="en">The database gets more writes</span><span lang="bn">Database এ লেখা বেড়ে যাবে</span></label>
+    <p class="why"><span lang="en">Ten caches drift apart, and each empties on deploy. A shared cache like Redis gives every server the same answer.</span><span lang="bn">দশটা cache একে অপরের থেকে আলাদা হয়ে যায়, আর deploy করলেই প্রতিটা খালি। Redis এর মতো শেয়ার করা cache সব সার্ভারকে একই উত্তর দেয়।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">You raise a price in the database, but the app shows the old price for hours. Best fix?</span><span lang="bn">Database এ দাম বাড়ালেন, কিন্তু অ্যাপ ঘণ্টার পর ঘণ্টা পুরনো দাম দেখাচ্ছে। সবচেয়ে ভালো সমাধান?</span></p>
+    <label><input type="radio"> <span lang="en">Turn the cache off</span><span lang="bn">Cache বন্ধ করে দিন</span></label>
+    <label><input type="radio"> <span lang="en">Ask users to reinstall</span><span lang="bn">ইউজারদের রিইনস্টল করতে বলুন</span></label>
+    <label><input type="radio"> <span lang="en">Delete the cache key when the price changes, and keep a TTL as a safety net</span><span lang="bn">দাম বদলালে cache key মুছুন, আর ভরসা হিসেবে একটা TTL রাখুন</span></label>
+    <p class="why"><span lang="en">Delete on change keeps it fresh; the TTL limits the damage if a delete is ever missed.</span><span lang="bn">বদলালে মুছলে ডেটা টাটকা থাকে; কখনো মুছতে ভুল হলে TTL ক্ষতিটা সীমিত রাখে।</span></p></div>
+  <div class="q" data-answer="0"><p class="qt"><span lang="en">Users get logged out at random after you add a second server. Most likely cause?</span><span lang="bn">দ্বিতীয় সার্ভার যোগ করার পর ইউজাররা এলোমেলোভাবে লগআউট হচ্ছেন। সবচেয়ে সম্ভাব্য কারণ?</span></p>
+    <label><input type="radio"> <span lang="en">Sessions are stored in one server's memory</span><span lang="bn">Session রাখা আছে একটা সার্ভারের মেমোরিতে</span></label>
+    <label><input type="radio"> <span lang="en">The database is too slow</span><span lang="bn">Database খুব ধীর</span></label>
+    <label><input type="radio"> <span lang="en">The CDN is caching logins</span><span lang="bn">CDN লগইন cache করছে</span></label>
+    <p class="why"><span lang="en">The next request lands on the other server, which never saw the login. Make servers stateless.</span><span lang="bn">পরের রিকোয়েস্ট পড়ে অন্য সার্ভারে, যে লগইনটা কখনো দেখেইনি। সার্ভারকে stateless বানান।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">Why is consistent hashing better than hash % N when you add a shard?</span><span lang="bn">Shard যোগ করার সময় hash % N এর চেয়ে consistent hashing কেন ভালো?</span></p>
+    <label><input type="radio"> <span lang="en">It makes every query faster</span><span lang="bn">প্রতিটা query দ্রুত হয়</span></label>
+    <label><input type="radio"> <span lang="en">Only a small share of data has to move</span><span lang="bn">ডেটার ছোট একটা অংশকেই সরাতে হয়</span></label>
+    <label><input type="radio"> <span lang="en">It removes the need for replicas</span><span lang="bn">Replica এর আর দরকার পড়ে না</span></label>
+    <p class="why"><span lang="en">With % N most keys change shards; on a ring, a new shard takes only from its neighbours.</span><span lang="bn">% N এ বেশিরভাগ key এর shard বদলে যায়; বৃত্তে নতুন shard শুধু পাশেরগুলো থেকে নেয়।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">A queue promises "at least once" delivery. What must your jobs be?</span><span lang="bn">একটা queue "অন্তত একবার" ডেলিভারির কথা দেয়। আপনার কাজগুলো কেমন হওয়া চাই?</span></p>
+    <label><input type="radio"> <span lang="en">As fast as possible</span><span lang="bn">যত দ্রুত সম্ভব</span></label>
+    <label><input type="radio"> <span lang="en">Run in order</span><span lang="bn">ক্রম মেনে চলা</span></label>
+    <label><input type="radio"> <span lang="en">Safe to run twice (idempotent)</span><span lang="bn">দুবার চললেও নিরাপদ (idempotent)</span></label>
+    <p class="why"><span lang="en">A job can arrive again after a crash. Running it twice must not send two receipts or charge twice.</span><span lang="bn">Crash এর পর একটা কাজ আবার আসতে পারে। দুবার চললেও যেন দুটো রিসিট না যায় বা দুবার টাকা না কাটে।</span></p></div>
+  <div class="q" data-answer="0"><p class="qt"><span lang="en">10,000 phones failed during an outage. How should they retry?</span><span lang="bn">বন্ধের সময় ১০,০০০ ফোন ফেইল করেছে। কীভাবে retry করবে?</span></p>
+    <label><input type="radio"> <span lang="en">Exponential backoff with random jitter</span><span lang="bn">এলোমেলো jitter সহ exponential backoff</span></label>
+    <label><input type="radio"> <span lang="en">Every second until it works</span><span lang="bn">কাজ না হওয়া পর্যন্ত প্রতি সেকেন্ডে</span></label>
+    <label><input type="radio"> <span lang="en">All at exactly 5 seconds</span><span lang="bn">সবাই ঠিক ৫ সেকেন্ড পর</span></label>
+    <p class="why"><span lang="en">Growing waits plus randomness spread the phones out, so the server can recover.</span><span lang="bn">বাড়তে থাকা অপেক্ষা আর এলোমেলো ভাব ফোনগুলোকে ছড়িয়ে দেয়, তাই সার্ভার সামলে উঠতে পারে।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">Where should a 50 MB video upload go?</span><span lang="bn">৫০ MB এর একটা ভিডিও আপলোড কোথায় যাবে?</span></p>
+    <label><input type="radio"> <span lang="en">Through your API into the database</span><span lang="bn">আপনার API দিয়ে database এ</span></label>
+    <label><input type="radio"> <span lang="en">Straight from the app to object storage, with a presigned URL</span><span lang="bn">Presigned URL দিয়ে অ্যাপ থেকে সরাসরি object storage এ</span></label>
+    <label><input type="radio"> <span lang="en">Into Redis</span><span lang="bn">Redis এ</span></label>
+    <p class="why"><span lang="en">Big files skip your servers entirely; the API only hands out a short-lived permission.</span><span lang="bn">বড় ফাইল আপনার সার্ভার পুরোপুরি এড়িয়ে যায়; API শুধু অল্প সময়ের একটা অনুমতি দেয়।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">Average response time is 90 ms, but users complain the app is slow. What do you check?</span><span lang="bn">গড় উত্তরের সময় ৯০ ms, তবু ইউজাররা বলছেন অ্যাপ ধীর। কী দেখবেন?</span></p>
+    <label><input type="radio"> <span lang="en">Nothing, 90 ms is fine</span><span lang="bn">কিছু না, ৯০ ms তো ঠিকই আছে</span></label>
+    <label><input type="radio"> <span lang="en">The number of servers</span><span lang="bn">সার্ভারের সংখ্যা</span></label>
+    <label><input type="radio"> <span lang="en">p95 and p99 latency, and how many calls each screen makes</span><span lang="bn">p95 আর p99 latency, আর প্রতিটা স্ক্রিন কয়টা কল করে</span></label>
+    <p class="why"><span lang="en">The average hides the slow tail, and a screen with five calls in a row adds them all up.</span><span lang="bn">গড় ধীর লেজটা লুকিয়ে রাখে, আর পরপর পাঁচটা কল করা স্ক্রিনে সবগুলোর সময় যোগ হয়।</span></p></div>
+</section>
+
+<div class="done-box">
+  <h3 style="margin-top:0"><span lang="en">You made it to the end 🎉</span><span lang="bn">শেষ পর্যন্ত চলে এসেছেন 🎉</span></h3>
+  <p><span lang="en">You now know what every box in a backend diagram is for. Your progress is saved in this browser only.</span><span lang="bn">ব্যাকএন্ডের ডায়াগ্রামে কোন বাক্স কীসের জন্য, এখন আপনি জানেন। আপনার প্রোগ্রেস শুধু এই ব্রাউজারেই সেভ থাকে।</span></p>
+  <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
+  <button class="b like" type="button" data-like aria-pressed="false"><span class="lk-off"><span lang="en">👍 This helped</span><span lang="bn">👍 কাজে লেগেছে</span></span><span class="lk-on"><span lang="en">💚 Thank you</span><span lang="bn">💚 ধন্যবাদ</span></span></button>
+  <p style="margin-top:18px"><span lang="en">Next:</span><span lang="bn">এরপর:</span> <a href="../mobile-to-full-stack/"><span lang="en">Mobile engineer to full-stack engineer →</span><span lang="bn">মোবাইল ইঞ্জিনিয়ার থেকে ফুল-স্ট্যাক ইঞ্জিনিয়ার →</span></a></p>
+</div>
+</main>
+</div>
+
+<footer class="foot"><div class="foot-in"><span><span lang="en">Free to learn and share</span><span lang="bn">ফ্রি, শিখুন আর শেয়ার করুন</span> · <a href="../../">Hasibul Hasan</a></span><span><span lang="en">For mobile developers stepping into the backend</span><span lang="bn">যে মোবাইল ডেভেলপাররা ব্যাকএন্ডে পা রাখছেন, তাদের জন্য</span></span></div></footer>
+
+<script src="../learn.js"></script>
+<script src="../stats.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.LEARN, T = L.T, reduce = L.reduce, store = L.store;
+  var bnNum = function (n) { return L.lang() === 'bn' ? String(n).replace(/[0-9]/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : String(n); };
+  var fmt = function (n) { return bnNum(Math.round(n).toLocaleString(L.lang() === 'bn' ? 'en-IN' : 'en-US')); };
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function logTo(box, html, cls) {
+    var d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.innerHTML = html;
+    box.prepend(d);
+    while (box.children.length > 30) box.lastChild.remove();
+  }
+  function seeded(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // run a timer only while its demo is on screen
+  function whileVisible(el, start, stop) {
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) start(); else stop(); }); }).observe(el);
+  }
+
+  /* ---------- 02 growth simulator ---------- */
+  (function () {
+    var box = $('#growDemo'); if (!box) return;
+    var svg = $('[data-g-svg]', box), range = $('[data-g-range]', box), card = $('[data-g-card]', box);
+    var W = 120, H = 38;
+    var nodes = {
+      phone: [20, 125, 0, function () { return T('phones', 'ফোন'); }],
+      cdn: [160, 25, 4, function () { return 'CDN'; }],
+      lb: [160, 125, 2, function () { return 'load balancer'; }],
+      app1: [320, 125, 0, function (s) { return s === 0 ? T('app + database', 'অ্যাপ + database') : T('server', 'সার্ভার'); }],
+      app2: [320, 55, 2, function () { return T('server', 'সার্ভার'); }],
+      app3: [320, 195, 2, function () { return T('server', 'সার্ভার'); }],
+      redis: [480, 25, 3, function (s) { return s >= 5 ? 'Redis + pub/sub' : 'Redis cache'; }],
+      db: [480, 125, 1, function (s) { return s >= 5 ? T('database shards', 'database shard') : s >= 4 ? 'primary' : 'database'; }],
+      queue: [480, 225, 4, function () { return 'queue'; }],
+      storage: [630, 25, 4, function () { return T('file storage', 'ফাইল storage'); }],
+      rep1: [630, 95, 4, function () { return 'replica'; }],
+      rep2: [630, 155, 4, function () { return 'replica'; }],
+      workers: [630, 225, 4, function () { return 'workers'; }]
+    };
+    var lines = [['phone', 'app1', 0, 1], ['phone', 'lb', 2, 9], ['phone', 'cdn', 4, 9], ['cdn', 'storage', 4, 9, 'top'], ['lb', 'app1', 2, 9], ['lb', 'app2', 2, 9], ['lb', 'app3', 2, 9], ['app2', 'redis', 3, 9], ['app1', 'db', 1, 9], ['app3', 'queue', 4, 9], ['queue', 'workers', 4, 9], ['db', 'rep1', 4, 9], ['db', 'rep2', 4, 9]];
+    var ns = 'http://www.w3.org/2000/svg', html = '';
+    lines.forEach(function (l, i) {
+      var a = nodes[l[0]], b = nodes[l[1]];
+      var x1 = a[0] + W, y1 = a[1] + H / 2, x2 = b[0], y2 = b[1] + H / 2, d;
+      if (l[4] === 'top') d = 'M' + (a[0] + W) + ' ' + (a[1] + 12) + ' Q 455 -22 ' + b[0] + ' ' + (b[1] + 12);
+      else d = 'M' + x1 + ' ' + y1 + ' C ' + (x1 + (x2 - x1) / 2) + ' ' + y1 + ' ' + (x1 + (x2 - x1) / 2) + ' ' + y2 + ' ' + x2 + ' ' + y2;
+      html += '<path class="ln" data-l="' + i + '" d="' + d + '"/>';
+    });
+    Object.keys(nodes).forEach(function (k) {
+      var n = nodes[k];
+      html += '<g class="nd" data-n="' + k + '"><rect x="' + n[0] + '" y="' + n[1] + '" width="' + W + '" height="' + H + '" rx="9"/><text x="' + (n[0] + W / 2) + '" y="' + (n[1] + H / 2 + 4) + '" text-anchor="middle"></text></g>';
+    });
+    html += '<text data-region x="380" y="282" text-anchor="middle" style="fill:#F9C784"></text>';
+    svg.innerHTML = html;
+    var stages = [
+      { u: '100', ub: '১০০', rps: 1, en: ['A side project', 'Nothing hurts yet. One small server runs the app and the database together.', 'Ship it. Back up the database every day. That\'s all you need.'], bn: ['একটা সাইড প্রজেক্ট', 'এখনো কোথাও ব্যথা নেই। ছোট একটা সার্ভারেই অ্যাপ আর database একসাথে চলছে।', 'চালু করে দিন। প্রতিদিন database এর ব্যাকআপ রাখুন। এটুকুই যথেষ্ট।'] },
+      { u: '10,000', ub: '১০,০০০', rps: 30, en: ['People like it', 'The app and the database fight over the same CPU and memory. One heavy report slows every request.', 'Give the database its own machine.'], bn: ['মানুষ পছন্দ করছে', 'অ্যাপ আর database একই CPU আর মেমোরি নিয়ে টানাটানি করছে। একটা ভারী রিপোর্ট চললে সব রিকোয়েস্ট ধীর।', 'Database কে তার নিজের মেশিন দিন।'] },
+      { u: '100,000', ub: '১ লাখ', rps: 200, en: ['Dinner-time traffic', 'One server sits at 90% CPU at peak, and when it crashes the whole app is down.', 'A load balancer with 3 stateless servers. One can crash and nobody notices.'], bn: ['রাতের খাবারের ভিড়', 'ভিড়ের সময় একটা সার্ভারের CPU ৯০% এ, আর ওটা crash করলে পুরো অ্যাপ বন্ধ।', 'একটা load balancer আর ৩টা stateless সার্ভার। একটা crash করলেও কেউ টের পায় না।'], to: '#lb' },
+      { u: '500,000', ub: '৫ লাখ', rps: 1000, en: ['The database is tired', 'The database answers the same "show me the menu" question thousands of times a minute and slows down.', 'A Redis cache in front of it. Most reads never reach the database now.'], bn: ['Database ক্লান্ত', 'Database মিনিটে হাজারবার একই "মেনু দেখাও" প্রশ্নের উত্তর দিতে দিতে ধীর হয়ে যাচ্ছে।', 'সামনে একটা Redis cache। এখন বেশিরভাগ রিড database পর্যন্ত যায়ই না।'], to: '#cache' },
+      { u: '2,000,000', ub: '২০ লাখ', rps: 5000, en: ['Growing pains everywhere', 'Reads still overload one database, sending emails makes "Place order" slow, and photos eat your bandwidth.', 'Read replicas, a queue with workers for slow jobs, and file storage behind a CDN.'], bn: ['সবখানেই বেড়ে ওঠার ব্যথা', 'রিডের চাপে একটা database তবু হাঁপাচ্ছে, ইমেইল পাঠাতে গিয়ে "Place order" ধীর, আর ছবি খেয়ে ফেলছে ব্যান্ডউইথ।', 'পড়ার জন্য replica, ধীর কাজের জন্য worker সহ queue, আর CDN এর পেছনে ফাইল storage।'], to: '#db' },
+      { u: '10,000,000+', ub: '১ কোটির বেশি', rps: 50000, en: ['Big league', 'Writes alone are too much for one primary, chat needs servers to talk to each other, and far-away users wait on long trips.', 'Shard the database, use pub/sub for real-time, and run a copy in a second region.'], bn: ['বড়দের দলে', 'শুধু লেখার চাপই একটা primary এর জন্য বেশি, চ্যাটের জন্য সার্ভারগুলোর নিজেদের মধ্যে কথা বলা দরকার, আর দূরের ইউজাররা লম্বা পথের অপেক্ষায়।', 'Database shard করুন, রিয়েল-টাইমের জন্য pub/sub, আর দ্বিতীয় একটা region এ একটা কপি চালান।'], to: '#realtime' }
+    ];
+    var prev = 0;
+    function show() {
+      var s = Number(range.value);
+      Object.keys(nodes).forEach(function (k) {
+        var g = $('[data-n="' + k + '"]', svg), n = nodes[k];
+        g.classList.toggle('off', s < n[2]);
+        g.classList.toggle('new', s === n[2] && s > 0 && s > prev);
+        g.querySelector('text').textContent = n[3](s);
+      });
+      lines.forEach(function (l, i) { $('[data-l="' + i + '"]', svg).classList.toggle('off', s < l[2] || s > l[3]); });
+      $('[data-region]', svg).textContent = s >= 5 ? T('+ region 2: a full copy closer to far-away users', '+ region ২: দূরের ইউজারদের কাছে পুরো একটা কপি') : '';
+      var st = stages[s], t = L.lang() === 'bn' ? st.bn : st.en;
+      $('[data-g-users]', box).textContent = T(st.u + ' users', st.ub + ' ইউজার');
+      $('[data-g-step]', box).textContent = T('stage ' + s + ' of 5 · about ' + st.rps.toLocaleString('en-US') + ' requests/s at peak', 'ধাপ ' + bnNum(s) + '/৫ · ভিড়ে সেকেন্ডে প্রায় ' + fmt(st.rps) + ' রিকোয়েস্ট');
+      card.innerHTML = '<h4>' + esc(t[0]) + '</h4><p><span class="lbl">' + T('what hurts', 'কোথায় ব্যথা') + '</span>' + esc(t[1]) + '</p><p><span class="lbl fix">' + T('the fix', 'সমাধান') + '</span>' + esc(t[2]) + (st.to ? ' <a href="' + st.to + '">' + T('learn it →', 'শিখুন →') + '</a>' : '') + '</p>';
+      range.setAttribute('aria-valuetext', T(st.u + ' users', st.ub + ' ইউজার'));
+    }
+    range.addEventListener('input', function () { show(); prev = Number(range.value); });
+    show(); L.onLang(show);
+  })();
+
+  /* ---------- 03 latency ladder ---------- */
+  (function () {
+    var box = $('#numDemo'); if (!box) return;
+    var list = $('[data-n-list]', box), mode = 'real';
+    var rows = [
+      ['Read from memory (RAM)', 'মেমোরি (RAM) থেকে পড়া', 100, '#6EE7B7'],
+      ['Random read from an SSD', 'SSD থেকে এলোমেলো একটা রিড', 1e5, '#6EE7B7'],
+      ['Redis read, same data centre', 'Redis রিড, একই ডেটা সেন্টারে', 5e5, '#6EE7B7'],
+      ['Database query with an index', 'Index সহ database query', 2e6, '#7DD3FC'],
+      ['Phone in Dhaka → Singapore and back', 'ঢাকার ফোন → সিঙ্গাপুর, যাওয়া-আসা', 5e7, '#F9C784'],
+      ['Phone in Dhaka → US east coast and back', 'ঢাকার ফোন → আমেরিকার পূর্ব উপকূল, যাওয়া-আসা', 2.3e8, '#F9C784'],
+      ['Query with no index, 2 million rows', 'Index ছাড়া query, ২০ লাখ row', 1e9, '#F8A1A1']
+    ];
+    list.innerHTML = rows.map(function () { return '<div class="rung"><span class="nm"></span><span class="bar"><i></i></span><span class="v"></span></div>'; }).join('');
+    function real(ns) { return ns < 1e3 ? ns + ' ns' : ns < 1e6 ? (ns / 1e3) + ' µs' : ns < 1e9 ? (ns / 1e6) + ' ms' : (ns / 1e9) + ' s'; }
+    function human(ns) {
+      var s = ns / 100, v, u;
+      if (s < 60) { v = s; u = T(s === 1 ? 'second' : 'seconds', 'সেকেন্ড'); }
+      else if (s < 3600) { v = s / 60; u = T('minutes', 'মিনিট'); }
+      else if (s < 86400) { v = s / 3600; u = T('hours', 'ঘণ্টা'); }
+      else if (s < 86400 * 60) { v = s / 86400; u = T('days', 'দিন'); }
+      else { v = s / (86400 * 30); u = T('months', 'মাস'); }
+      v = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+      return bnNum(v) + ' ' + u;
+    }
+    function paint() {
+      $$('.rung', list).forEach(function (r, i) {
+        var row = rows[i];
+        r.querySelector('.nm').textContent = T(row[0], row[1]);
+        var i2 = r.querySelector('i');
+        i2.style.background = row[3];
+        i2.style.width = Math.max(3, (Math.log10(row[2]) - 2) / 7 * 100) + '%';
+        r.querySelector('.v').textContent = mode === 'real' ? bnNum(real(row[2])) : human(row[2]);
+      });
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-n-mode]'); if (!b) return;
+      mode = b.getAttribute('data-n-mode');
+      $$('[data-n-mode]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 04 load balancer ---------- */
+  (function () {
+    var box = $('#lbDemo'); if (!box) return;
+    var srvBox = $('[data-lb-srvs]', box), log = $('[data-lb-log]', box);
+    var srv = [1, 2, 3].map(function (n) { return { n: n, load: 0, count: 0, down: false, healthy: true }; });
+    var users = [['Asha', 'আশা'], ['Rafi', 'রাফি'], ['Nila', 'নীলা'], ['Tanim', 'তানিম'], ['Mitu', 'মিতু']];
+    var alg = 'rr', rr = 0, sticky = false, sessions = {}, served = 0, failed = 0, out = 0, timer = null, rnd = seeded(7);
+    srvBox.innerHTML = srv.map(function (s) { return '<div class="srv" data-s="' + s.n + '"><b></b><div class="load"><i></i></div><span></span></div>'; }).join('');
+    function paint() {
+      srv.forEach(function (s) {
+        var el = $('[data-s="' + s.n + '"]', srvBox);
+        el.classList.toggle('down', s.down);
+        el.classList.toggle('busy', s.load > 5);
+        el.querySelector('b').textContent = T('server ', 'সার্ভার ') + bnNum(s.n);
+        el.querySelector('i').style.width = Math.min(100, s.load / 8 * 100) + '%';
+        el.querySelector('span').textContent = s.down ? T(s.healthy ? 'crashed' : 'crashed · removed', s.healthy ? 'crash করেছে' : 'crash · বাদ দেওয়া হয়েছে') : T(s.count + ' served', bnNum(s.count) + 'টা সামলেছে');
+      });
+      $('[data-lb-stats]', box).textContent = T('ok ' + served + ' · failed ' + failed + ' · logged out ' + out, 'ঠিক ' + bnNum(served) + ' · ফেইল ' + bnNum(failed) + ' · লগআউট ' + bnNum(out));
+    }
+    function tick() { srv.forEach(function (s) { s.load = Math.max(0, s.load - 1); }); paint(); }
+    function start() { if (!timer) timer = setInterval(tick, 400); }
+    function pick() {
+      var ok = srv.filter(function (s) { return s.healthy; });
+      if (!ok.length) return null;
+      if (alg === 'least') return ok.slice().sort(function (a, b) { return a.load - b.load || a.n - b.n; })[0];
+      var s; do { s = srv[rr++ % 3]; } while (!s.healthy);
+      return s;
+    }
+    function send() {
+      start();
+      var u = users[Math.floor(rnd() * users.length)], name = T(u[0], u[1]), s = pick();
+      if (!s) { failed++; logTo(log, T('No healthy server left. 503.', 'সুস্থ কোনো সার্ভার নেই। 503।'), 'r'); paint(); return; }
+      if (s.down) {
+        s.healthy = false; failed++;
+        logTo(log, T(name + ' → server ' + s.n + ' · 502 error. Its health check fails, so the load balancer stops sending to it.', name + ' → সার্ভার ' + bnNum(s.n) + ' · 502 এরর। Health check ফেইল, তাই load balancer আর ওখানে পাঠাচ্ছে না।'), 'r');
+        paint(); return;
+      }
+      var slow = rnd() < 0.2;
+      s.load += slow ? 5 : 1; s.count++; served++;
+      var el = $('[data-s="' + s.n + '"]', srvBox); el.classList.add('hit'); setTimeout(function () { el.classList.remove('hit'); }, 250);
+      if (sticky) {
+        var had = sessions[u[0]];
+        if (had && had !== s.n) {
+          out++;
+          logTo(log, T(name + ' logged in on server ' + had + ', landed on server ' + s.n + ' · "Please log in again"', name + ' লগইন করেছিলেন সার্ভার ' + bnNum(had) + ' এ, গিয়ে পড়লেন সার্ভার ' + bnNum(s.n) + ' এ · "আবার লগইন করুন"'), 'r');
+        } else logTo(log, T(name + ' → server ' + s.n + (had ? ' · still logged in' : ' · logs in, session saved on server ' + s.n), name + ' → সার্ভার ' + bnNum(s.n) + (had ? ' · এখনো লগইন করা' : ' · লগইন, session সেভ হলো সার্ভার ' + bnNum(s.n) + ' এ')), had ? 'g' : 'bl');
+        sessions[u[0]] = s.n;
+      } else logTo(log, T(name + ' → server ' + s.n + ' · 200 OK' + (slow ? ' (a slow request)' : ''), name + ' → সার্ভার ' + bnNum(s.n) + ' · 200 OK' + (slow ? ' (একটা ধীর রিকোয়েস্ট)' : '')), slow ? 'y' : 'g');
+      paint();
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var k = b.getAttribute('data-lb'), a = b.getAttribute('data-lb-alg');
+      if (a) { alg = a; $$('[data-lb-alg]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); logTo(log, T(a === 'rr' ? 'Round robin: servers take turns, however busy they are.' : 'Least busy: each request goes to the server with the least work right now.', a === 'rr' ? 'পালা করে: যত ব্যস্তই হোক, সার্ভারগুলো পালাক্রমে পায়।' : 'যে কম ব্যস্ত: প্রতিটা রিকোয়েস্ট যায় এই মুহূর্তে যার কাজ সবচেয়ে কম তার কাছে।'), 'bl'); }
+      if (k === 'one') send();
+      if (k === 'many') { for (var i = 0; i < 20; i++) setTimeout(send, reduce ? 0 : i * 120); }
+      if (k === 'kill') {
+        var s2 = srv[1]; s2.down = !s2.down;
+        if (!s2.down) { s2.healthy = true; logTo(log, T('Server 2 is back and passes its health check. Traffic returns.', '২ নম্বর সার্ভার ফিরে এসেছে, health check পাস। ট্রাফিক আবার যাচ্ছে।'), 'g'); }
+        else logTo(log, T('Server 2 crashed. The load balancer doesn\'t know yet.', '২ নম্বর সার্ভার crash করেছে। Load balancer এখনো জানে না।'), 'y');
+        b.setAttribute('aria-pressed', s2.down ? 'true' : 'false');
+      }
+      if (k === 'sticky') { sticky = !sticky; sessions = {}; b.setAttribute('aria-pressed', sticky ? 'true' : 'false'); logTo(log, T(sticky ? 'Now each server keeps logins in its own memory.' : 'Logins now travel in a token. Any server can check it.', sticky ? 'এখন প্রতিটা সার্ভার লগইন রাখছে নিজের মেমোরিতে।' : 'এখন লগইন যায় token এ। যেকোনো সার্ভার সেটা যাচাই করতে পারে।'), 'bl'); }
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 05 cache-aside ---------- */
+  (function () {
+    var box = $('#cacheDemo'); if (!box) return;
+    var items = [['biryani', 'বিরিয়ানি', 250], ['latte', 'লাটে', 220], ['fuchka', 'ফুচকা', 80]];
+    var db = items.map(function (i) { return i[2]; }), redis = {}, ttl = 10, inval = false;
+    var reads = 0, hits = 0, totalMs = 0, stale = 0, timer = null, rnd = seeded(11);
+    var log = $('[data-c-log]', box);
+    var tk = function (n) { return '৳' + fmt(n); };
+    function nm(i) { return T(items[i][0], items[i][1]); }
+    function paint() {
+      var now = Date.now();
+      $('[data-c-redis]', box).innerHTML = Object.keys(redis).map(function (k) {
+        var e = redis[k], i = Number(k.split(':')[1]), left = e.exp ? Math.max(0, Math.ceil((e.exp - now) / 1000)) : 0;
+        return '<div><span>' + k + '</span><span class="' + (e.v !== db[i] ? 'stale' : '') + '">' + tk(e.v) + '</span><span class="ttl">' + (e.exp ? bnNum(left) + T('s', ' সে.') : '∞') + '</span></div>';
+      }).join('') || '<div><span class="hint">' + T('empty', 'খালি') + '</span></div>';
+      $('[data-c-db]', box).innerHTML = db.map(function (p, i) { return '<div><span>item:' + i + ' · ' + esc(nm(i)) + '</span><span>' + tk(p) + '</span></div>'; }).join('');
+      $('[data-c-stats]', box).textContent = reads ? T('hit rate ' + Math.round(hits / reads * 100) + '% · avg ' + Math.round(totalMs / reads) + ' ms · stale ' + stale, 'hit rate ' + bnNum(Math.round(hits / reads * 100)) + '% · গড় ' + bnNum(Math.round(totalMs / reads)) + ' ms · পুরনো ' + bnNum(stale)) : '';
+    }
+    function tick() {
+      var now = Date.now();
+      Object.keys(redis).forEach(function (k) { if (redis[k].exp && redis[k].exp <= now) { delete redis[k]; logTo(log, T(k + ' expired, Redis deleted it by itself', k + ' এর মেয়াদ শেষ, Redis নিজেই মুছে দিল'), 'bl'); } });
+      paint();
+    }
+    function start() { if (!timer) timer = setInterval(tick, 500); }
+    function read(i) {
+      start(); reads++;
+      var k = 'item:' + i, e = redis[k];
+      if (e) {
+        hits++; totalMs += 1;
+        if (e.v !== db[i]) { stale++; logTo(log, T('HIT ' + k + ' → ' + tk(e.v) + ' in 1 ms · but the database says ' + tk(db[i]) + '. Stale!', 'HIT ' + k + ' → ' + tk(e.v) + ', ১ ms এ · কিন্তু database বলছে ' + tk(db[i]) + '। পুরনো!'), 'r'); }
+        else logTo(log, T('HIT ' + k + ' → ' + tk(e.v) + ' in 1 ms. The database never heard about it.', 'HIT ' + k + ' → ' + tk(e.v) + ', ১ ms এ। Database টেরও পেল না।'), 'g');
+      } else {
+        totalMs += 25;
+        redis[k] = { v: db[i], exp: ttl ? Date.now() + ttl * 1000 : 0 };
+        logTo(log, T('MISS ' + k + ' → database, 25 ms → copy saved in Redis' + (ttl ? ' for ' + ttl + ' s' : ' forever'), 'MISS ' + k + ' → database, ২৫ ms → কপি রাখা হলো Redis এ' + (ttl ? ' ' + bnNum(ttl) + ' সেকেন্ডের জন্য' : ' চিরকালের জন্য')), 'y');
+      }
+      paint();
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var c = b.getAttribute('data-c'), t = b.getAttribute('data-c-ttl');
+      if (t != null) { ttl = Number(t); $$('[data-c-ttl]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }
+      if (c === 'read') read(Number(b.getAttribute('data-item')));
+      if (c === 'burst') { for (var i = 0; i < 10; i++) read(Math.floor(rnd() * 3)); }
+      if (c === 'price') {
+        db[1] += 20;
+        if (inval && redis['item:1']) { delete redis['item:1']; logTo(log, T('Latte is now ' + tk(db[1]) + ' in the database, and key item:1 was deleted. The next read gets the new price.', 'Database এ লাটে এখন ' + tk(db[1]) + ', আর item:1 key মুছে দেওয়া হলো। পরের রিডেই নতুন দাম।'), 'g'); }
+        else logTo(log, T('Latte is now ' + tk(db[1]) + ' in the database. Redis wasn\'t told.', 'Database এ লাটে এখন ' + tk(db[1]) + '। Redis কে জানানো হয়নি।'), 'y');
+      }
+      if (c === 'inval') { inval = !inval; b.setAttribute('aria-pressed', inval ? 'true' : 'false'); }
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* stampede */
+  (function () {
+    var box = $('#herdDemo'); if (!box) return;
+    var lock = false, meter = $('[data-h-meter]', box), out = $('[data-h-out]', box), ran = false;
+    function paint() {
+      if (!ran) { out.textContent = T('Press the button to let the key expire.', 'Key এর মেয়াদ ফুরাতে দিতে বাটনটা চাপুন।'); return; }
+      out.textContent = lock ? T('1 query. The other 499 waited about 25 ms and got the fresh menu. Calm.', '১টা query। বাকি ৪৯৯টা প্রায় ২৫ ms অপেক্ষা করে নতুন মেনু পেয়ে গেল। সব শান্ত।') : T('500 identical queries at the same moment. CPU at 100%, requests start timing out.', 'একই মুহূর্তে ৫০০টা হুবহু একই query। CPU ১০০%, রিকোয়েস্ট টাইমআউট হতে শুরু করেছে।');
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.getAttribute('data-h') === 'lock') { lock = !lock; b.setAttribute('aria-pressed', lock ? 'true' : 'false'); ran = false; meter.querySelector('i').style.width = '0'; paint(); return; }
+      ran = true;
+      var i = meter.querySelector('i'); i.style.width = '0'; meter.classList.toggle('ok', lock);
+      setTimeout(function () { i.style.width = lock ? '1.5%' : '100%'; }, 30);
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 06 sharding ---------- */
+  (function () {
+    var box = $('#shardDemo'); if (!box) return;
+    function h(s) { var x = 0x811c9dc5; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193); } x ^= x >>> 16; x = Math.imul(x, 0x45d9f3b); x ^= x >>> 16; return x >>> 0; }
+    var keys = []; for (var i = 1; i <= 1000; i++) keys.push(h('user:' + i));
+    var method = 'mod', n = 4, moved = null, fresh = -1;
+    function ringOf(count) {
+      var r = [];
+      for (var s = 0; s < count; s++) for (var v = 0; v < 40; v++) r.push([h('shard-' + s + '#' + v), s]);
+      return r.sort(function (a, b) { return a[0] - b[0]; });
+    }
+    function assign(count) {
+      if (method === 'mod') return keys.map(function (k) { return k % count; });
+      var r = ringOf(count);
+      return keys.map(function (k) { var lo = 0, hi = r.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (r[mid][0] < k) lo = mid + 1; else hi = mid; } return r[lo % r.length][1]; });
+    }
+    var cur = assign(n);
+    function paint() {
+      var counts = []; for (var s = 0; s < n; s++) counts.push(0);
+      cur.forEach(function (s) { counts[s]++; });
+      var max = Math.max.apply(null, counts.concat([400]));
+      $('[data-sh-bars]', box).innerHTML = counts.map(function (c, s) { return '<div class="' + (s === fresh ? 'fresh' : '') + '"><span>' + bnNum(c) + '</span><i style="height:' + (c / max * 100) + '%"></i></div>'; }).join('');
+      $('[data-sh-names]', box).innerHTML = counts.map(function (c, s) { return '<span>' + T('shard ', 'shard ') + bnNum(s + 1) + '</span>'; }).join('');
+      var m = $('[data-sh-moved]', box), note = $('[data-sh-note]', box);
+      if (moved == null) { m.textContent = T(n + ' shards', bnNum(n) + 'টা shard'); note.textContent = T('Press "Add a shard" and watch how many users have to move.', '"একটা shard যোগ করুন" চাপুন, আর দেখুন কতজন ইউজারকে জায়গা বদলাতে হয়।'); }
+      else {
+        var pct = Math.round(moved / 10);
+        m.textContent = T('moved: ' + moved + ' of 1,000 (' + pct + '%)', 'সরাতে হলো: ১,০০০ এর মধ্যে ' + bnNum(moved) + ' (' + bnNum(pct) + '%)');
+        note.textContent = method === 'mod' ? T('Almost everyone moved, because changing N changes the answer of % N for most ids.', 'প্রায় সবাইকে সরাতে হলো, কারণ N বদলালে বেশিরভাগ id এর % N এর উত্তরই বদলে যায়।') : T('Only users next to the new shard on the ring moved. The rest stayed put.', 'শুধু বৃত্তে নতুন shard এর পাশের ইউজাররাই সরল। বাকিরা যেখানে ছিল সেখানেই।');
+      }
+      $('[data-sh="add"]', box).disabled = n >= 8;
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var m = b.getAttribute('data-sh-m'), k = b.getAttribute('data-sh');
+      if (m) { method = m; $$('[data-sh-m]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); n = 4; moved = null; fresh = -1; cur = assign(n); }
+      if (k === 'add' && n < 8) { var next = assign(n + 1); moved = next.filter(function (s, i) { return s !== cur[i]; }).length; n++; fresh = n - 1; cur = next; }
+      if (k === 'reset') { n = 4; moved = null; fresh = -1; cur = assign(n); }
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 07 queue and workers ---------- */
+  (function () {
+    var box = $('#queueDemo'); if (!box) return;
+    var rateIn = $('[data-q-rate]', box), wIn = $('[data-q-workers]', box);
+    var q = [], delayed = [], dlq = [], workers = [], nextId = 1, acc = 0, done = 0, dup = 0, idem = false, timer = null, now = 0, sent = {};
+    function job(extra) { var j = { id: nextId++, at: now, tries: 0 }; for (var k in extra || {}) j[k] = extra[k]; return j; }
+    function syncWorkers() { var w = Number(wIn.value); while (workers.length < w) workers.push(null); while (workers.length > w) { var j = workers.pop(); if (j) q.unshift(j); } }
+    function tick() {
+      now += 0.2;
+      acc += Number(rateIn.value) * 0.2;
+      while (acc >= 1) { acc--; if (q.length < 3000) q.push(job()); }
+      delayed = delayed.filter(function (d) { if (d.ready <= now) { q.push(d.j); return false; } return true; });
+      workers.forEach(function (j, i) {
+        if (!j) { var n = q.shift(); if (n) { n.left = 4; workers[i] = n; } return; }
+        j.left--;
+        if (j.left > 0) return;
+        workers[i] = null;
+        if (j.poison) {
+          j.tries++;
+          if (j.tries >= 3) dlq.push(j);
+          else { j.retry = true; delayed.push({ j: j, ready: now + j.tries * 1.5 }); }
+          return;
+        }
+        if (j.sent) { if (idem) j.skipped = true; else dup++; }
+        sent[j.id] = 1; done++;
+      });
+      paint();
+    }
+    function start() { if (!timer) timer = setInterval(tick, 200); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    function chip(j) { return '<span class="' + (j.poison ? (j.tries >= 3 ? 'dead' : 'retry') : j.sent ? 'retry' : '') + '">#' + j.id + '</span>'; }
+    function paint() {
+      var shown = q.slice(0, 28).map(chip).join('');
+      if (q.length > 28) shown += '<span>+' + bnNum(q.length - 28) + '</span>';
+      $('[data-q-chips]', box).innerHTML = shown;
+      $('[data-q-len]', box).textContent = T(q.length + ' waiting', bnNum(q.length) + 'টা অপেক্ষায়');
+      $('[data-q-wk]', box).innerHTML = workers.map(function (j, i) { return '<div class="' + (j ? 'on' : '') + '">W' + bnNum(i + 1) + '<br>' + (j ? '#' + j.id : T('idle', 'খালি')) + '</div>'; }).join('');
+      $('[data-q-dlq]', box).innerHTML = dlq.map(chip).join('') || '<span class="hint" style="background:none">' + T('empty', 'খালি') + '</span>';
+      var oldest = q.length ? Math.max(0, now - q[0].at) : 0;
+      $('[data-q-stats]', box).textContent = T('sent ' + done + ' · oldest wait ' + oldest.toFixed(1) + ' s · duplicate emails ' + dup, 'পাঠানো ' + bnNum(done) + ' · সবচেয়ে পুরনোটা ' + bnNum(oldest.toFixed(1)) + ' সে. অপেক্ষায় · ডুপ্লিকেট ইমেইল ' + bnNum(dup));
+      $('[data-q-rv]', box).textContent = bnNum(rateIn.value);
+      $('[data-q-wv]', box).textContent = bnNum(wIn.value);
+    }
+    rateIn.addEventListener('input', paint);
+    wIn.addEventListener('input', function () { syncWorkers(); paint(); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var k = b.getAttribute('data-q');
+      if (k === 'crash') {
+        var i = workers.findIndex(function (j) { return j && !j.poison; });
+        if (i < 0) { var n = job(); n.sent = true; q.unshift(n); }
+        else { var j = workers[i]; workers[i] = null; j.sent = true; q.unshift(j); }
+      }
+      if (k === 'poison') q.push(job({ poison: true }));
+      if (k === 'idem') { idem = !idem; b.setAttribute('aria-pressed', idem ? 'true' : 'false'); }
+      paint();
+    });
+    syncWorkers(); paint(); L.onLang(paint);
+    whileVisible(box, start, stop);
+  })();
+
+  /* ---------- 08 CDN ---------- */
+  (function () {
+    var box = $('#cdnDemo'); if (!box) return;
+    var mode = 'off', edgeHas = false, run = 0;
+    var cap = $('[data-cdn-cap]', box), timeEl = $('[data-cdn-t]', box), last = null;
+    var w = [$('[data-cdn-w="0"]', box), $('[data-cdn-w="1"]', box)], a = $$('[data-cdn-a]', box);
+    function glow(i) { a.forEach(function (x, k) { x.classList.toggle('glow', k === i); }); }
+    function hop(wire, dir, label, ms) {
+      wire.innerHTML = '';
+      var p = document.createElement('span'); p.className = 'pkt ' + dir; p.textContent = label;
+      p.style.animationDuration = (reduce ? 0.01 : Math.max(0.3, ms / 250)) + 's';
+      wire.appendChild(p);
+      return reduce ? 20 : Math.max(300, ms / 250 * 1000);
+    }
+    function seq(steps, end) {
+      var i = 0, me = ++run;
+      w.forEach(function (x) { x.innerHTML = ''; });
+      (function next() { if (me !== run) return; if (i >= steps.length) { end(); return; } var s = steps[i++]; glow(s[3]); setTimeout(next, hop(w[s[0]], s[1], s[2], s[4]) + 80); })();
+    }
+    function msg() {
+      if (!last) { cap.textContent = T('Pick a mode and load the photo.', 'একটা মোড বেছে ছবিটা লোড করুন।'); timeEl.textContent = ''; return; }
+      var t = { off: [T('No CDN: every visitor crosses the world. About 230 ms round trip, every time, and your storage pays for every download.', 'CDN ছাড়া: প্রতিটা ভিজিটরকে পৃথিবী ঘুরে আসতে হয়। প্রতিবার যাওয়া-আসায় প্রায় ২৩০ ms, আর প্রতিটা ডাউনলোডের খরচ আপনার storage এর।'), 230], cold: [T('Cold miss: the edge didn\'t have it, so it fetched from the US once (about 50 + 190 ms) and kept a copy.', 'Cold miss: edge এর কাছে ছিল না, তাই একবার আমেরিকা থেকে আনল (প্রায় ৫০ + ১৯০ ms) আর একটা কপি রেখে দিল।'), 240], hit: [T('Hit: served from Singapore in about 50 ms. Your storage in the US did nothing at all.', 'Hit: সিঙ্গাপুর থেকেই প্রায় ৫০ ms এ চলে এল। আমেরিকার storage কে কিছুই করতে হলো না।'), 50] }[last];
+      cap.textContent = t[0]; timeEl.textContent = '≈ ' + bnNum(t[1]) + ' ms';
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var m = b.getAttribute('data-cdn-m');
+      if (m) { run++; mode = m; edgeHas = false; last = null; $$('[data-cdn-m]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); w.forEach(function (x) { x.innerHTML = ''; }); glow(-1); msg(); return; }
+      if (b.getAttribute('data-cdn') !== 'go') return;
+      var steps, kind;
+      if (mode === 'off') { kind = 'off'; steps = [[0, 'r', 'GET photo', 0, 115], [1, 'r', 'GET photo', 1, 115], [1, 'l', 'photo', 2, 115], [0, 'l', 'photo', 1, 115]]; }
+      else if (!edgeHas) { kind = 'cold'; steps = [[0, 'r', 'GET photo', 0, 25], [1, 'r', 'miss →', 1, 95], [1, 'l', 'photo', 2, 95], [0, 'l', 'photo', 1, 25]]; edgeHas = true; }
+      else { kind = 'hit'; steps = [[0, 'r', 'GET photo', 0, 25], [0, 'l', 'photo ✓', 1, 25]]; }
+      last = null; msg(); cap.textContent = T('Loading…', 'লোড হচ্ছে…');
+      seq(steps, function () { glow(0); last = kind; msg(); });
+    });
+    msg(); L.onLang(msg);
+  })();
+
+  /* ---------- 10 token bucket ---------- */
+  (function () {
+    var box = $('#bucketDemo'); if (!box) return;
+    var cap = 5, tokens = 5, ok = 0, no = 0, timer = null, log = $('[data-tb-log]', box);
+    function paint() {
+      $('[data-tb-tokens]', box).innerHTML = Array.apply(null, Array(cap)).map(function (x, i) { return '<span class="tk' + (i < tokens ? ' on' : '') + '"></span>'; }).join('');
+      $('[data-tb-stats]', box).textContent = T('200 OK: ' + ok + ' · 429: ' + no, '200 OK: ' + bnNum(ok) + ' · 429: ' + bnNum(no));
+    }
+    function start() { if (!timer) timer = setInterval(function () { if (tokens < cap) { tokens++; paint(); } }, 1000); }
+    function send() {
+      start();
+      if (tokens >= 1) { tokens--; ok++; logTo(log, T('200 OK · tokens left: ' + tokens, '200 OK · token বাকি: ' + bnNum(tokens)), 'g'); }
+      else { no++; logTo(log, T('429 Too Many Requests · Retry-After: 1', '429 Too Many Requests · Retry-After: ১'), 'r'); }
+      paint();
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tb]'); if (!b) return;
+      if (b.getAttribute('data-tb') === 'one') send();
+      else for (var i = 0; i < 10; i++) setTimeout(send, reduce ? 0 : i * 80);
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* retry storm */
+  (function () {
+    var box = $('#stormDemo'); if (!box) return;
+    var N = 10000, CAP = 1000, BREAK = 2500, SEC = 40, TOP = 6000, mode = 'now';
+    function sim(m) {
+      var rnd = seeded(42), next = new Array(N), tries = new Array(N), out = [], left = N, doneAt = -1;
+      for (var i = 0; i < N; i++) { tries[i] = 1; next[i] = m === 'jitter' ? Math.floor(rnd() * 5) : 0; }
+      for (var t = 0; t < SEC; t++) {
+        var arr = [];
+        for (var k = 0; k < N; k++) if (next[k] === t) arr.push(k);
+        var served = arr.length > BREAK ? 0 : Math.min(CAP, arr.length);
+        for (var j = arr.length - 1; j > 0; j--) { var r = Math.floor(rnd() * (j + 1)), tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp; }
+        arr.forEach(function (c, idx) {
+          if (idx < served) { next[c] = -1; left--; return; }
+          tries[c]++;
+          next[c] = m === 'now' ? t + 1 : m === 'fixed' ? t + 5 : t + 1 + Math.floor(rnd() * Math.min(16, Math.pow(2, tries[c])));
+        });
+        out.push(arr.length);
+        if (left === 0 && doneAt < 0) doneAt = t;
+      }
+      return { bars: out, left: left, doneAt: doneAt };
+    }
+    var cache = {};
+    function paint() {
+      var r = cache[mode] || (cache[mode] = sim(mode));
+      var ch = $('[data-rs-chart]', box);
+      ch.innerHTML = r.bars.map(function (v) { return '<i class="' + (v > BREAK ? 'over' : '') + '" style="height:' + Math.min(100, v / TOP * 100) + '%"></i>'; }).join('') +
+        '<div class="cap" style="bottom:' + (CAP / TOP * 100) + '%"><span>' + T('server can take 1,000/s', 'সার্ভার নিতে পারে সেকেন্ডে ১,০০০') + '</span></div>';
+      $('[data-rs-out]', box).textContent = r.left === 0
+        ? T('Everyone got through by second ' + (r.doneAt + 1) + '. The first seconds were still too busy, but each phone waited longer, and at a random moment, so the waves shrank instead of repeating.', bnNum(r.doneAt + 1) + ' নম্বর সেকেন্ডের মধ্যে সবাই ঢুকে গেছে। প্রথম কয়েক সেকেন্ড তখনো ভিড় বেশি ছিল, কিন্তু প্রতিটা ফোন আরেকটু বেশি, আর এলোমেলো সময় অপেক্ষা করেছে, তাই ঢেউগুলো বারবার ফিরে না এসে ছোট হতে হতে মিলিয়ে গেছে।')
+        : T('After 40 seconds, ' + r.left.toLocaleString('en-US') + ' phones are still failing. Each wave knocks the server down again.', '৪০ সেকেন্ড পরেও ' + fmt(r.left) + 'টা ফোন ফেইল করছে। প্রতিটা ঢেউ সার্ভারকে আবার ফেলে দিচ্ছে।');
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rs]'); if (!b) return;
+      mode = b.getAttribute('data-rs');
+      $$('[data-rs]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 11 circuit breaker ---------- */
+  (function () {
+    var box = $('#cbDemo'); if (!box) return;
+    var state = 'closed', fails = 0, openedAt = 0, down = false, timer = null, log = $('[data-cb-log]', box), COOL = 5000;
+    function left() { return Math.max(0, Math.ceil((COOL - (Date.now() - openedAt)) / 1000)); }
+    function paint() {
+      if (state === 'open' && left() === 0) state = 'half';
+      var el = $('[data-cb-state]', box);
+      el.className = 'brk' + (state === 'open' ? ' open' : state === 'half' ? ' half' : '');
+      el.textContent = state === 'closed' ? T('closed · calls go through', 'closed · কল যাচ্ছে') : state === 'open' ? T('open · failing fast (' + left() + ' s)', 'open · দ্রুত ফেইল (' + bnNum(left()) + ' সে.)') : T('half-open · one trial call', 'half-open · একটা পরীক্ষামূলক কল');
+    }
+    function start() { if (!timer) timer = setInterval(paint, 500); }
+    function call() {
+      start(); paint();
+      if (state === 'open') { logTo(log, T('Breaker open: failed in 0 ms without calling. "Payments are slow, your order is saved."', 'Breaker open: না ডেকেই ০ ms এ ফেইল। "পেমেন্ট ধীর চলছে, আপনার অর্ডার সেভ আছে।"'), 'y'); return; }
+      if (down) {
+        if (state === 'half') { state = 'open'; openedAt = Date.now(); logTo(log, T('Trial call timed out after 10 s. Still down, so the breaker opens again.', 'পরীক্ষামূলক কল ১০ সেকেন্ড পর টাইমআউট। এখনো বন্ধ, তাই breaker আবার open।'), 'r'); }
+        else {
+          fails++;
+          logTo(log, T('Waited 10 s… timeout. Failures in a row: ' + fails, '১০ সেকেন্ড অপেক্ষা… টাইমআউট। পরপর ফেইল: ' + bnNum(fails)), 'r');
+          if (fails >= 3) { state = 'open'; openedAt = Date.now(); logTo(log, T('3 failures in a row: the breaker opens. No more calls for 5 s.', 'পরপর ৩টা ফেইল: breaker open হলো। ৫ সেকেন্ড আর কোনো কল না।'), 'bl'); }
+        }
+      } else {
+        if (state === 'half') logTo(log, T('Trial call worked. The breaker closes, traffic flows again.', 'পরীক্ষামূলক কল কাজ করেছে। Breaker closed, আবার ট্রাফিক যাচ্ছে।'), 'g');
+        else logTo(log, T('Charged ✓ in 300 ms', 'পেমেন্ট হয়েছে ✓, ৩০০ ms এ'), 'g');
+        state = 'closed'; fails = 0;
+      }
+      paint();
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cb]'); if (!b) return;
+      if (b.getAttribute('data-cb') === 'call') call();
+      else { down = !down; b.setAttribute('aria-pressed', down ? 'true' : 'false'); logTo(log, T(down ? 'The payment company went down.' : 'The payment company is back up.', down ? 'পেমেন্ট কোম্পানি বন্ধ হয়ে গেল।' : 'পেমেন্ট কোম্পানি আবার চালু।'), 'bl'); }
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 12 percentiles ---------- */
+  (function () {
+    var box = $('#pctDemo'); if (!box) return;
+    var range = $('[data-p-range]', box);
+    var LO = Math.log(30), HI = Math.log(4000), BINS = 24;
+    function paint() {
+      var share = Number(range.value) / 100, rnd = seeded(5), v = [];
+      for (var i = 0; i < 1000; i++) {
+        if (rnd() < share) v.push(1500 + rnd() * 1500);
+        else v.push(Math.exp(Math.log(80) + (rnd() + rnd() + rnd() - 1.5) * 0.35));
+      }
+      var sorted = v.slice().sort(function (a, b) { return a - b; });
+      var pc = function (p) { return Math.round(sorted[Math.min(999, Math.ceil(p * 1000) - 1)]); };
+      var avg = Math.round(v.reduce(function (a, b) { return a + b; }, 0) / 1000);
+      var bins = []; for (var b = 0; b < BINS; b++) bins.push(0);
+      v.forEach(function (x) { var k = Math.floor((Math.log(x) - LO) / (HI - LO) * BINS); bins[Math.max(0, Math.min(BINS - 1, k))]++; });
+      var max = Math.max.apply(null, bins);
+      $('[data-p-hist]', box).innerHTML = bins.map(function (c, k) { var ms = Math.exp(LO + (k + 0.5) / BINS * (HI - LO)); return '<i class="' + (ms > 1000 ? 'slow' : '') + '" style="height:' + (c ? Math.sqrt(c / max) * 100 : 0) + '%"></i>'; }).join('');
+      var st = [['average', 'গড়', avg, ''], ['p50', 'p50', pc(0.5), 'good'], ['p95', 'p95', pc(0.95), pc(0.95) > 1000 ? 'bad' : ''], ['p99', 'p99', pc(0.99), pc(0.99) > 1000 ? 'bad' : '']];
+      $('[data-p-stats]', box).innerHTML = st.map(function (s) { return '<div class="stat ' + s[3] + '"><b>' + fmt(s[2]) + ' ms</b>' + T(s[0], s[1]) + '</div>'; }).join('');
+      $('[data-p-v]', box).textContent = bnNum(range.value) + '%';
+      var chance = Math.round((1 - Math.pow(1 - share, 20)) * 100);
+      $('[data-p-note]', box).textContent = share === 0
+        ? T('Everything is fast, so the average and p99 agree. Now drag the slider a little.', 'সবই দ্রুত, তাই গড় আর p99 একমত। এবার স্লাইডারটা একটু টানুন।')
+        : T('The average says ' + avg + ' ms, which looks fine. But a user who opens 20 screens has a ' + chance + '% chance of waiting over 1.5 seconds at least once.', 'গড় বলছে ' + fmt(avg) + ' ms, দেখতে ঠিকঠাক। কিন্তু যে ইউজার ২০টা স্ক্রিন খোলেন, তার অন্তত একবার দেড় সেকেন্ডের বেশি অপেক্ষা করার সম্ভাবনা ' + bnNum(chance) + '%।');
+    }
+    range.addEventListener('input', paint);
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 13 back-of-the-envelope ---------- */
+  (function () {
+    var box = $('#calcDemo'); if (!box) return;
+    var DAU = [1000, 10000, 50000, 100000, 1000000, 10000000, 50000000];
+    function val(k) { return Number($('[data-k="' + k + '"]', box).value); }
+    function size(mb) { return mb >= 1e6 ? bnNum((mb / 1e6).toFixed(1)) + ' TB' : mb >= 1000 ? bnNum(Math.round(mb / 1000)) + ' GB' : bnNum(Math.round(mb)) + ' MB'; }
+    function paint() {
+      var dau = DAU[val('dau')], rpu = val('rpu'), peak = val('peak'), pho = val('pho');
+      var avg = dau * rpu / 86400, top = avg * peak, servers = Math.max(2, Math.ceil(top / 500)), photosYear = dau * pho * 365 * 0.5;
+      $('[data-k-v="dau"]', box).textContent = fmt(dau);
+      $('[data-k-v="rpu"]', box).textContent = bnNum(rpu);
+      $('[data-k-v="peak"]', box).textContent = bnNum(peak) + '×';
+      $('[data-k-v="pho"]', box).textContent = bnNum(pho.toFixed(1));
+      var out = [[T('requests/s, average', 'রিকোয়েস্ট/সে., গড়'), fmt(Math.max(1, avg))], [T('requests/s, busiest hour', 'রিকোয়েস্ট/সে., ভিড়ের সময়'), fmt(Math.max(1, top))], [T('app servers (≈500/s each, 2 minimum)', 'অ্যাপ সার্ভার (প্রতিটা ≈৫০০/সে., কমপক্ষে ২)'), fmt(servers)], [T('new photos per year (0.5 MB each)', 'বছরে নতুন ছবি (প্রতিটা ০.৫ MB)'), size(photosYear)]];
+      $('[data-k-out]', box).innerHTML = out.map(function (o) { return '<div class="stat"><b>' + o[1] + '</b>' + esc(o[0]) + '</div>'; }).join('');
+      var note;
+      if (top < 300) note = T('Small: two servers behind a load balancer and one database with backups. A cache is optional.', 'ছোট: load balancer এর পেছনে দুটো সার্ভার, আর ব্যাকআপসহ একটা database। Cache থাকলে ভালো, না থাকলেও চলে।');
+      else if (top < 5000) note = T('Medium: several servers, Redis for hot reads, one or two read replicas, a queue for slow jobs, a CDN for photos.', 'মাঝারি: কয়েকটা সার্ভার, বেশি পড়া জিনিসের জন্য Redis, এক-দুটো read replica, ধীর কাজের জন্য queue, ছবির জন্য CDN।');
+      else if (top < 50000) note = T('Large: many servers, a Redis cluster, several replicas, and time to think about sharding the busiest tables.', 'বড়: অনেক সার্ভার, Redis cluster, কয়েকটা replica, আর সবচেয়ে ব্যস্ত টেবিলগুলো shard করার কথা ভাবার সময়।');
+      else note = T('Huge: sharded databases, more than one region, and a team per part. Few apps ever get here.', 'বিশাল: shard করা database, একাধিক region, আর প্রতিটা অংশের জন্য আলাদা টিম। খুব কম অ্যাপই এখানে পৌঁছায়।');
+      $('[data-k-note]', box).textContent = note;
+    }
+    $$('input[data-k]', box).forEach(function (i) { i.addEventListener('input', paint); });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 14 learning path tracker ---------- */
+  (function () {
+    var list = $('[data-path-list]'); if (!list) return;
+    var KEY = 'learn:bsd:path', saved = {};
+    try { saved = JSON.parse(store(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    var boxes = $$('input[data-pw]', list);
+    function paint() {
+      var n = 0;
+      boxes.forEach(function (b) { var on = !!saved[b.getAttribute('data-pw')]; b.checked = on; b.closest('.week').classList.toggle('done', on); if (on) n++; });
+      $('[data-path-score]').textContent = T(n + ' of 6 stages done' + (n === 6 ? ' · you can design real systems now 🎉' : ''), '৬টার মধ্যে ' + bnNum(n) + 'টা ধাপ শেষ' + (n === 6 ? ' · এখন আপনি আসল সিস্টেম ডিজাইন করতে পারবেন 🎉' : ''));
+    }
+    boxes.forEach(function (b) {
+      b.addEventListener('change', function () {
+        saved[b.getAttribute('data-pw')] = b.checked;
+        store(KEY, JSON.stringify(saved));
+        paint();
+        if (b.checked && boxes.every(function (x) { return x.checked; }) && L.confetti) L.confetti();
+      });
+    });
+    paint(); L.onLang(paint);
+  })();
+})();
+</script>
+</body>
+</html>
