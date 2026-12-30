@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Backend system design for mobile developers · Free roadmap by Hasibul Hasan</title>
-<meta name="description" content="A friendly roadmap into backend system design for mobile developers: load balancers, caching and why Redis exists, databases at scale, queues, CDNs, real-time, rate limits, failures and monitoring. Live demos for each, explained through things you already know from mobile. In English and Bangla.">
+<title>Backend System Design for Mobile Developers: Redis, Caching, Queues</title>
+<meta name="description" content="Backend system design for mobile developers: why Redis, load balancers, caching, sharding, queues and CDNs exist, with live demos. Free, in English and Bangla.">
+<meta name="author" content="Hasibul Hasan Shuvo">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://hasibul-hasan-shuvo.github.io/learn/backend-system-design/">
 <meta property="og:title" content="Backend system design for mobile developers">
 <meta property="og:description" content="Why does every backend have Redis? Grow an app to 10 million users and see each building block appear, with live demos. Free, in English and Bangla.">
 <meta property="og:url" content="https://hasibul-hasan-shuvo.github.io/learn/backend-system-design/">
@@ -17,6 +20,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://hasibul-hasan-shuvo.github.io/learn/og/backend-system-design.png">
 <meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="bn_BD">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:author" content="Hasibul Hasan Shuvo">
+<meta name="twitter:title" content="Backend system design for mobile developers">
+<meta name="twitter:description" content="Why does every backend have Redis? Grow an app to 10 million users and see each building block appear, with live demos. Free, in English and Bangla.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": ["TechArticle", "LearningResource"], "@id": "https://hasibul-hasan-shuvo.github.io/learn/backend-system-design/#guide", "headline": "Backend system design for mobile developers: why every backend has Redis", "alternativeHeadline": "সব ব্যাকএন্ডে Redis থাকে কেন? মোবাইল ডেভেলপারের চোখে সিস্টেম ডিজাইন", "description": "Backend system design for mobile developers: why Redis, load balancers, caching, sharding, queues and CDNs exist, with live demos. Free, in English and Bangla.", "url": "https://hasibul-hasan-shuvo.github.io/learn/backend-system-design/", "mainEntityOfPage": "https://hasibul-hasan-shuvo.github.io/learn/backend-system-design/", "inLanguage": ["en", "bn"], "image": {"@type": "ImageObject", "url": "https://hasibul-hasan-shuvo.github.io/learn/og/backend-system-design.png", "width": 1200, "height": 630}, "datePublished": "2026-12-30", "dateModified": "2026-12-30", "author": {"@type": "Person", "@id": "https://hasibul-hasan-shuvo.github.io/#person", "name": "Hasibul Hasan Shuvo", "url": "https://hasibul-hasan-shuvo.github.io/"}, "publisher": {"@type": "Person", "@id": "https://hasibul-hasan-shuvo.github.io/#person", "name": "Hasibul Hasan Shuvo", "url": "https://hasibul-hasan-shuvo.github.io/"}, "isPartOf": {"@type": "CollectionPage", "@id": "https://hasibul-hasan-shuvo.github.io/learn/#hub", "name": "Free guides for mobile engineers", "url": "https://hasibul-hasan-shuvo.github.io/learn/"}, "isAccessibleForFree": true, "learningResourceType": "Interactive tutorial", "educationalLevel": "Beginner to intermediate", "timeRequired": "PT60M", "audience": {"@type": "Audience", "audienceType": "Mobile developers (Flutter, Android, iOS)"}, "teaches": ["Why backends use Redis", "Load balancing and stateless servers", "Cache-aside caching, TTL and cache stampedes", "Database replicas, replication lag and sharding", "Consistent hashing", "Message queues, workers and idempotency", "Object storage, presigned uploads and CDNs", "Real-time messaging with WebSockets and pub/sub", "Rate limiting and retry with exponential backoff and jitter", "CAP theorem and circuit breakers", "Latency percentiles (p95, p99)", "Back-of-the-envelope estimation"], "keywords": "system design for mobile developers, backend system design, why Redis, Redis cache, load balancer, caching, database sharding, consistent hashing, message queue, CDN, rate limiting, exponential backoff, circuit breaker, p99 latency, system design roadmap, সিস্টেম ডিজাইন"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Hasibul Hasan", "item": "https://hasibul-hasan-shuvo.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Free guides", "item": "https://hasibul-hasan-shuvo.github.io/learn/"}, {"@type": "ListItem", "position": 3, "name": "Backend system design for mobile developers", "item": "https://hasibul-hasan-shuvo.github.io/learn/backend-system-design/"}]}]}</script>
 <meta name="theme-color" content="#0B1118">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
