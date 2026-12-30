@@ -357,11 +357,11 @@ const learnHtml = `
   <h2>Learn what I've learned, free</h2>
   <a class="card learn-card" href="learn/" data-reveal>
     <div class="learn-copy">
-      <p>Interactive guides for mobile engineers: Flutter and Android interview prep, offline-first sync, POS hardware, mobile system design, going full stack and shipping with AI agents. Live demos, model answers and quizzes, shared as sadaqah.</p>
+      <p>Interactive guides for mobile engineers: Flutter and Android interview prep, object-oriented programming, offline-first sync, POS hardware, mobile system design, going full stack and shipping with AI agents. Live demos, model answers and quizzes, shared as sadaqah.</p>
       <span class="btn btn-primary">Start learning ${SVG_ARROW}</span>
     </div>
     <div class="learn-list" aria-hidden="true">
-      <span>offline-first-sync</span><span>pos-hardware</span><span>mobile-system-design</span><span>mobile-to-full-stack</span><span>ai-agents-for-mobile</span><span>flutter + kotlin prep</span>
+      <span>offline-first-sync</span><span>pos-hardware</span><span>mobile-system-design</span><span>mobile-to-full-stack</span><span>ai-agents-for-mobile</span><span>object-oriented</span><span>flutter + kotlin prep</span>
     </div>
   </a>
 </section>`;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free guides for mobile engineers · Hasibul Hasan</title>
-<meta name="description" content="Free, interactive guides for mobile engineers, in English and Bangla: Flutter and Android interview prep, offline-first sync, POS hardware, mobile system design, going full stack and shipping with AI agents. Live demos, model answers and quizzes.">
+<meta name="description" content="Free, interactive guides for mobile engineers, in English and Bangla: Flutter and Android interview prep, object-oriented programming, offline-first sync, POS hardware, mobile system design, going full stack and shipping with AI agents. Live demos, model answers and quizzes.">
 <meta property="og:title" content="Free guides for mobile engineers">
 <meta property="og:description" content="Interactive guides with live demos, interview answers and quizzes. Free for everyone.">
 <meta property="og:site_name" content="Hasibul Hasan · free guides">
@@ -90,6 +90,10 @@
 @keyframes float { 50% { transform: translateY(-8px); } }
 .share { margin: 56px 0 0; padding: 26px; border: 1px solid var(--line-2); border-radius: 18px; background: linear-gradient(135deg, #10211F, #111A24); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
 .share p { margin: 0; color: var(--ink-2); max-width: 60ch; }
+.v-oop .ob { position: absolute; top: 44px; width: 64px; height: 58px; border-radius: 14px; border: 2px solid; background: #111A24; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 600 10.5px var(--mono); }
+.v-oop .ob i { font-style: normal; font-size: 15px; }
+.v-oop .msg { position: absolute; top: 69px; width: 9px; height: 9px; border-radius: 50%; background: #7DD3FC; box-shadow: 0 0 0 3px rgba(125,211,252,.2); animation: msg 3.2s ease-in-out infinite; }
+@keyframes msg { 0% { left: 27%; opacity: 0; } 12% { opacity: 1; } 42% { left: 46%; } 58% { left: 52%; } 88% { opacity: 1; } 100% { left: 72%; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .v-paper { transform: none; } }
 </style>
 </head>
@@ -120,10 +124,10 @@
   </section>
 
   <div class="nums" aria-label="What's inside">
-    <div><b data-num="7">7</b><span lang="en">guides</span><span lang="bn">টা গাইড</span></div>
-    <div><b data-num="70+">70+</b><span lang="en">animations, games and demos to play with</span><span lang="bn">টা অ্যানিমেশন, খেলা আর ডেমো</span></div>
-    <div><b data-num="180+">180+</b><span lang="en">interview questions and exercises, with answers</span><span lang="bn">টা ইন্টারভিউ প্রশ্ন আর অনুশীলন, উত্তর সহ</span></div>
-    <div><b data-num="99">99</b><span lang="en">quiz questions</span><span lang="bn">টা কুইজ প্রশ্ন</span></div>
+    <div><b data-num="8">8</b><span lang="en">guides</span><span lang="bn">টা গাইড</span></div>
+    <div><b data-num="95+">95+</b><span lang="en">animations, games and demos to play with</span><span lang="bn">টা অ্যানিমেশন, খেলা আর ডেমো</span></div>
+    <div><b data-num="185+">185+</b><span lang="en">interview questions and exercises, with answers</span><span lang="bn">টা ইন্টারভিউ প্রশ্ন আর অনুশীলন, উত্তর সহ</span></div>
+    <div><b data-num="107">107</b><span lang="en">quiz questions</span><span lang="bn">টা কুইজ প্রশ্ন</span></div>
   </div>
 
   <section class="paths" aria-labelledby="path-h">
@@ -174,6 +178,11 @@ TOTAL      530
         <div class="vis v-ai" aria-hidden="true"><div class="line" style="top:20px;width:52%"></div><div class="line" style="top:40px;width:64%"></div><div class="line bug" style="top:60px;width:44%"></div><div class="line" style="top:80px;width:58%"></div><div class="line" style="top:100px;width:38%"></div><div class="lens"></div></div>
         <div class="body"><h3 lang="en">AI writes the code now. Can you tell when it's wrong?</h3><h3 lang="bn">কোড এখন AI লেখে। ভুল করলে ধরতে পারবেন তো?</h3><p lang="en">Learn to explain the job to an AI agent, then play spot-the-bug on Flutter code agents really get wrong. With a review checklist.</p><p lang="bn">AI এজেন্টকে কাজটা ঠিকমতো বোঝাতে শিখুন, তারপর খেলুন বাগ খোঁজার খেলা, এমন Flutter কোডে, যেখানে এজেন্টরা সত্যিই ভুল করে। সাথে রিভিউ চেকলিস্ট।</p><div class="tags"><span class="new"><span lang="en">new</span><span lang="bn">নতুন</span></span><span><span lang="en">bug game</span><span lang="bn">বাগ খেলা</span></span><span><span lang="en">5 visuals</span><span lang="bn">৫টা ভিজ্যুয়াল</span></span><span><span lang="en">~30 min</span><span lang="bn">~৩০ মিনিট</span></span><span><span lang="en">all levels</span><span lang="bn">সব লেভেল</span></span><span>EN · বাংলা</span></div></div>
       </a>
+      <a class="gc" href="object-oriented-programming/" data-guide-card="object-oriented-programming" data-reveal>
+        <span class="order"></span><span class="fin"><span lang="en">✓ finished</span><span lang="bn">✓ শেষ</span></span>
+        <div class="vis v-oop" aria-hidden="true" style="background:radial-gradient(circle at 50% 130%, rgba(110,231,183,.16), transparent 65%)"><div class="ob" style="left:7%;color:#6EE7B7"><i>🛒</i>Cart</div><div class="ob" style="left:calc(50% - 32px);color:#C4B5FD"><i>✅</i>Checkout</div><div class="ob" style="right:7%;color:#F9C784"><i>🧾</i>Printer</div><div class="msg"></div><div class="msg" style="animation-delay:-1.6s;background:#6EE7B7"></div></div>
+        <div class="body"><h3 lang="en">OOP isn't about classes. Here's what it really is.</h3><h3 lang="bn">OOP মানে class না। তাহলে আসলে কী?</h3><p lang="en">What an object really is (state, behaviour, identity), abstraction vs encapsulation made clear at last, polymorphism and composition, with POS and Flutter examples.</p><p lang="bn">Object আসলে কী (state, behaviour, identity), abstraction আর encapsulation এর পার্থক্য অবশেষে পরিষ্কার, সাথে polymorphism আর composition, POS আর Flutter এর উদাহরণ দিয়ে।</p><div class="tags"><span class="new"><span lang="en">new</span><span lang="bn">নতুন</span></span><span><span lang="en">29 visuals</span><span lang="bn">২৯টা ভিজ্যুয়াল</span></span><span><span lang="en">~45 min</span><span lang="bn">~৪৫ মিনিট</span></span><span><span lang="en">all levels</span><span lang="bn">সব লেভেল</span></span><span>EN · বাংলা</span></div></div>
+      </a>
       <a class="gc" href="flutter-interview/" data-guide-card="flutter-interview" data-reveal>
         <span class="order"></span><span class="fin"><span lang="en">✓ finished</span><span lang="bn">✓ শেষ</span></span>
         <div class="vis v-flutter" aria-hidden="true"><span>Flutter</span></div>
@@ -213,6 +222,7 @@ TOTAL      530
     ['o', '  mobile-system-design    ▸ 6 visuals'],
     ['o', '  mobile-to-full-stack    ▸ roadmap'],
     ['o', '  ai-agents-for-mobile    ▸ bug game'],
+    ['o', '  object-oriented         ▸ 29 visuals'],
     ['o', '  flutter + kotlin prep   ▸ 38 topics'],
     ['p', '$ learn --price'],
     ['o', '  0 tk. free, forever.'],
@@ -237,7 +247,7 @@ TOTAL      530
 
   // goal paths
   var paths = {
-    interview: [['flutter-interview', 'android-kotlin-interview', 'mobile-system-design', 'offline-first-sync'], ['Start with the prep guide for your stack, then system design. Offline sync gives you a great story to tell in the deep-dive round.', 'আপনার stack এর প্রস্তুতি গাইড দিয়ে শুরু করুন, তারপর সিস্টেম ডিজাইন। অফলাইন sync আপনাকে deep-dive রাউন্ডে বলার মতো দারুণ একটা গল্প দেবে।']],
+    interview: [['flutter-interview', 'android-kotlin-interview', 'object-oriented-programming', 'mobile-system-design', 'offline-first-sync'], ['Start with the prep guide for your stack, then OOP and system design. Offline sync gives you a great story to tell in the deep-dive round.', 'আপনার stack এর প্রস্তুতি গাইড দিয়ে শুরু করুন, তারপর OOP আর সিস্টেম ডিজাইন। অফলাইন sync আপনাকে deep-dive রাউন্ডে বলার মতো দারুণ একটা গল্প দেবে।']],
     senior: [['mobile-system-design', 'offline-first-sync', 'mobile-to-full-stack', 'ai-agents-for-mobile'], ['Seniors are judged on design and judgment. Start with system design, then the deep topics that prove it.', 'সিনিয়রদের যাচাই করা হয় ডিজাইন আর বিচারবুদ্ধি দিয়ে। শুরু করুন সিস্টেম ডিজাইন দিয়ে, তারপর সেই গভীর বিষয়গুলো, যেখানে এই দক্ষতা সত্যিই প্রমাণ হয়।']],
     fullstack: [['mobile-to-full-stack', 'offline-first-sync', 'mobile-system-design'], ['The full-stack roadmap first, then sync and system design, which join the app and the backend together.', 'আগে ফুল-স্ট্যাক রোডম্যাপ, তারপর sync আর সিস্টেম ডিজাইন, যেগুলো অ্যাপ আর ব্যাকএন্ডকে জোড়া লাগায়।']],
     pos: [['pos-hardware', 'offline-first-sync', 'mobile-system-design'], ['Hardware first, then sync. Together they decide whether a shop\'s till survives a busy day.', 'আগে হার্ডওয়্যার, তারপর sync। দোকানের কাউন্টার ব্যস্ত দিনে টিকবে কিনা, তা ঠিক হয় এই দুটো দিয়েই।']],
