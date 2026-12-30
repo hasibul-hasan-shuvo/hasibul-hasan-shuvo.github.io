@@ -14,7 +14,8 @@
   var UMAMI_SRC = 'https://cloud.umami.is/script.js';  // from the Umami tracking code
   var HOST = 'hasibulshuvo.com';
 
-  var guide = location.pathname.replace(/^\/learn(\/|$)/, '').replace(/(^|\/)index\.html$/, '').replace(/\/+$/, '') || 'hub';
+  // a guide's localized page (/learn/<slug>/bn/) counts as the same guide, so it shares one slug and one saved like
+  var guide = location.pathname.replace(/^\/learn(\/|$)/, '').replace(/(^|\/)index\.html$/, '').replace(/\/+$/, '').replace(/(^|\/)(bn|en)$/, '') || 'hub';
   var live = UMAMI_ID && (location.hostname === HOST || location.hostname === 'www.' + HOST);
   var queue = [];
   var sent = {};
