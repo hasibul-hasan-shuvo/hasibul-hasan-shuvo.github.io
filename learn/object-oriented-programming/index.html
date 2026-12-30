@@ -170,6 +170,95 @@ html[data-lang="bn"] .poly-out { font-family: 'Hind Siliguri', sans-serif; font-
 .tile .sid.k1 { color: #6EE7B7; border-color: #2E6B5C; } .tile .sid.k2 { color: #7DD3FC; border-color: #2F5A72; } .tile .sid.k3 { color: #F9C784; border-color: #6E5D3A; }
 .tile input { width: 22px; height: 22px; }
 .tile.wrong { border-color: var(--red); box-shadow: 0 0 0 3px rgba(248,161,161,.14); }
+
+/* ===== story scenes ===== */
+.theatre { border: 1px solid #2B3A4B; border-radius: 18px; background: radial-gradient(600px 220px at 50% 0%, rgba(125,211,252,.08), transparent 70%), linear-gradient(180deg, #0F1822, #0C131B); padding: 14px; margin: 22px 0; }
+.th-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 12.5px var(--mono); color: #9DB8FF; margin-bottom: 10px; }
+html[data-lang="bn"] .th-h { font-family: 'Hind Siliguri', var(--mono); font-size: 13.5px; }
+.th-h .rp { font: 500 12.5px var(--mono); color: var(--muted); background: #18232F; border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 12px; cursor: pointer; min-height: 32px; }
+.th-h .rp:hover { color: var(--ink); border-color: var(--accent); }
+.stage { position: relative; height: 240px; border-radius: 14px; background: #0B1219; border: 1px solid #18232F; overflow: hidden; }
+.stage .zone { position: absolute; top: 8px; font: 11px var(--mono); color: #4E6072; letter-spacing: .04em; }
+html[data-lang="bn"] .stage .zone { font-family: 'Hind Siliguri', sans-serif; font-size: 12px; letter-spacing: 0; }
+.stage .wall { position: absolute; top: 0; bottom: 0; border-left: 2px dashed #2B3A4B; }
+.act { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; font: 11.5px var(--mono); color: var(--muted); text-align: center; transition: left .9s cubic-bezier(.4,0,.2,1), top .9s cubic-bezier(.4,0,.2,1), opacity .4s; white-space: nowrap; }
+html[data-lang="bn"] .act { font-family: 'Hind Siliguri', sans-serif; font-size: 12.5px; }
+.act .ic { font-size: 34px; line-height: 1.1; transition: transform .35s, filter .35s; }
+.act.glow .ic { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(110,231,183,.75)); }
+.act.glow { color: var(--ink); }
+.act.hide { opacity: 0; }
+.bub { position: absolute; transform: translate(-50%, -100%) scale(.5); transform-origin: 50% 100%; opacity: 0; background: #E7EEF5; color: #0B1118; font: 600 12.5px Inter, sans-serif; padding: 6px 11px; border-radius: 12px; white-space: nowrap; transition: opacity .3s, transform .4s cubic-bezier(.2,.9,.3,1.35); pointer-events: none; z-index: 3; }
+html[data-lang="bn"] .bub { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+.bub::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #E7EEF5; }
+.bub.side { transform: translate(0, -50%) scale(.5); transform-origin: 0 50%; }
+.bub.side::after { left: -6px; bottom: auto; top: 50%; margin: -6px 0 0; border: 6px solid transparent; border-left: 0; border-right-color: #E7EEF5; }
+.bub.l { transform: translate(-12%, -100%) scale(.5); transform-origin: 12% 100%; }
+.bub.l::after { left: 12%; }
+.bub.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+.bub.l.on { transform: translate(-12%, -100%) scale(1); }
+.bub.side.on { transform: translate(0, -50%) scale(1); }
+.tok { position: absolute; transform: translate(-50%, -50%); font-size: 26px; opacity: 0; transition: left .9s cubic-bezier(.4,0,.2,1), top .9s cubic-bezier(.4,0,.2,1), opacity .3s; z-index: 2; }
+.tok.on { opacity: 1; }
+.box { position: absolute; transform: translate(-50%, -50%) scale(.92); opacity: 0; border: 1px solid var(--line-2); border-radius: 12px; background: #111A24; padding: 8px 12px; font: 12px/1.6 var(--mono); color: var(--ink-2); transition: opacity .4s, transform .4s, border-color .3s, box-shadow .3s; }
+html[data-lang="bn"] .box .bl { font-family: 'Hind Siliguri', sans-serif; font-size: 13px; }
+.box.on, .box.keep { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.box.glow { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .14); }
+.box.bad { border-color: var(--red); box-shadow: 0 0 0 4px rgba(248,161,161,.16); }
+.box.good { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .16); }
+.shake { animation: shake .4s 2; }
+.lock { display: inline-block; transition: transform .3s; }
+.box.lockon .lock { animation: lockbump .5s; }
+@keyframes lockbump { 50% { transform: scale(1.6) rotate(-10deg); } }
+.steam { position: absolute; font-size: 16px; opacity: 0; }
+.cook .steam { animation: steam 1.6s ease-out infinite; }
+.cook .steam:nth-child(2) { animation-delay: .5s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-30px); } }
+.cap { min-height: 3.2em; text-align: center; font-size: 16px; color: var(--ink); margin: 12px 0 0; }
+.cap.pop { animation: pop .35s ease-out; }
+.th-dots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.th-dots i { width: 7px; height: 7px; border-radius: 50%; background: #1A2633; transition: all .3s; }
+.th-dots i.on { background: var(--accent); transform: scale(1.3); }
+.th-dots i.past { background: #2E6B5C; }
+/* object anatomy cards */
+.box.obj { width: 42%; min-width: 150px; }
+.obj .oh { font: 600 13px var(--mono); color: var(--ink); display: flex; justify-content: space-between; margin-bottom: 4px; }
+.obj .idb { color: #062014; background: var(--accent); border-radius: 999px; padding: 0 8px; font-size: 11.5px; transition: transform .3s, box-shadow .3s; }
+.obj .idb.b2 { background: var(--blue); }
+.obj .idb.glow { transform: scale(1.25); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .25); }
+.obj .orow { display: flex; gap: 8px; font-size: 11.5px; }
+.obj .ol { color: var(--sub); min-width: 70px; }
+.obj .meth { color: var(--amber); display: inline-block; }
+.meth.pulse, .meth.pulse2 { animation: methp .6s ease-out; }
+@keyframes methp { 50% { transform: scale(1.35); color: #fff; } }
+/* car */
+.wheel { position: absolute; left: 24%; top: 54%; width: 116px; height: 116px; margin: -58px 0 0 -58px; }
+.wheel.turn svg { animation: steer 1.6s ease-in-out infinite; }
+@keyframes steer { 0%, 100% { transform: rotate(-35deg); } 50% { transform: rotate(35deg); } }
+.bay { width: 46%; text-align: center; }
+.bay .pv, .bay .ev { display: block; transition: opacity .4s; font-size: 13px; }
+.bay .ev { position: absolute; left: 0; right: 0; top: 8px; opacity: 0; }
+.bay.ev .pv { opacity: 0; } .bay.ev .ev { opacity: 1; }
+.bay .big { font-size: 30px; display: block; }
+.bay.on .spin { display: inline-block; animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.wires { position: absolute; left: 34%; right: 30%; top: 54%; border-top: 2px dashed #2B3A4B; }
+/* lego vs tree */
+.brick { position: absolute; transform: translate(-50%, -260%); opacity: 0; width: 34%; text-align: center; font: 600 12px var(--mono); color: #062014; border-radius: 6px; padding: 7px 0; transition: transform .55s cubic-bezier(.3,1.4,.5,1), opacity .3s; }
+.brick.on { transform: translate(-50%, -50%); opacity: 1; }
+.brick::before, .brick::after { content: ''; position: absolute; top: -6px; left: 22%; width: 14px; height: 6px; border-radius: 3px 3px 0 0; background: inherit; }
+.brick::after { left: auto; right: 22%; }
+.tree-out { font: 11px/1.7 var(--mono); color: var(--sub); }
+.tree-out span { display: inline-block; margin: 0 6px 0 0; animation: pop .3s ease-out; overflow-wrap: anywhere; max-width: 100%; }
+.tree-out span.nw { color: #FFB4B4; }
+/* memory hooks */
+.hooks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.hk { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; background: #111A24; opacity: .18; transform: translateY(10px) scale(.96); transition: all .5s cubic-bezier(.2,.8,.3,1.2); }
+.hk.on { opacity: 1; transform: none; border-color: #2E6B5C; }
+.hk .e { font-size: 26px; display: block; }
+.hk b { display: block; color: var(--ink); font-size: 15px; margin-top: 4px; }
+.hk span.s { font-size: 13.5px; color: var(--muted); }
+@media (max-width: 560px) { [data-scene="anat"] .box.obj { left: 50% !important; width: 84%; } [data-scene="anat"] [data-k="c1"] { top: 26% !important; } [data-scene="anat"] [data-k="c2"] { top: 74% !important; } .stage .box { font-size: 11px; } .stage { height: 240px; } .act .ic { font-size: 28px; } .bub { font-size: 11.5px; padding: 5px 8px; } }
+@media (prefers-reduced-motion: reduce) { .wheel.turn svg, .cook .steam, .bay.on .spin { animation: none !important; } }
 </style>
 </head>
 <body data-guide="object-oriented-programming">
@@ -211,6 +300,17 @@ html[data-lang="bn"] .poly-out { font-family: 'Hind Siliguri', sans-serif; font-
   <p class="lead" lang="bn">দশজন ডেভেলপারকে জিজ্ঞেস করুন, object-oriented programming কী। বেশিরভাগই বলবেন "class", আর ঠিক পরের বাক্যেই abstraction আর encapsulation গুলিয়ে ফেলবেন। এই গাইড শুরু হয় মূল ধারণা থেকে: object আসলে কী, সে কেন নিজের ডেটা নিজেই পাহারা দেয়, object গুলো মিলে কীভাবে কাজ করে, আর class এর জায়গাটা কোথায় (object বানানোর অনেক উপায়ের মধ্যে এটা একটা মাত্র)। প্রতিটা ধারণার সাথে আছে হাতে নিয়ে নেড়েচেড়ে দেখার মতো ডেমো, আসল POS আর Flutter অ্যাপের Dart কোড, আর শেষে একটা কুইজ।</p>
   <div class="meta-row"><span class="chip g"><span lang="en">all levels</span><span lang="bn">সব লেভেলের জন্য</span></span><span class="chip"><span lang="en">about 45 min</span><span lang="bn">প্রায় ৪৫ মিনিট</span></span><span class="chip"><span lang="en">a live demo in every section</span><span lang="bn">প্রতিটা অংশে লাইভ ডেমো</span></span><span class="chip"><span lang="en">Dart, ideas work in any language</span><span lang="bn">Dart, ধারণা সব ভাষায় খাটে</span></span></div>
 </div>
+<div class="theatre" data-scene="hero">
+    <div class="th-h"><span><span lang="en">▶ objects at work</span><span lang="bn">▶ কাজের মধ্যে object</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="act" data-k="cart" style="left:14%;top:66%"><span class="ic">🛒</span>Cart<span style="font-size:10.5px;color:#4E6072">🔒 _prices</span></div>
+  <div class="act" data-k="co" style="left:50%;top:66%"><span class="ic">✅</span>Checkout</div>
+  <div class="act" data-k="pr" style="left:86%;top:66%"><span class="ic">🖨️</span>Printer</div>
+  <div class="bub" data-k="b1" style="left:50%;top:44%">cart.total?</div>
+  <div class="bub" data-k="b2" style="left:14%;top:40%">৳250</div>
+  <div class="bub" data-k="b3" style="left:50%;top:44%">printReceipt(r)</div>
+  <div class="tok" data-k="rc" style="left:86%;top:62%">🧾</div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
 
 <section class="s" id="what">
   <div class="eyebrow">01.</div>
@@ -218,6 +318,20 @@ html[data-lang="bn"] .poly-out { font-family: 'Hind Siliguri', sans-serif; font-
   <h2 lang="bn">OOP আসলে কী</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Think of a restaurant. You don't walk into the kitchen, open the fridge and cook your own biryani. You tell the waiter what you want. The waiter passes it to the chef, the chef runs the kitchen, and the cashier handles the money. Each person looks after their own job and their own things, and work gets done by asking each other. That's object-oriented programming. Notice the restaurant didn't need a "class" to work like this.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একটা রেস্টুরেন্টের কথা ভাবুন। আপনি নিজে রান্নাঘরে ঢুকে ফ্রিজ খুলে বিরিয়ানি রাঁধতে বসেন না। ওয়েটারকে বলেন কী চান। ওয়েটার সেটা শেফকে জানান, শেফ সামলান রান্নাঘর, আর ক্যাশিয়ার সামলান টাকাপয়সা। প্রত্যেকে নিজের কাজ আর নিজের জিনিসের দায়িত্বে, আর কাজ হয় একে অন্যকে অনুরোধ করে। Object-oriented programming ঠিক এটাই। খেয়াল করুন, রেস্টুরেন্টটা এভাবে চলতে কোনো "class" লাগেনি।</p></div>
+  <div class="theatre" data-scene="rest">
+    <div class="th-h"><span><span lang="en">▶ the restaurant, in motion</span><span lang="bn">▶ চলমান রেস্টুরেন্ট</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><span class="zone" style="left:3%"><span lang="en">DINING ROOM</span><span lang="bn">খাওয়ার ঘর</span></span><span class="zone" style="left:64%"><span lang="en">KITCHEN</span><span lang="bn">রান্নাঘর</span></span><span class="wall" style="left:60%"></span>
+  <div class="act" data-k="cu" style="left:10%;top:74%"><span class="ic">🧑</span><span lang="en">you</span><span lang="bn">আপনি</span></div>
+  <div class="act" data-k="wa" style="left:38%;top:74%"><span class="ic">🤵</span><span lang="en">waiter</span><span lang="bn">ওয়েটার</span></div>
+  <div class="act" data-k="ca" style="left:26%;top:32%"><span class="ic">💁</span><span lang="en">cashier</span><span lang="bn">ক্যাশিয়ার</span></div>
+  <div class="act" data-k="ch" style="left:78%;top:74%"><span class="ic">👨‍🍳</span><span lang="en">chef</span><span lang="bn">শেফ</span></div>
+  <div class="act" data-k="pot" style="left:93%;top:70%"><span class="ic" style="font-size:28px">🍲</span><span class="steam" style="left:6px;top:-6px">💨</span><span class="steam" style="left:18px;top:-6px">💨</span></div>
+  <div class="bub l" data-k="bc" style="left:7%;top:56%"><span lang="en">One biryani, please!</span><span lang="bn">একটা বিরিয়ানি দিন!</span></div>
+  <div class="bub side" data-k="bk" style="left:33%;top:32%"><span lang="en">That's ৳350</span><span lang="bn">৳৩৫০ হয়েছে</span></div>
+  <div class="tok" data-k="note" style="left:38%;top:58%">📝</div>
+  <div class="tok" data-k="plate" style="left:78%;top:58%">🍛</div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
   <div class="def" lang="en"><span class="tag">// the definition</span><p>Object-oriented programming is a way of organising a program as a group of <strong>objects</strong>. Each object keeps its own data, decides what may be done to it, and works with other objects by sending them <strong>messages</strong> (in most languages: calling their methods).</p></div>
   <div class="def" lang="bn"><span class="tag">// সংজ্ঞা</span><p>Object-oriented programming হলো একটা প্রোগ্রামকে কয়েকটা <strong>object</strong> এর দল হিসেবে সাজানোর একটা উপায়। প্রতিটা object নিজের ডেটা নিজের কাছে রাখে, তার ওপর কী করা যাবে সেটা নিজেই ঠিক করে, আর অন্য object এর সাথে কাজ করে তাদের <strong>message</strong> পাঠিয়ে (বেশিরভাগ ভাষায়: তাদের method কল করে)।</p></div>
   <p lang="en">Notice which word the definition leaves out: <em>class</em>. Alan Kay, who coined the term "object-oriented", later explained that to him it meant messaging, objects keeping and protecting their own state, and deciding as late as possible which code runs. Classes, inheritance and the <code>class</code> keyword arrived as tools for building that. They are not the idea itself.</p>
@@ -256,7 +370,13 @@ html[data-lang="bn"] .poly-out { font-family: 'Hind Siliguri', sans-serif; font-
   <h2 lang="bn">কী থাকলে একটা জিনিস object হয়</h2>
   <p lang="en">Grady Booch, one of the people who shaped object-oriented design, described every object in three words: <strong>state</strong>, <strong>behaviour</strong> and <strong>identity</strong>. These are the attributes to look for whenever you want to understand an object. Tap each card.</p>
   <p lang="bn">Object-oriented ডিজাইন যাঁদের হাতে গড়ে উঠেছে, তাঁদের একজন Grady Booch। তিনি প্রতিটা object কে বর্ণনা করেছেন তিনটা শব্দে: <strong>state</strong>, <strong>behaviour</strong> (আচরণ) আর <strong>identity</strong> (পরিচয়)। যেকোনো object কে বুঝতে চাইলে এই তিনটা জিনিসই খুঁজুন। প্রতিটা কার্ডে ট্যাপ করুন।</p>
-  <div class="flips">
+<div class="theatre" data-scene="anat">
+    <div class="th-h"><span><span lang="en">▶ an object, from the inside</span><span lang="bn">▶ ভেতর থেকে একটা object</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="box obj" data-k="c1" style="left:27%;top:50%"><div class="oh">Cart <span class="idb" data-k="id1">#1</span></div><div class="orow"><span class="ol">identity</span><span>#1</span></div><div class="orow"><span class="ol">state</span><span data-k="s1">[ ]</span></div><div class="orow"><span class="ol">behaviour</span><span><span class="meth" data-k="m1">add()</span> · total</span></div></div>
+  <div class="box obj" data-k="c2" style="left:74%;top:50%"><div class="oh">Cart <span class="idb b2" data-k="id2">#2</span></div><div class="orow"><span class="ol">identity</span><span>#2</span></div><div class="orow"><span class="ol">state</span><span data-k="s2">[latte, water]</span></div><div class="orow"><span class="ol">behaviour</span><span><span class="meth">add()</span> · total</span></div></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <div class="flips">
     <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🧠</span><span class="f-t"><span lang="en">State</span><span lang="bn">State</span></span><span class="f-s"><span lang="en">What it knows right now</span><span lang="bn">এই মুহূর্তে সে কী জানে</span></span></span><span class="f-back"><span class="f-s"><span lang="en">The data it holds at this moment: a cart's items, a printer's "out of paper" flag. State changes over time.</span><span lang="bn">এই মুহূর্তে তার কাছে থাকা ডেটা: cart এর আইটেম, প্রিন্টারের "কাগজ শেষ" ফ্ল্যাগ। সময়ের সাথে state বদলায়।</span></span></span></span></button>
     <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">⚙️</span><span class="f-t"><span lang="en">Behaviour</span><span lang="bn">Behaviour</span></span><span class="f-s"><span lang="en">What it can do</span><span lang="bn">সে কী করতে পারে</span></span></span><span class="f-back"><span class="f-s"><span lang="en">The messages it answers: <code>add()</code>, <code>removeLast()</code>, <code>total</code>. Behaviour is how state changes, and it should be the only way it changes.</span><span lang="bn">যেসব message এ সে সাড়া দেয়: <code>add()</code>, <code>removeLast()</code>, <code>total</code>। State বদলায় behaviour এর মধ্য দিয়েই, আর বদলানোর একমাত্র পথও এটাই হওয়া উচিত।</span></span></span></span></button>
     <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🪪</span><span class="f-t"><span lang="en">Identity</span><span lang="bn">Identity</span></span><span class="f-s"><span lang="en">Which one it is</span><span lang="bn">সে কোনটা</span></span></span><span class="f-back"><span class="f-s"><span lang="en">What makes it <em>this</em> object and not another one with the same data. Two carts with the same items are still two carts.</span><span lang="bn">যে কারণে সে ঠিক <em>এই</em> object, একই ডেটার অন্য কোনো object না। একই আইটেমওয়ালা দুটো cart তবুও দুটো আলাদা cart।</span></span></span></span></button>
@@ -364,7 +484,15 @@ print(cart.total()); <span class="c">// 25000</span></code></pre></figure>
   <div class="def" lang="bn"><span class="tag">// সংজ্ঞা</span><p><strong>Abstraction</strong> মানে কোনো কিছুর ব্যাপারে বাইরের জগতের ঠিক কতটুকু জানা দরকার, সেটা বেছে নেওয়া, আর বাকি সব বাদ রাখা। এটা <em>বাইরে থেকে দেখার চেহারা</em> নিয়ে একটা সিদ্ধান্ত: কী হবে, কীভাবে হবে সেটা না।</p></div>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A car's steering wheel and pedals are an abstraction. You drive by turning and pressing, not by thinking about fuel injection. A petrol engine and an electric motor work in completely different ways, yet both sit behind the same wheel and pedals, so you can drive either one.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>গাড়ির স্টিয়ারিং আর প্যাডেল একটা abstraction। আপনি গাড়ি চালান স্টিয়ারিং ঘুরিয়ে আর প্যাডেল চেপে, ফুয়েল ইনজেকশনের কথা ভেবে না। পেট্রোল ইঞ্জিন আর ইলেকট্রিক মোটর একদম আলাদাভাবে কাজ করে, তবু দুটোর সামনেই একই স্টিয়ারিং আর প্যাডেল, তাই দুটোই চালাতে পারেন।</p></div>
-  <p lang="en">Printing a receipt in a POS app is a perfect example. Pick a layer and see how much each one has to know.</p>
+<div class="theatre" data-scene="car">
+    <div class="th-h"><span><span lang="en">▶ same wheel, different engine</span><span lang="bn">▶ একই স্টিয়ারিং, আলাদা ইঞ্জিন</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="wheel" data-k="wh"><svg viewBox="0 0 100 100" width="116" height="116"><circle cx="50" cy="50" r="44" fill="none" stroke="#7DD3FC" stroke-width="8"/><circle cx="50" cy="50" r="9" fill="#7DD3FC"/><path d="M50 50 L50 8 M50 50 L13 72 M50 50 L87 72" stroke="#7DD3FC" stroke-width="7" stroke-linecap="round"/></svg></div>
+  <span class="zone" style="left:14%"><span lang="en">WHAT YOU USE</span><span lang="bn">আপনি যা ব্যবহার করেন</span></span><span class="zone" style="left:56%"><span lang="en">UNDER THE BONNET</span><span lang="bn">বনেটের নিচে লুকানো</span></span>
+  <div class="wires"></div>
+  <div class="box bay" data-k="bay" style="left:76%;top:54%"><span class="pv"><span class="big"><span class="spin">⚙️</span>⛽</span><span lang="en">petrol engine</span><span lang="bn">পেট্রোল ইঞ্জিন</span></span><span class="ev"><span class="big"><span class="spin">⚙️</span>⚡</span><span lang="en">electric motor</span><span lang="bn">ইলেকট্রিক মোটর</span></span></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <p lang="en">Printing a receipt in a POS app is a perfect example. Pick a layer and see how much each one has to know.</p>
   <p lang="bn">POS অ্যাপে রসিদ প্রিন্ট করা এর দারুণ একটা উদাহরণ। একটা স্তর বেছে নিন, আর দেখুন প্রতিটা স্তরকে কতটুকু জানতে হয়।</p>
   <div class="demo" id="layerDemo">
     <div class="demo-h"><span class="live"><span lang="en">how much does each layer see?</span><span lang="bn">কোন স্তর কতটুকু দেখে?</span></span></div>
@@ -406,7 +534,18 @@ reset  centre    C  O  R  N  E  R       cut</pre><p lang="en">The real conversat
   <div class="def" lang="bn"><span class="tag">// সংজ্ঞা</span><p><strong>Encapsulation</strong> মানে object এর ডেটা আর সেটা বদলানোর কোড একসাথে রাখা, আর সেই কোডকেই ভেতরে ঢোকার একমাত্র পথ বানানো। এর কাজ হলো object এর নিয়মগুলো সবসময় সত্য রাখা। এই নিয়মগুলোর একটা নাম আছে: <strong>invariant</strong>। "মোট দাম আইটেমগুলোর যোগফলের সমান।" "ডিসকাউন্ট ০ থেকে ৫০% এর মধ্যে।" "ব্যালান্স কখনো শূন্যের নিচে নামবে না।"</p></div>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>At a bank, you can't walk into the vault and take money out. You ask the teller, and the teller checks your balance first. The counter is encapsulation. The rule "nobody takes out more than they have" can't be broken, because the only way to the money goes through someone who checks.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ব্যাংকে গিয়ে আপনি নিজে ভল্টে ঢুকে টাকা বের করে আনতে পারেন না। কাউন্টারে বলেন, আর টেলার আগে আপনার ব্যালান্স দেখে নেন। কাউন্টারটাই encapsulation। "যার যতটুকু আছে, তার বেশি কেউ তুলতে পারবে না", এই নিয়ম ভাঙা যায় না, কারণ টাকার কাছে যাওয়ার একমাত্র পথ যায় এমন একজনের হাত দিয়ে, যিনি যাচাই করে তবেই দেন।</p></div>
-  <p lang="en">Send requests to the cart from outside and watch what gets through. Then try the leaky version of the <code>prices</code> getter.</p>
+<div class="theatre" data-scene="bank">
+    <div class="th-h"><span><span lang="en">▶ the bank counter</span><span lang="bn">▶ ব্যাংকের কাউন্টার</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="act" data-k="cu" style="left:12%;top:74%"><span class="ic">🙋</span><span lang="en">you</span><span lang="bn">আপনি</span></div>
+  <div class="act" data-k="te" style="left:52%;top:74%"><span class="ic">🧑‍💼</span><span lang="en">teller</span><span lang="bn">টেলার</span></div>
+  <div class="box keep" data-k="vault" style="left:87%;top:50%;text-align:center"><span style="font-size:30px;display:block">🏦</span><span class="lock">🔒</span> <span lang="en">vault</span><span lang="bn">ভল্ট</span></div>
+  <div class="box" data-k="led" style="left:52%;top:26%;text-align:center"><span class="bl" data-k="ledt">balance ৳3,000</span></div>
+  <div class="bub" data-k="q1" style="left:24%;top:56%"><span lang="en">Withdraw ৳5,000</span><span lang="bn">৳৫,০০০ তুলব</span></div>
+  <div class="bub" data-k="q2" style="left:24%;top:56%"><span lang="en">Withdraw ৳2,000</span><span lang="bn">৳২,০০০ তুলব</span></div>
+  <div class="tok" data-k="cash" style="left:52%;top:64%">💵</div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <p lang="en">Send requests to the cart from outside and watch what gets through. Then try the leaky version of the <code>prices</code> getter.</p>
   <p lang="bn">বাইরে থেকে cart এর কাছে অনুরোধ পাঠান, আর দেখুন কোনটা ঢুকতে পারে। তারপর <code>prices</code> getter এর ফুটো সংস্করণটা চেষ্টা করুন।</p>
   <div class="demo" id="guardDemo">
     <div class="demo-h"><span class="live"><span lang="en">the cart keeps its own rules</span><span lang="bn">cart নিজের নিয়ম নিজেই রাখে</span></span>
@@ -490,7 +629,14 @@ class Cart {
   </table></div>
   <div class="def" lang="en"><span class="tag">// remember it like this</span><p>In the restaurant, <strong>the menu is abstraction</strong>: it shows what you can order, not how it's cooked. <strong>The kitchen door is encapsulation</strong>: it stops customers from walking in and changing the recipe. You can have a lovely menu with the door wide open, or a locked door with a confusing menu.</p></div>
   <div class="def" lang="bn"><span class="tag">// এভাবে মনে রাখুন</span><p>রেস্টুরেন্টে <strong>মেনু হলো abstraction</strong>: কী অর্ডার করা যায় দেখায়, কীভাবে রান্না হয় সেটা না। <strong>রান্নাঘরের দরজা হলো encapsulation</strong>: কাস্টমার যেন ঢুকে রেসিপি বদলে দিতে না পারেন, সেটা আটকায়। চমৎকার মেনু রেখে দরজা হাট করে খোলা রাখা যায়, আবার দরজা তালা দিয়েও মেনুটা জটিল বানিয়ে রাখা যায়।</p></div>
-  <p lang="en">Because they're different, you can have either one without the other. Turn each dial and look at the code.</p>
+<div class="theatre" data-scene="menu">
+    <div class="th-h"><span><span lang="en">▶ the menu and the kitchen door</span><span lang="bn">▶ মেনু আর রান্নাঘরের দরজা</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="act" data-k="cu" style="left:12%;top:74%"><span class="ic">🧑</span><span lang="en">you</span><span lang="bn">আপনি</span></div>
+  <div class="box keep" data-k="menu" style="left:40%;top:44%"><b class="bl"><span lang="en">MENU</span><span lang="bn">মেনু</span></b><br><span lang="en">Biryani</span><span lang="bn">বিরিয়ানি</span> · ৳350<br><span lang="en">Tehari</span><span lang="bn">তেহারি</span> · ৳220<br><span lang="en">Borhani</span><span lang="bn">বোরহানি</span> · ৳80<br><span style="color:var(--accent);font-size:11px"><span lang="en">abstraction</span><span lang="bn">abstraction</span></span></div>
+  <div class="box keep" data-k="door" style="left:80%;top:48%;text-align:center"><span style="font-size:32px;display:block">🚪</span><span class="lock">🔒</span> <span lang="en">kitchen</span><span lang="bn">রান্নাঘর</span><br><span style="color:var(--amber);font-size:11px">encapsulation</span></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <p lang="en">Because they're different, you can have either one without the other. Turn each dial and look at the code.</p>
   <p lang="bn">এরা আলাদা বলেই একটা ছাড়া অন্যটা থাকতে পারে। প্রতিটা ডায়াল ঘুরিয়ে কোডটা দেখুন।</p>
   <div class="demo" id="dialDemo">
     <div class="demo-h"><span class="live"><span lang="en">two separate dials</span><span lang="bn">আলাদা দুটো ডায়াল</span></span></div>
@@ -539,7 +685,19 @@ class Cart {
   <div class="def" lang="bn"><span class="tag">// সংজ্ঞা</span><p><strong>Polymorphism</strong> মানে একই message ভিন্ন ভিন্ন ধরনের object কে পাঠানো যায়, আর প্রত্যেকে নিজের মতো করে উত্তর দেয়। যে পাঠাচ্ছে, সে যাচাই করে না কোন ধরনের object এর সাথে কথা বলছে।</p></div>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>When the restaurant manager says "start your shift!", the chef lights the stove, the waiter sets the tables and the cashier counts the cash in the drawer. One instruction, three different actions, and the manager doesn't need to know how any of the jobs is done.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>রেস্টুরেন্টের ম্যানেজার যখন বলেন "শিফট শুরু করো!", শেফ চুলা ধরান, ওয়েটার টেবিল সাজান, আর ক্যাশিয়ার ড্রয়ারের টাকা গুনে নেন। নির্দেশ একটাই, কাজ তিন রকম, আর কোন কাজ কীভাবে হয়, ম্যানেজারের তা জানার দরকারই নেই।</p></div>
-  <div class="demo" id="polyDemo">
+<div class="theatre" data-scene="mgr">
+    <div class="th-h"><span><span lang="en">▶ one message, three answers</span><span lang="bn">▶ একটা message, তিন রকম উত্তর</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="act" data-k="mg" style="left:30%;top:20%"><span class="ic">🧑‍💼</span><span lang="en">manager</span><span lang="bn">ম্যানেজার</span></div>
+  <div class="bub side" data-k="sh" style="left:38%;top:20%"><span lang="en">Start your shift!</span><span lang="bn">শিফট শুরু করো!</span></div>
+  <div class="act" data-k="w1" style="left:18%;top:58%"><span class="ic" style="font-size:26px">👨‍🍳</span><span lang="en">chef</span><span lang="bn">শেফ</span></div>
+  <div class="act" data-k="w2" style="left:50%;top:58%"><span class="ic" style="font-size:26px">🤵</span><span lang="en">waiter</span><span lang="bn">ওয়েটার</span></div>
+  <div class="act" data-k="w3" style="left:82%;top:58%"><span class="ic" style="font-size:26px">💁</span><span lang="en">cashier</span><span lang="bn">ক্যাশিয়ার</span></div>
+  <div class="box" data-k="a1" style="left:18%;top:87%;padding:4px 8px"><span class="bl"><span lang="en">🔥 stove on</span><span lang="bn">🔥 চুলা জ্বলল</span></span></div>
+  <div class="box" data-k="a2" style="left:50%;top:87%;padding:4px 8px"><span class="bl"><span lang="en">🍽️ tables set</span><span lang="bn">🍽️ টেবিল সাজানো</span></span></div>
+  <div class="box" data-k="a3" style="left:82%;top:87%;padding:4px 8px"><span class="bl" data-k="cnt">💵 ৳0</span></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <div class="demo" id="polyDemo">
     <div class="demo-h"><span class="live"><span lang="en">printReceipt(r), sent to three printers</span><span lang="bn">printReceipt(r), তিনটা প্রিন্টারে পাঠানো</span></span></div>
     <div class="poly-rows" data-prows></div>
     <div class="ctl"><button class="b pri" type="button" data-act="send"><span lang="en">Send to all three</span><span lang="bn">তিনটাতেই পাঠান</span></button><span class="hint"><span lang="en">or tap one printer</span><span lang="bn">অথবা একটা প্রিন্টারে ট্যাপ করুন</span></span></div>
@@ -580,7 +738,18 @@ class Cart {
   <p lang="bn"><strong>Inheritance</strong> (<code>extends</code>) বলে "B হলো এক ধরনের A": B পায় A এর field আর method, আর কিছু বদলে নিতে পারে। কাজের জিনিস, তবে মাত্রা ছাড়িয়ে ব্যবহার করে ফেলাও খুব সহজ। <strong>Composition</strong> বলে "B এর কাছে একটা A আছে": B অন্য object নিজের কাছে রাখে, আর কাজের একেকটা অংশ তাদের দিয়ে করিয়ে নেয়।</p>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Composition is LEGO: you snap small parts together into whatever you need. Inheritance is a family tree: every new mix needs its own new branch. Now imagine a POS terminal that may or may not have a printer, a scale, a card reader and a cash drawer.</p></div>
   <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>Composition হলো LEGO: ছোট ছোট অংশ জোড়া দিয়ে যা দরকার তা-ই বানান। Inheritance হলো বংশতালিকা: প্রতিটা নতুন মিশ্রণের জন্য লাগে নতুন একটা শাখা। এবার একটা POS টার্মিনালের কথা ভাবুন, যার প্রিন্টার, ওজন মাপার স্কেল, কার্ড রিডার আর ক্যাশ ড্রয়ার থাকতেও পারে, না-ও পারে।</p></div>
-  <div class="demo" id="boomDemo">
+<div class="theatre" data-scene="lego">
+    <div class="th-h"><span><span lang="en">▶ LEGO vs a family tree</span><span lang="bn">▶ LEGO বনাম বংশতালিকা</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><span class="zone" style="left:4%"><span lang="en">COMPOSITION</span><span lang="bn">COMPOSITION</span></span><span class="zone" style="left:54%"><span lang="en">INHERITANCE</span><span lang="bn">INHERITANCE</span></span><span class="wall" style="left:50%"></span>
+  <div class="brick on" style="left:25%;top:86%;background:#C4B5FD">Terminal</div>
+  <div class="brick" data-k="k1" style="left:25%;top:68%;background:#6EE7B7">+ Printer</div>
+  <div class="brick" data-k="k2" style="left:25%;top:50%;background:#7DD3FC">+ Scale</div>
+  <div class="brick" data-k="k3" style="left:25%;top:32%;background:#F9C784">+ CardReader</div>
+  <div class="box keep" data-k="cn" style="left:25%;top:17%;padding:2px 10px"><span class="bl" data-k="cnl">1 class</span></div>
+  <div class="box keep" style="left:75%;top:52%;width:44%;min-height:150px"><div class="tree-out" data-k="tr"><span>BasicTerminal</span></div></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <div class="demo" id="boomDemo">
     <div class="demo-h"><span class="live"><span lang="en">optional parts on a terminal</span><span lang="bn">টার্মিনালের ঐচ্ছিক অংশ</span></span><span data-boom-n></span></div>
     <label class="f"><span lang="en">How many optional parts?</span><span lang="bn">কয়টা ঐচ্ছিক অংশ?</span> <input type="range" min="1" max="6" value="2" data-boom></label>
     <div class="cmp" style="margin-top:12px">
@@ -704,9 +873,14 @@ class Checkout {
   <div class="eyebrow">11.</div>
   <h2 lang="en">Myths to unlearn</h2>
   <h2 lang="bn">যে ভুল ধারণাগুলো ভাঙতে হবে</h2>
+  <div class="theatre" data-scene="hooks">
+    <div class="th-h"><span><span lang="en">▶ remember it in 15 seconds</span><span lang="bn">▶ ১৫ সেকেন্ডে মনে রাখুন</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="hooks-wrap" aria-hidden="true"><div class="hooks"><div class="hk" data-k="h1"><span class="e">🧑‍🍳</span><b><span lang="en">Objects own their data</span><span lang="bn">Object নিজের ডেটার মালিক</span></b><span class="s"><span lang="en">Like the chef owns the kitchen.</span><span lang="bn">যেমন রান্নাঘরের মালিক শেফ।</span></span></div><div class="hk" data-k="h2"><span class="e">✉️</span><b><span lang="en">They work by messages</span><span lang="bn">কাজ চলে message দিয়ে</span></b><span class="s"><span lang="en">Ask, don't grab.</span><span lang="bn">চেয়ে নিন, কেড়ে নেবেন না।</span></span></div><div class="hk" data-k="h3"><span class="e">🍽️</span><b><span lang="en">Abstraction</span><span lang="bn">Abstraction</span></b><span class="s"><span lang="en">Show only the menu.</span><span lang="bn">দেখান শুধু মেনুটা।</span></span></div><div class="hk" data-k="h4"><span class="e">🔒</span><b><span lang="en">Encapsulation</span><span lang="bn">Encapsulation</span></b><span class="s"><span lang="en">Guard the kitchen door.</span><span lang="bn">রান্নাঘরের দরজা পাহারা দিন।</span></span></div><div class="hk" data-k="h5"><span class="e">🎭</span><b><span lang="en">Polymorphism</span><span lang="bn">Polymorphism</span></b><span class="s"><span lang="en">One message, many answers.</span><span lang="bn">একটা message, নানা উত্তর।</span></span></div><div class="hk" data-k="h6"><span class="e">🧱</span><b><span lang="en">Composition</span><span lang="bn">Composition</span></b><span class="s"><span lang="en">Build from parts, like LEGO.</span><span lang="bn">LEGO র মতো অংশ জুড়ে বানান।</span></span></div></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
   <p lang="en">Each card is something you'll hear often. Flip it for what's actually true.</p>
   <p lang="bn">প্রতিটা কার্ডে এমন একটা কথা, যা প্রায়ই শুনবেন। আসলে কী সত্যি, উল্টে দেখুন।</p>
-  <div class="flips">
+  </div>
+    <div class="flips">
     <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"OOP means using classes."</span><span lang="bn">"OOP মানে class ব্যবহার করা।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">OOP means objects that own their data and work together through messages. Classes are one way to make them.</span><span lang="bn">OOP মানে এমন object, যারা নিজের ডেটার মালিক আর message দিয়ে একসাথে কাজ করে। Class হলো তাদের বানানোর একটা উপায়।</span></span></span></span></button>
     <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"Encapsulation = private fields + getters and setters."</span><span lang="bn">"Encapsulation = private field + getter আর setter।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">Encapsulation = the object keeps its own rules true. A setter for every field gives the rules away.</span><span lang="bn">Encapsulation = object নিজের নিয়ম নিজে সত্য রাখে। প্রতিটা field এর setter মানে নিয়মের চাবি সবার হাতে তুলে দেওয়া।</span></span></span></span></button>
     <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"Abstraction = the <code>abstract</code> keyword."</span><span lang="bn">"Abstraction = <code>abstract</code> keyword।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">Abstraction = showing callers only what they need. A well-named function is an abstraction too.</span><span lang="bn">Abstraction = caller কে শুধু ততটুকু দেখানো, যতটুকু দরকার। ভালো নামের একটা function ও abstraction।</span></span></span></span></button>
@@ -1158,6 +1332,108 @@ class Checkout {
       }
     });
     reset(); paint(); L.onLang(paint);
+  })();
+  /* ---------- story scenes: each plays when scrolled into view, then loops ---------- */
+  (function () {
+    var tree = function (n) {
+      var parts = ['Printer', 'Scale', 'CardReader'], out = [];
+      for (var m = 0; m < Math.pow(2, n); m++) { var x = ''; for (var b = 0; b < n; b++) if (m & (1 << b)) x += parts[b]; out.push('<span' + (m >= Math.pow(2, n - 1) && n ? ' class="nw"' : '') + '>' + (x || 'Basic') + 'Terminal</span>'); }
+      return out.join('');
+    };
+    var S = {
+      hero: [
+        { add: [['co', 'glow'], ['b1', 'on']], cap: ['Checkout needs the total. It doesn\'t open the cart\'s list. It asks.', 'Checkout এর total দরকার। সে cart এর লিস্ট খুলে দেখে না, জিজ্ঞেস করে।'] },
+        { rm: [['b1', 'on'], ['co', 'glow']], add: [['cart', 'glow'], ['b2', 'on']], cap: ['The cart works it out itself and answers.', 'Cart নিজেই হিসাব করে উত্তর দেয়।'] },
+        { rm: [['b2', 'on'], ['cart', 'glow']], add: [['co', 'glow'], ['b3', 'on']], cap: ['Then Checkout sends the printer one message.', 'তারপর Checkout প্রিন্টারকে একটা message পাঠায়।'] },
+        { rm: [['b3', 'on'], ['co', 'glow']], add: [['pr', 'glow'], ['rc', 'on']], mv: [['rc', 86, 24]], cap: ['The printer deals with the bytes and the paper by itself. Out comes the receipt.', 'বাইট, কাগজ, সব প্রিন্টার নিজেই সামলায়। বেরিয়ে আসে রসিদ।'] },
+        { add: [['cart', 'glow'], ['co', 'glow']], cap: ['Objects keep their own data and talk by messages. That\'s the whole idea.', 'Object নিজের ডেটা নিজের কাছে রাখে, আর কথা বলে message দিয়ে। পুরো ধারণাটা এটুকুই।'], t: 3800 }
+      ],
+      rest: [
+        { add: [['cu', 'glow'], ['bc', 'on']], cap: ['You tell the waiter what you want.', 'আপনি ওয়েটারকে বলেন কী চান।'] },
+        { rm: [['bc', 'on'], ['cu', 'glow']], add: [['wa', 'glow'], ['note', 'on']], mv: [['note', 74, 58]], cap: ['The waiter carries your order into the kitchen. That\'s a message.', 'ওয়েটার আপনার অর্ডার রান্নাঘরে পৌঁছে দেন। এটাই একটা message।'] },
+        { rm: [['note', 'on'], ['wa', 'glow']], add: [['ch', 'glow'], ['pot', 'cook']], cap: ['Only the chef touches the pot and the recipe. Nobody else walks in.', 'হাঁড়ি আর রেসিপিতে হাত দেন শুধু শেফ। আর কেউ ভেতরে ঢোকে না।'] },
+        { rm: [['ch', 'glow']], add: [['plate', 'on']], mv: [['plate', 16, 58]], cap: ['The food comes back out the same way.', 'খাবার ফিরে আসে একই পথে।'] },
+        { add: [['ca', 'glow'], ['bk', 'on']], cap: ['Paying? That\'s the cashier\'s job, and only theirs.', 'টাকা দেবেন? সেটা ক্যাশিয়ারের কাজ, আর কারও না।'] },
+        { rm: [['bk', 'on']], add: [['cu', 'glow'], ['wa', 'glow'], ['ch', 'glow']], cap: ['Everyone owns their own job and their own things, and work happens by asking. That\'s OOP.', 'প্রত্যেকে নিজের কাজ আর নিজের জিনিসের মালিক, আর কাজ এগোয় অনুরোধে। এটাই OOP।'], t: 4000 }
+      ],
+      anat: [
+        { add: [['c1', 'on'], ['id1', 'glow']], cap: ['A new object is born, and it gets an identity: #1.', 'একটা নতুন object জন্ম নিল, সাথে পেল একটা identity: #1।'] },
+        { rm: [['id1', 'glow']], add: [['m1', 'pulse']], txt: [['s1', '[latte]', '[latte]']], cap: ['Call its behaviour, add(), and its state changes.', 'তার behaviour, মানে add() ডাকলেন, আর state বদলে গেল।'] },
+        { rm: [['m1', 'pulse']], add: [['m1', 'pulse2']], txt: [['s1', '[latte, water]', '[latte, water]']], cap: ['State is everything it knows right now.', 'State মানে এই মুহূর্তে সে যা যা জানে।'] },
+        { add: [['c2', 'on']], cap: ['Here\'s another cart with exactly the same state…', 'এই যে আরেকটা cart, হুবহু একই state নিয়ে…'] },
+        { add: [['id1', 'glow'], ['id2', 'glow']], cap: ['…but it\'s #2. Same data, different object. That\'s identity.', '…কিন্তু সে #2। ডেটা এক, object আলাদা। এটাই identity।'], t: 3800 }
+      ],
+      car: [
+        { add: [['wh', 'turn']], cap: ['You drive with a wheel and two pedals.', 'গাড়ি চালান একটা স্টিয়ারিং আর দুটো প্যাডেল দিয়ে।'] },
+        { add: [['bay', 'on']], cap: ['Behind them, a petrol engine does the hard work.', 'এদের পেছনে আসল খাটুনিটা খাটে একটা পেট্রোল ইঞ্জিন।'] },
+        { rm: [['wh', 'turn']], add: [['bay', 'ev']], cap: ['Now swap it for an electric motor…', 'এবার ইঞ্জিন সরিয়ে বসান ইলেকট্রিক মোটর…'] },
+        { add: [['wh', 'turn'], ['bay', 'glow']], cap: ['…and you drive exactly the same way. The wheel is the abstraction.', '…আর আপনি চালান হুবহু আগের মতোই। স্টিয়ারিংটাই abstraction।'], t: 3800 }
+      ],
+      bank: [
+        { mv: [['cu', 72, 74]], add: [['vault', 'shake'], ['vault', 'lockon'], ['vault', 'bad']], cap: ['Walk straight into the vault? It\'s locked.', 'সোজা ভল্টে ঢুকে পড়বেন? তালা দেওয়া।'] },
+        { rm: [['vault', 'shake'], ['vault', 'bad']], mv: [['cu', 24, 74]], add: [['q1', 'on']], cap: ['So you ask the teller instead.', 'তাই টেলারের কাছে চাইলেন।'] },
+        { rm: [['q1', 'on']], add: [['te', 'glow'], ['led', 'on'], ['led', 'bad']], txt: [['ledt', 'balance ৳3,000 · ৳5,000? ✗', 'ব্যালান্স ৳৩,০০০ · ৳৫,০০০? ✗']], cap: ['The teller checks the rule first: you can\'t take out more than you have.', 'টেলার আগে নিয়মটা মিলিয়ে দেখেন: যা আছে, তার বেশি তোলা যায় না।'], t: 3200 },
+        { rm: [['led', 'bad']], add: [['q2', 'on']], txt: [['ledt', 'balance ৳3,000', 'ব্যালান্স ৳৩,০০০']], cap: ['What about a smaller amount?', 'এবার কম টাকা চাইলে?'] },
+        { rm: [['q2', 'on']], add: [['led', 'good'], ['cash', 'on']], mv: [['cash', 24, 60]], txt: [['ledt', 'balance ৳3,000 · ৳2,000? ✓', 'ব্যালান্স ৳৩,০০০ · ৳২,০০০? ✓']], cap: ['It fits the rule, so it goes through. Nobody can break the rule, because there\'s no other way in. That\'s encapsulation.', 'নিয়মে মেলে, তাই টাকা পেলেন। নিয়মটা কেউ ভাঙতে পারে না, কারণ ভেতরে ঢোকার আর কোনো পথই নেই। এটাই encapsulation।'], t: 4400 }
+      ],
+      menu: [
+        { add: [['menu', 'glow'], ['cu', 'glow']], cap: ['The menu shows what you can order, not how it\'s cooked. That\'s abstraction.', 'মেনু দেখায় কী অর্ডার করা যায়, কীভাবে রান্না হয় সেটা না। এটাই abstraction।'], t: 3200 },
+        { rm: [['menu', 'glow']], mv: [['cu', 66, 74]], add: [['door', 'shake'], ['door', 'lockon'], ['door', 'bad']], cap: ['The kitchen door stops you from walking in and changing the recipe. That\'s encapsulation.', 'রান্নাঘরের দরজা আপনাকে ভেতরে ঢুকে রেসিপি বদলাতে দেয় না। এটাই encapsulation।'], t: 3400 },
+        { rm: [['door', 'shake'], ['door', 'bad'], ['cu', 'glow']], mv: [['cu', 12, 74]], add: [['menu', 'glow'], ['door', 'good']], cap: ['One decides what to show. The other protects what\'s hidden.', 'একটা ঠিক করে কী দেখাবেন। অন্যটা আগলে রাখে যা লুকানো।'], t: 3800 }
+      ],
+      mgr: [
+        { add: [['mg', 'glow'], ['sh', 'on']], cap: ['One message, to everyone…', 'সবার জন্য একটাই message…'] },
+        { add: [['w1', 'glow'], ['a1', 'on']], cap: ['The chef lights the stove.', 'শেফ চুলা ধরান।'], t: 1900 },
+        { add: [['w2', 'glow'], ['a2', 'on']], cap: ['The waiter sets the tables.', 'ওয়েটার টেবিল সাজান।'], t: 1900 },
+        { add: [['w3', 'glow'], ['a3', 'on']], txt: [['cnt', '💵 ৳5,000 ✓', '💵 ৳৫,০০০ ✓']], cap: ['The cashier counts the cash.', 'ক্যাশিয়ার টাকা গুনে নেন।'], t: 1900 },
+        { rm: [['sh', 'on']], cap: ['Three different answers, and the manager never had to ask "who are you?". That\'s polymorphism.', 'তিন রকম উত্তর, অথচ ম্যানেজারকে একবারও জিজ্ঞেস করতে হয়নি "তুমি কে?"। এটাই polymorphism।'], t: 4200 }
+      ],
+      lego: [
+        { add: [['k1', 'on']], txt: [['cnl', '2 pieces', '২টা টুকরো'], ['tr', tree(1), tree(1)]], cap: ['Add a printer: one more brick, or twice the subclasses.', 'প্রিন্টার যোগ করলেন: একটা ইট বাড়ল, অথবা subclass হলো দ্বিগুণ।'] },
+        { add: [['k2', 'on']], txt: [['cnl', '3 pieces', '৩টা টুকরো'], ['tr', tree(2), tree(2)]], cap: ['Add a scale: one more brick, or double again.', 'স্কেল যোগ করলেন: আরেকটা ইট, অথবা আবারও দ্বিগুণ।'] },
+        { add: [['k3', 'on']], txt: [['cnl', '4 pieces', '৪টা টুকরো'], ['tr', tree(3), tree(3)]], cap: ['Add a card reader…', 'কার্ড রিডার যোগ করলেন…'] },
+        { add: [['cn', 'good']], cap: ['Three parts: 4 LEGO pieces, or 8 classes in a family tree. Composition grows by adding; inheritance grows by multiplying.', 'তিনটা অংশ: LEGO তে ৪টা টুকরো, বংশতালিকায় ৮টা class। Composition বাড়ে যোগ করে; inheritance বাড়ে গুণ করে।'], t: 4600 }
+      ],
+      hooks: [
+        { add: [['h1', 'on']], cap: ['Objects own their data…', 'Object নিজের ডেটার মালিক…'], t: 1700 },
+        { add: [['h2', 'on']], cap: ['…and work by asking each other.', '…আর কাজ চলে একে অন্যকে অনুরোধ করে।'], t: 1700 },
+        { add: [['h3', 'on']], cap: ['Abstraction: show only the menu.', 'Abstraction: দেখান শুধু মেনুটা।'], t: 1700 },
+        { add: [['h4', 'on']], cap: ['Encapsulation: guard the kitchen.', 'Encapsulation: রান্নাঘর আগলে রাখুন।'], t: 1700 },
+        { add: [['h5', 'on']], cap: ['Polymorphism: one message, many answers.', 'Polymorphism: একটা message, নানা উত্তর।'], t: 1700 },
+        { add: [['h6', 'on']], cap: ['Composition: build from parts.', 'Composition: অংশ জুড়ে জুড়ে বানান।'], t: 1700 },
+        { cap: ['That\'s OOP in six lines, and not one of them says "class".', 'ছয় লাইনে পুরো OOP, আর একটা লাইনেও "class" শব্দটা নেই।'], t: 4500 }
+      ]
+    };
+    [].slice.call(document.querySelectorAll('[data-scene]')).forEach(function (el) {
+      var steps = S[el.getAttribute('data-scene')]; if (!steps) return;
+      var K = {}, init = {}, txtNow = {}, i = -1, timer = null, visible = false;
+      [].slice.call(el.querySelectorAll('[data-k]')).forEach(function (k) { var n = k.getAttribute('data-k'); K[n] = k; init[n] = { c: k.className, l: k.style.left, t: k.style.top, h: k.innerHTML }; });
+      var cap = el.querySelector('[data-cap]'), dots = el.querySelector('[data-dots]');
+      dots.innerHTML = steps.map(function () { return '<i></i>'; }).join('');
+      function reset() { Object.keys(K).forEach(function (n) { var k = K[n], o = init[n]; k.className = o.c; k.style.left = o.l; k.style.top = o.t; if (txtNow[n]) k.innerHTML = o.h; }); txtNow = {}; }
+      function caption(anim) { var st = steps[i]; if (!st) { cap.textContent = ''; return; } cap.textContent = T(st.cap[0], st.cap[1]); if (anim) { cap.classList.remove('pop'); void cap.offsetWidth; cap.classList.add('pop'); } }
+      function apply(st) {
+        (st.rm || []).forEach(function (a) { if (K[a[0]]) K[a[0]].classList.remove(a[1]); });
+        (st.add || []).forEach(function (a) { var k = K[a[0]]; if (!k) return; if (a[1] === 'shake') { k.classList.remove('shake'); void k.offsetWidth; } k.classList.add(a[1]); });
+        (st.mv || []).forEach(function (a) { if (K[a[0]]) { K[a[0]].style.left = a[1] + '%'; K[a[0]].style.top = a[2] + '%'; } });
+        (st.txt || []).forEach(function (a) { if (K[a[0]]) { txtNow[a[0]] = [a[1], a[2]]; K[a[0]].innerHTML = T(a[1], a[2]); } });
+      }
+      function paintDots() { [].slice.call(dots.children).forEach(function (d, n) { d.className = n === i ? 'on' : n < i ? 'past' : ''; }); }
+      function next() {
+        timer = null;
+        if (i >= steps.length - 1) { reset(); i = -1; paintDots(); cap.textContent = ''; timer = setTimeout(next, 700); return; }
+        i++; apply(steps[i]); caption(true); paintDots();
+        if (visible) timer = setTimeout(next, steps[i].t || 2700);
+      }
+      function play() { if (!timer) timer = setTimeout(next, i < 0 ? 400 : (steps[i].t || 2700)); }
+      function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+      el.querySelector('[data-replay]').addEventListener('click', function () { stop(); reset(); i = -1; paintDots(); visible = true; next(); });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) play(); else stop(); }); }, { threshold: 0.35 });
+        io.observe(el);
+      } else { visible = true; play(); }
+      L.onLang(function () { caption(false); Object.keys(txtNow).forEach(function (n) { K[n].innerHTML = T(txtNow[n][0], txtNow[n][1]); }); });
+    });
   })();
 })();
 </script>
