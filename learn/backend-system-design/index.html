@@ -1103,8 +1103,11 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
       var k = b.getAttribute('data-q');
       if (k === 'crash') {
         var i = workers.findIndex(function (j) { return j && !j.poison; });
+        // the worker crashes after sending the email but before marking the job done:
+        // that first email really went out, so it counts as sent now
         if (i < 0) { var n = job(); n.sent = true; q.unshift(n); }
         else { var j = workers[i]; workers[i] = null; j.sent = true; q.unshift(j); }
+        done++;
       }
       if (k === 'poison') q.push(job({ poison: true }));
       if (k === 'idem') { idem = !idem; b.setAttribute('aria-pressed', idem ? 'true' : 'false'); }
