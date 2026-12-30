@@ -143,6 +143,83 @@ html[data-lang="bn"] .brk { font-family: 'Hind Siliguri', sans-serif; font-size:
 .week p { margin: 4px 0 0; font-size: 15px; }
 .week .try { color: var(--accent); font: 12.5px var(--mono); }
 html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+
+/* picture stories */
+.sb .sbf { display: none; }
+.sb .sbf.on { display: block; animation: slidein .4s cubic-bezier(.2,.7,.2,1); }
+.sb-art { min-height: 120px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; padding: 14px 8px; border-radius: 12px; background: radial-gradient(circle at 50% 120%, rgba(125,211,252,.10), transparent 70%); }
+.sb-art .e { display: inline-block; font-size: 40px; line-height: 1; opacity: 0; animation: epop .45s cubic-bezier(.2,.7,.2,1.3) forwards; animation-delay: var(--d, 0s); }
+.sb-art .e.sm { font-size: 28px; }
+.sb-art .e.walk { animation-name: ewalk; animation-duration: .7s; }
+.sb-art .e.bob { animation: epop .45s forwards, bob 1.6s ease-in-out .5s infinite; animation-delay: var(--d, 0s), calc(var(--d, 0s) + .5s); }
+.sb-art .e.shake { animation: epop .45s forwards, shake .5s ease-in-out .6s 3; animation-delay: var(--d, 0s), calc(var(--d, 0s) + .5s); }
+.sb-art .e.fade { animation: epop .45s forwards, efade 1s ease-in 1.4s forwards; animation-delay: var(--d, 0s), calc(var(--d, 0s) + 1.2s); }
+.sb-art .e.tag { font: 600 15px var(--mono); padding: 6px 10px; border-radius: 8px; background: #F4F1EA; color: #222; }
+.sb-art .e.tag.bad { background: #FFD9D9; color: #7A1F1F; }
+.sb-art .e.tag.ok { background: #D8F7E9; color: #0B4A33; }
+.sb-art .e.arrow { font-size: 24px; color: var(--sub); }
+.sb-art .gap { width: 18px; }
+.sb-art .rail { display: inline-flex; gap: 4px; padding: 6px 8px; border-bottom: 3px solid #6E5D3A; min-width: 90px; justify-content: center; }
+@keyframes epop { from { opacity: 0; transform: scale(.4) translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ewalk { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes efade { to { opacity: .15; transform: translateX(30px); } }
+.sb-dots { display: inline-flex; gap: 6px; }
+.sb-dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid var(--line-2); background: #1A2633; cursor: pointer; }
+.sb-dots button.on { background: var(--accent); border-color: var(--accent); transform: scale(1.2); }
+/* one tap, live */
+.hf { margin-top: 22px; }
+.hf svg text { font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: #C7D2DD; }
+html[data-lang="bn"] .hf svg text.lb { font-family: 'Hind Siliguri', sans-serif; font-size: 13px; }
+.hf .n rect { fill: #132030; stroke: #2B3A4B; stroke-width: 1.4; transition: stroke .25s, fill .25s; }
+.hf .n.on rect { stroke: #6EE7B7; fill: #11241F; }
+.hf .w { stroke: #2B3A4B; stroke-width: 1.5; stroke-dasharray: 5 5; fill: none; }
+.hf .clock { font: 600 13px var(--mono); color: var(--amber); }
+/* race */
+.race { display: grid; gap: 10px; margin-top: 8px; }
+.lane { display: grid; grid-template-columns: 130px 1fr 80px; gap: 10px; align-items: center; font-size: 14px; }
+@media (max-width: 560px) { .lane { grid-template-columns: 90px 1fr 60px; } }
+.track { position: relative; height: 30px; border-radius: 8px; background: #0E1621; border: 1px solid var(--line); }
+.track .car { position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; transition: left linear; }
+.track .flag { position: absolute; right: 6px; top: 5px; font-size: 15px; }
+.lane .t { font: 600 13px var(--mono); color: var(--ink); text-align: right; }
+/* traffic curve */
+.curve path.ln2 { fill: none; stroke: var(--blue); stroke-width: 2.5; }
+.curve path.ar { fill: rgba(125,211,252,.12); }
+.curve text { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: #9DABB9; }
+html[data-lang="bn"] .curve text.lb { font-family: 'Hind Siliguri', sans-serif; font-size: 12.5px; }
+.curve .avg { stroke: var(--amber); stroke-dasharray: 5 5; stroke-width: 1.5; }
+.curve .pk { fill: #F8A1A1; }
+.ratio { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 12px; font-size: 18px; line-height: 1; }
+.ratio span { opacity: 0; animation: epop .3s forwards; animation-delay: var(--d, 0s); }
+/* fan-out */
+.fan svg text { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: #C7D2DD; }
+.fan .box { fill: #132030; stroke: #2B3A4B; stroke-width: 1.3; transition: fill .3s, stroke .3s; }
+.fan .box.hit { fill: #11241F; stroke: #6EE7B7; }
+/* split network */
+.split { display: grid; grid-template-columns: 1fr 90px 1fr; gap: 8px; align-items: center; margin: 12px 0; }
+.split .pane { text-align: center; min-height: 0; }
+.split .bal { font: 600 24px var(--display); color: var(--ink); }
+.split .link { text-align: center; font: 600 12px var(--mono); color: var(--accent); }
+.split .link.cut { color: var(--red); }
+.split .link i { display: block; height: 3px; border-radius: 2px; background: currentColor; margin: 6px 0; }
+.split .link.cut i { background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 16px); }
+/* trace waterfall */
+.wf { display: grid; gap: 6px; margin-top: 8px; }
+.wf .row { display: grid; grid-template-columns: minmax(120px, 210px) 1fr 56px; gap: 10px; align-items: center; font-size: 13.5px; }
+@media (max-width: 560px) { .wf .row { grid-template-columns: 1fr 50px; } .wf .row .bar { grid-column: 1 / -1; grid-row: 2; } }
+.wf .bar { position: relative; height: 16px; background: #0E1621; border: 1px solid var(--line); border-radius: 5px; }
+.wf .bar i { position: absolute; top: 2px; bottom: 2px; width: 0; border-radius: 4px; background: var(--blue); transition: width .6s cubic-bezier(.2,.7,.2,1); }
+.wf .bar i.slow { background: var(--red); }
+.wf .ms { font: 600 12.5px var(--mono); color: var(--ink); text-align: right; }
+/* hashing ring */
+.shwrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.shwrap .ring { width: 210px; height: 210px; flex: none; margin: 0 auto; }
+.shwrap .shcol { flex: 1; min-width: 220px; }
+.ring .u { transition: fill .5s; }
+.ring .u.mv { animation: mv 1.2s ease-out 2; }
+@keyframes mv { 0% { r: 3; } 40% { r: 7; } 100% { r: 3; } }
+@media (prefers-reduced-motion: reduce) { .sb-art .e, .ratio span { opacity: 1; animation: none !important; } }
 </style>
 </head>
 <body data-guide="backend-system-design">
@@ -186,6 +263,7 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
   <p class="lead" lang="en">You call <code>GET /feed</code> and the answer comes back in 80 ms. Behind that one call there might be a load balancer, twenty servers, Redis, three copies of a database and a queue full of jobs. Each piece exists because something broke without it. This guide shows you each piece the way you already think as a mobile developer: what problem it solves, what happens under the hood, and what it costs.</p>
   <p class="lead" lang="bn">আপনি <code>GET /feed</code> কল করলেন, ৮০ মিলিসেকেন্ডে উত্তর চলে এল। ওই একটা কলের পেছনে থাকতে পারে একটা load balancer, বিশটা সার্ভার, Redis, database এর তিনটা কপি আর কাজে ঠাসা একটা queue। প্রতিটা অংশ আছে কারণ ওটা ছাড়া একদিন কিছু একটা ভেঙে পড়েছিল। এই গাইড প্রতিটা অংশ দেখাবে ঠিক সেভাবে, যেভাবে একজন মোবাইল ডেভেলপার হিসেবে আপনি এমনিতেই ভাবেন: এটা কোন সমস্যা মেটায়, ভেতরে আসলে কী ঘটে, আর এর বিনিময়ে কী দিতে হয়।</p>
   <div class="meta-row"><span class="chip g"><span lang="en">mobile → backend system design</span><span lang="bn">মোবাইল → ব্যাকএন্ড সিস্টেম ডিজাইন</span></span><span class="chip"><span lang="en">about 60 min + a 6-stage roadmap</span><span lang="bn">প্রায় ৬০ মিনিট + ৬ ধাপের রোডম্যাপ</span></span><span class="chip"><span lang="en">a live demo in every section</span><span lang="bn">প্রতিটা অংশে লাইভ ডেমো</span></span></div>
+  <div class="demo hf" id="heroFlow"><div class="demo-h"><span class="live"><span lang="en">one tap, live: watch what happens behind it</span><span lang="bn">একটা ট্যাপ, লাইভ: পেছনে কী ঘটে দেখুন</span></span><span class="clock" data-hf-clock>0 ms</span></div><svg viewBox="0 0 640 150" role="img" aria-label="Animation of one request going from a phone through a load balancer to a server, then to Redis or the database, and back" data-hf-svg></svg><p class="scene-cap" data-hf-cap></p></div>
 </div>
 
 <section class="s" id="map">
@@ -228,7 +306,7 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
   <h2 lang="en">Grow an app from 100 to 10 million users</h2>
   <h2 lang="bn">একটা অ্যাপকে ১০০ থেকে ১ কোটি ইউজারে নিয়ে যান</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A tea stall starts with one person who takes orders, makes tea and washes cups. When the line grows, you hire a second person (more servers), keep a flask of tea ready (cache), let someone else wash cups in the back (queue and workers), and open a second stall in the next street (more regions). Nobody plans all of this on day one. Each step comes when something hurts.</p></div>
-  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একটা চায়ের দোকান শুরু হয় একজন মানুষ দিয়ে: তিনিই অর্ডার নেন, চা বানান, কাপ ধোন। লাইন লম্বা হলে আরেকজন লোক রাখেন (আরো সার্ভার), ফ্লাস্কে আগে থেকে চা বানিয়ে রাখেন (cache), পেছনে আরেকজনকে কাপ ধোয়ার দায়িত্ব দেন (queue আর worker), পাশের গলিতে আরেকটা দোকান খোলেন (আরো region)। প্রথম দিনেই কেউ এসব প্ল্যান করে না। ব্যথা যখন যেখানে, সমাধানও তখন সেখানে।</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একটা চায়ের দোকান শুরু হয় একজন মানুষ দিয়ে: তিনিই অর্ডার নেন, চা বানান, কাপ ধোন। লাইন লম্বা হলে আরেকজন লোক রাখেন (আরো সার্ভার), ফ্লাস্কে আগে থেকে চা বানিয়ে রাখেন (cache), পেছনে আরেকজনকে কাপ ধোয়ার দায়িত্ব দেন (queue আর worker), পাশের গলিতে আরেকটা দোকান খোলেন (আরো region)। প্রথম দিনেই কেউ এসব প্ল্যান করে না। ব্যথা যখন যেখানে, সমাধানও তখন সেখানে।</p></div><div class="demo sb" data-story><div class="demo-h"><span class="live"><span lang="en">the tea stall, growing</span><span lang="bn">চায়ের দোকান, বড় হচ্ছে</span></span><span class="sb-dots"></span></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e bob">🧑‍🍳</span><span class="e " style="--d:0.2s">🫖</span><span class="gap"></span><span class="e arrow" style="--d:0.3s">⬅</span><span class="e walk" style="--d:0.5s">🧍</span><span class="e walk" style="--d:0.7s">🧍</span></div><p class="scene-cap"><span lang="en">Day one: one person takes orders, makes tea and washes cups.</span><span lang="bn">প্রথম দিন: একজনই অর্ডার নেন, চা বানান, কাপ ধোন।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e shake">🧑‍🍳</span><span class="e ">🫖</span><span class="gap"></span><span class="e walk" style="--d:0.2s">🧍</span><span class="e walk" style="--d:0.35s">🧍</span><span class="e walk" style="--d:0.5s">🧍</span><span class="e walk" style="--d:0.65s">🧍</span><span class="e walk" style="--d:0.8s">🧍</span><span class="e walk" style="--d:0.95s">🧍</span><span class="e fade" style="--d:1.2s">😤</span></div><p class="scene-cap"><span lang="en">Word spreads. The line grows, and people start leaving.</span><span lang="bn">নাম ছড়াল। লাইন লম্বা হচ্ছে, মানুষ বিরক্ত হয়ে চলে যাচ্ছে।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">🧑‍🍳</span><span class="e " style="--d:0.3s">👩‍🍳</span><span class="e " style="--d:0.5s">🫖</span><span class="e bob" style="--d:0.8s">🧉</span><span class="gap"></span><span class="e walk" style="--d:1s">🧍</span><span class="e " style="--d:1.3s">😊</span></div><p class="scene-cap"><span lang="en">A second person, and a flask of tea kept ready: more servers, plus a cache.</span><span lang="bn">আরেকজন লোক, আর ফ্লাস্কে আগে থেকে বানানো চা: বেশি সার্ভার, সাথে cache।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">🧑‍🍳</span><span class="e ">👩‍🍳</span><span class="gap"></span><span class="e walk" style="--d:0.3s">🍵</span><span class="e walk" style="--d:0.5s">🍵</span><span class="e arrow" style="--d:0.7s">➡</span><span class="e bob" style="--d:0.9s">🧽</span><span class="e " style="--d:1s">🧑</span></div><p class="scene-cap"><span lang="en">Cups are washed at the back, away from the counter: a queue and a worker.</span><span lang="bn">কাপ ধোয়া হয় পেছনে, কাউন্টার থেকে দূরে: queue আর worker।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">🏪</span><span class="e sm" style="--d:0.2s">🧍</span><span class="e sm" style="--d:0.3s">🧍</span><span class="gap"></span><span class="e arrow" style="--d:0.5s">🛣️</span><span class="gap"></span><span class="e " style="--d:0.8s">🏪</span><span class="e sm" style="--d:1s">🧍</span><span class="e sm" style="--d:1.1s">🧍</span></div><p class="scene-cap"><span lang="en">A second stall opens in the next street, close to more customers: a second region.</span><span lang="bn">পাশের গলিতে দ্বিতীয় দোকান, আরো কাস্টমারের কাছে: দ্বিতীয় region।</span></p></div></div>
   <p lang="en">Drag the slider. Watch what breaks at each size and which block arrives to fix it. New blocks glow green.</p>
   <p lang="bn">স্লাইডারটা টানুন। দেখুন প্রতিটা ধাপে কী ভাঙে, আর কোন ব্লক এসে সেটা সারায়। নতুন ব্লক এলে সেটা সবুজ হয়ে জ্বলে উঠবে।</p>
   <div class="demo" id="growDemo">
@@ -267,6 +345,7 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
     <li><strong>ভিড়ের সময় চাপ গড়ের ২ থেকে ৫ গুণ।</strong> খাবারের অ্যাপে দুপুর আর রাতের খাবারের সময়, চ্যাটে রাত ৯টা। ডিজাইন করুন ভিড়ের সময়ের জন্য।</li>
     <li><strong>সাধারণত পড়া হয় লেখার চেয়ে ১০ থেকে ১০০ গুণ বেশি।</strong> মানুষ পোস্ট করে কম, স্ক্রল করে অনেক বেশি। Cache আর read copy কেন আছে, তার উত্তর এই একটা কথাতেই।</li>
   </ul>
+  <div class="demo" id="dayDemo"><div class="demo-h"><span class="live"><span lang="en">a food app's day, hour by hour</span><span lang="bn">একটা খাবারের অ্যাপের একদিন, ঘণ্টা ধরে</span></span></div><svg class="curve" viewBox="0 0 640 210" role="img" aria-label="Line chart of requests per hour across one day, with peaks at lunch and dinner far above the average" data-day-svg></svg><p class="hint" style="margin:10px 0 0"><span lang="en">and for every post someone writes…</span><span lang="bn">আর প্রতিটা পোস্ট লেখার বিপরীতে…</span></p><div class="ratio" data-ratio aria-hidden="true"></div><p class="scene-cap" data-day-cap></p></div>
 </section>
 
 <section class="s" id="lb">
@@ -274,7 +353,7 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
   <h2 lang="en">Load balancers, and why servers should forget you</h2>
   <h2 lang="bn">Load balancer, আর সার্ভার আপনাকে ভুলে গেলেই কেন ভালো</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A supermarket with five tills has one person at the front who points you to a free one. That person is the load balancer. It works only if every till can serve any customer. If till 2 kept your shopping list in its drawer, being sent to till 4 would mean starting again.</p></div>
-  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>পাঁচটা কাউন্টারওয়ালা একটা সুপারশপে সামনে একজন দাঁড়িয়ে থাকেন, যিনি দেখিয়ে দেন কোন কাউন্টার ফাঁকা। উনিই load balancer। এটা কাজ করে শুধু তখনই, যখন যেকোনো কাউন্টার যেকোনো কাস্টমারকে সামলাতে পারে। ২ নম্বর কাউন্টার যদি আপনার বাজারের লিস্ট নিজের ড্রয়ারে রেখে দেয়, তাহলে ৪ নম্বরে পাঠানো মানে আবার গোড়া থেকে শুরু।</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>পাঁচটা কাউন্টারওয়ালা একটা সুপারশপে সামনে একজন দাঁড়িয়ে থাকেন, যিনি দেখিয়ে দেন কোন কাউন্টার ফাঁকা। উনিই load balancer। এটা কাজ করে শুধু তখনই, যখন যেকোনো কাউন্টার যেকোনো কাস্টমারকে সামলাতে পারে। ২ নম্বর কাউন্টার যদি আপনার বাজারের লিস্ট নিজের ড্রয়ারে রেখে দেয়, তাহলে ৪ নম্বরে পাঠানো মানে আবার গোড়া থেকে শুরু।</p></div><div class="demo sb" data-story><div class="demo-h"><span class="live"><span lang="en">the supermarket tills</span><span lang="bn">সুপারশপের কাউন্টার</span></span><span class="sb-dots"></span></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e walk">🛒</span><span class="e bob" style="--d:0.3s">💁</span><span class="e arrow" style="--d:0.5s">➡</span><span class="e " style="--d:0.7s">1️⃣</span><span class="e " style="--d:0.8s">2️⃣</span><span class="e " style="--d:0.9s">3️⃣</span><span class="e " style="--d:1s">4️⃣</span><span class="e " style="--d:1.1s">5️⃣</span></div><p class="scene-cap"><span lang="en">One person at the front points you to a free till.</span><span lang="bn">সামনে একজন দেখিয়ে দেন কোন কাউন্টার ফাঁকা।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">2️⃣</span><span class="e fade" style="--d:0.3s">📋</span><span class="gap"></span><span class="e walk" style="--d:0.5s">🛒</span><span class="e arrow" style="--d:0.7s">➡</span><span class="e " style="--d:0.9s">4️⃣</span><span class="e shake" style="--d:1.1s">😩</span></div><p class="scene-cap"><span lang="en">Your list stayed in till 2's drawer. You're sent to till 4, so you start again.</span><span lang="bn">আপনার লিস্ট রয়ে গেছে ২ নম্বর কাউন্টারের ড্রয়ারে। পাঠানো হলো ৪ নম্বরে, তাই আবার গোড়া থেকে।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">🧍</span><span class="e bob" style="--d:0.3s">📋</span><span class="e arrow" style="--d:0.5s">➡</span><span class="e " style="--d:0.7s">1️⃣</span><span class="e " style="--d:0.8s">2️⃣</span><span class="e " style="--d:0.9s">3️⃣</span><span class="e " style="--d:1s">4️⃣</span><span class="e " style="--d:1.1s">5️⃣</span><span class="e " style="--d:1.4s">😊</span></div><p class="scene-cap"><span lang="en">Keep the list in your own hand and any till can serve you. That list is your token.</span><span lang="bn">লিস্ট নিজের হাতে রাখুন, তাহলে যেকোনো কাউন্টারই সামলাতে পারবে। ওই লিস্টটাই আপনার token।</span></p></div></div>
   <p lang="en">One server has limits: CPU, memory, and it can crash. The fix is to run several copies behind a <strong>load balancer</strong>, which sends each request to one of them and stops sending to a copy that fails its <strong>health check</strong>. This is called <strong>scaling out</strong> (more machines), as opposed to <strong>scaling up</strong> (a bigger machine). Scaling up is simpler, until you hit the biggest machine you can buy.</p>
   <p lang="bn">একটা সার্ভারের সীমা আছে: CPU, মেমোরি, আর যেকোনো সময় crash করতে পারে। সমাধান হলো কয়েকটা কপি চালানো, সামনে একটা <strong>load balancer</strong> রেখে। এটা প্রতিটা রিকোয়েস্ট কোনো একটা কপিতে পাঠায়, আর যে কপি <strong>health check</strong> এ ফেইল করে, তাকে পাঠানো বন্ধ করে দেয়। একে বলে <strong>scale out</strong> (বেশি মেশিন), আর এর উল্টো <strong>scale up</strong> (বড় মেশিন)। Scale up সহজ, যতক্ষণ না বাজারের সবচেয়ে বড় মেশিনটাও কম পড়ে।</p>
   <div class="demo" id="lbDemo">
@@ -302,13 +381,15 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
   <h2 lang="en">Caching, and why every backend seems to have Redis</h2>
   <h2 lang="bn">Cache, আর সব ব্যাকএন্ডে Redis থাকে কেন</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A shopkeeper is asked "how much is the biryani?" two hundred times a day. Walking to the back office to check the price book each time is the database. Writing the price on a small board next to the till is the cache. It's fast, but if the price changes and nobody updates the board, customers see the old price.</p></div>
-  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একজন দোকানদারকে দিনে দুইশবার জিজ্ঞেস করা হয় "বিরিয়ানি কত?"। প্রতিবার পেছনের অফিসে গিয়ে দামের খাতা দেখা হলো database। কাউন্টারের পাশে ছোট একটা বোর্ডে দামটা লিখে রাখা হলো cache। এটা দ্রুত, কিন্তু দাম বদলানোর পর কেউ বোর্ড না মুছলে কাস্টমার পুরনো দামই দেখবেন।</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একজন দোকানদারকে দিনে দুইশবার জিজ্ঞেস করা হয় "বিরিয়ানি কত?"। প্রতিবার পেছনের অফিসে গিয়ে দামের খাতা দেখা হলো database। কাউন্টারের পাশে ছোট একটা বোর্ডে দামটা লিখে রাখা হলো cache। এটা দ্রুত, কিন্তু দাম বদলানোর পর কেউ বোর্ড না মুছলে কাস্টমার পুরনো দামই দেখবেন।</p></div><div class="demo sb" data-story><div class="demo-h"><span class="live"><span lang="en">the shop's price board</span><span lang="bn">দোকানের দামের বোর্ড</span></span><span class="sb-dots"></span></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">🧍</span><span class="e bob" style="--d:0.2s">❓</span><span class="gap"></span><span class="e walk" style="--d:0.5s">🚶</span><span class="e walk" style="--d:0.8s">🚶</span><span class="e arrow" style="--d:1s">➡</span><span class="e " style="--d:1.2s">📒</span><span class="e " style="--d:1.5s">😓</span></div><p class="scene-cap"><span lang="en">"How much is the biryani?" Every time, a walk to the price book in the back office. That's the database.</span><span lang="bn">"বিরিয়ানি কত?" প্রতিবার হেঁটে পেছনের অফিসে দামের খাতা দেখা। এটাই database।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">🧍</span><span class="e " style="--d:0.2s">❓</span><span class="e arrow" style="--d:0.4s">➡</span><span class="e " style="--d:0.6s">🪧</span><span class="e tag ok" style="--d:0.8s">৳250</span><span class="e bob" style="--d:1s">⚡</span></div><p class="scene-cap"><span lang="en">Write the price on a board by the till. The answer is instant. That's the cache.</span><span lang="bn">কাউন্টারের পাশে একটা বোর্ডে দামটা লিখে রাখুন। উত্তর সাথে সাথে। এটাই cache।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">📒</span><span class="e tag ok" style="--d:0.3s">৳280</span><span class="gap"></span><span class="e " style="--d:0.6s">🪧</span><span class="e tag bad" style="--d:0.8s">৳250</span><span class="e shake" style="--d:1.1s">😬</span></div><p class="scene-cap"><span lang="en">The price goes up in the book, but the board still says ৳250. That's stale cache.</span><span lang="bn">খাতায় দাম বাড়ল, অথচ বোর্ডে তবু লেখা ৳২৫০। এটাই পুরনো cache।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">📒</span><span class="e tag ok" style="--d:0.2s">৳280</span><span class="e arrow" style="--d:0.4s">➡</span><span class="e bob" style="--d:0.6s">🧽</span><span class="e " style="--d:0.8s">🪧</span><span class="e tag ok" style="--d:1s">৳280</span><span class="e " style="--d:1.2s">⏰</span></div><p class="scene-cap"><span lang="en">Wipe the board whenever the book changes, and rewrite it every morning anyway: delete on change, plus a TTL.</span><span lang="bn">খাতা বদলালেই বোর্ড মুছে দিন, আর যাই হোক প্রতিদিন সকালে নতুন করে লিখুন: বদলালে মোছা, সাথে TTL।</span></p></div></div>
   <h3 lang="en">So what is Redis, really?</h3>
   <h3 lang="bn">তাহলে Redis আসলে কী?</h3>
   <p lang="en"><strong>Redis is a separate server that keeps data in memory (RAM)</strong>, not on disk like a normal database. Reading from RAM over the local network takes well under a millisecond, while a database query often takes a few milliseconds, and much more when it's busy. It's like a giant <code>Map&lt;String, Value&gt;</code> that every one of your servers can share, where each key can have an expiry time.</p>
   <p lang="bn"><strong>Redis হলো একটা আলাদা সার্ভার, যেটা ডেটা রাখে মেমোরিতে (RAM)</strong>, সাধারণ database এর মতো ডিস্কে না। লোকাল নেটওয়ার্কে RAM থেকে পড়তে এক মিলিসেকেন্ডেরও অনেক কম লাগে, যেখানে একটা database query তে প্রায়ই কয়েক মিলিসেকেন্ড লাগে, আর ব্যস্ত থাকলে আরো অনেক বেশি। ভাবুন বিশাল একটা <code>Map&lt;String, Value&gt;</code>, যেটা আপনার সব সার্ভার শেয়ার করে, আর প্রতিটা key এর একটা মেয়াদ থাকতে পারে।</p>
   <p lang="en">"Why not just keep a map inside each server?" Good question, and you can, for small things. But with ten servers you get ten different maps that disagree, each one is wiped on every deploy, and memory used for caching is memory your app can't use. A shared Redis solves all three.</p>
   <p lang="bn">"প্রতিটা সার্ভারের ভেতরেই একটা map রাখলে হয় না?" ভালো প্রশ্ন, আর ছোটখাটো জিনিসের জন্য রাখাই যায়। কিন্তু দশটা সার্ভার মানে দশটা আলাদা map, যারা একে অপরের সাথে মেলে না; প্রতিবার deploy করলে সব মুছে যায়; আর cache যে মেমোরি খায়, সেটা আপনার অ্যাপ আর পায় না। একটা শেয়ার করা Redis তিনটা সমস্যাই মেটায়।</p>
+
+  <div class="demo" id="raceDemo"><div class="demo-h"><span class="live"><span lang="en">Redis vs the database, slowed down 160 times</span><span lang="bn">Redis বনাম database, ১৬০ গুণ ধীর করে</span></span></div><div class="race"><div class="lane"><span><span lang="en">Redis (memory)</span><span lang="bn">Redis (মেমোরি)</span></span><span class="track"><i class="car" style="background:#6EE7B7"></i><span class="flag">🏁</span></span><span class="t" data-r-t="0"></span></div><div class="lane"><span><span lang="en">database, indexed</span><span lang="bn">database, index সহ</span></span><span class="track"><i class="car" style="background:#7DD3FC"></i><span class="flag">🏁</span></span><span class="t" data-r-t="1"></span></div><div class="lane"><span><span lang="en">database, busy</span><span lang="bn">database, ব্যস্ত</span></span><span class="track"><i class="car" style="background:#F8A1A1"></i><span class="flag">🏁</span></span><span class="t" data-r-t="2"></span></div></div><div class="ctl"><button class="b pri" type="button" data-race><span lang="en">▶ Race them</span><span lang="bn">▶ দৌড় শুরু</span></button></div><p class="scene-cap" data-r-cap></p></div>
   <div class="demo" id="cacheDemo">
     <div class="demo-h"><span class="live"><span lang="en">cache-aside, live</span><span lang="bn">cache-aside, লাইভ</span></span><span data-c-stats></span></div>
     <div class="ctl">
@@ -421,8 +502,10 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
       <button class="b pri" type="button" data-sh="add"><span lang="en">Add a shard</span><span lang="bn">একটা shard যোগ করুন</span></button>
       <button class="b" type="button" data-sh="reset"><span lang="en">Back to 4</span><span lang="bn">আবার ৪টা shard এ</span></button>
     </div>
+    <div class="shwrap"><svg class="ring" viewBox="0 0 220 220" role="img" aria-label="Ring of 150 users coloured by the shard they live on; users that move flash" data-sh-ring></svg><div class="shcol">
     <div class="shbars" data-sh-bars></div>
     <div class="shnames" data-sh-names></div>
+    </div></div>
     <p class="scene-cap" data-sh-note></p>
   </div>
   <p lang="en">With <code>% N</code>, going from 4 to 5 machines moves about 80% of all users, which means copying most of your data while the app is live. <strong>Consistent hashing</strong> places machines and users on a circle; a new machine only takes users from its neighbours, so only about 1 in 5 moves. That's why systems like Cassandra and DynamoDB use it.</p>
@@ -436,7 +519,7 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
   <h2 lang="en">Queues and workers: do it later, do it safely</h2>
   <h2 lang="bn">Queue আর worker: পরে করুন, নিরাপদে করুন</h2>
   <div class="story" lang="en"><span class="tag">// think of it like this</span><p>At a busy restaurant the waiter doesn't cook. They pin the order slip on a rail and go back to the tables. Cooks take slips off the rail one by one. If a cook drops a dish, the slip goes back on the rail. If the rail gets long, you add a cook, not a waiter.</p></div>
-  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ব্যস্ত রেস্টুরেন্টে ওয়েটার রান্না করেন না। অর্ডারের কাগজটা একটা রেলে গেঁথে দিয়ে আবার টেবিলে ফিরে যান। রাঁধুনিরা একটা একটা করে কাগজ তুলে নেন। কোনো রাঁধুনির হাত থেকে খাবার পড়ে গেলে কাগজটা আবার রেলে ফেরে। রেল লম্বা হতে থাকলে বাড়াতে হয় রাঁধুনি, ওয়েটার না।</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ব্যস্ত রেস্টুরেন্টে ওয়েটার রান্না করেন না। অর্ডারের কাগজটা একটা রেলে গেঁথে দিয়ে আবার টেবিলে ফিরে যান। রাঁধুনিরা একটা একটা করে কাগজ তুলে নেন। কোনো রাঁধুনির হাত থেকে খাবার পড়ে গেলে কাগজটা আবার রেলে ফেরে। রেল লম্বা হতে থাকলে বাড়াতে হয় রাঁধুনি, ওয়েটার না।</p></div><div class="demo sb" data-story><div class="demo-h"><span class="live"><span lang="en">the restaurant kitchen</span><span lang="bn">রেস্টুরেন্টের রান্নাঘর</span></span><span class="sb-dots"></span></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e bob">🧑‍💼</span><span class="e walk" style="--d:0.3s">🧾</span><span class="e arrow" style="--d:0.5s">➡</span><span class="rail"><span class="e " style="--d:0.7s">🧾</span></span><span class="e arrow" style="--d:0.9s">↩</span><span class="e " style="--d:1.1s">🍽️</span></div><p class="scene-cap"><span lang="en">The waiter pins the order slip on the rail and goes straight back to the tables.</span><span lang="bn">ওয়েটার অর্ডারের কাগজ রেলে গেঁথে সোজা আবার টেবিলে ফিরে যান।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="rail"><span class="e ">🧾</span><span class="e " style="--d:0.1s">🧾</span><span class="e " style="--d:0.2s">🧾</span></span><span class="e arrow" style="--d:0.4s">➡</span><span class="e bob" style="--d:0.6s">👩‍🍳</span><span class="e bob" style="--d:0.8s">👨‍🍳</span></div><p class="scene-cap"><span lang="en">Cooks take slips off the rail one by one, at their own pace.</span><span lang="bn">রাঁধুনিরা নিজেদের গতিতে একটা একটা করে কাগজ তুলে নেন।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="e ">👨‍🍳</span><span class="e shake" style="--d:0.3s">💥</span><span class="e fade" style="--d:0.4s">🍛</span><span class="e arrow" style="--d:0.8s">➡</span><span class="rail"><span class="e walk" style="--d:1s">🧾</span></span><span class="e " style="--d:1.3s">👍</span></div><p class="scene-cap"><span lang="en">A dish drops. The slip goes back on the rail, so nobody's order is lost.</span><span lang="bn">একটা খাবার পড়ে গেল। কাগজটা আবার রেলে ফিরল, তাই কারো অর্ডার হারাল না।</span></p></div><div class="sbf"><div class="sb-art" aria-hidden="true"><span class="rail"><span class="e walk">🧾</span><span class="e walk" style="--d:0.12s">🧾</span><span class="e walk" style="--d:0.24s">🧾</span><span class="e walk" style="--d:0.36s">🧾</span><span class="e walk" style="--d:0.48s">🧾</span><span class="e walk" style="--d:0.6s">🧾</span><span class="e walk" style="--d:0.72s">🧾</span></span><span class="e arrow" style="--d:0.9s">➡</span><span class="e " style="--d:1s">👩‍🍳</span><span class="e " style="--d:1.1s">👨‍🍳</span><span class="e bob" style="--d:1.3s">🧑‍🍳</span></div><p class="scene-cap"><span lang="en">The rail is getting long? Add a cook, not a waiter.</span><span lang="bn">রেল লম্বা হচ্ছে? রাঁধুনি বাড়ান, ওয়েটার না।</span></p></div></div>
   <p lang="en">The API (the waiter) puts a job on a <strong>message queue</strong> and replies to the app right away. <strong>Workers</strong> (the cooks) take jobs and do the slow part: sending emails and push notifications, making PDFs, resizing photos, calling slow outside services. Common tools are RabbitMQ, Amazon SQS, Kafka and Redis streams. Play with it:</p>
   <p lang="bn">API (ওয়েটার) একটা কাজ <strong>message queue</strong> তে রেখে সাথে সাথে অ্যাপকে উত্তর দেয়। <strong>Worker</strong> রা (রাঁধুনি) কাজ তুলে নিয়ে ধীর অংশটা করে: ইমেইল আর push notification পাঠানো, PDF বানানো, ছবি ছোট করা, বাইরের ধীর সার্ভিসকে ডাকা। পরিচিত টুল হলো RabbitMQ, Amazon SQS, Kafka আর Redis stream। হাতে-কলমে দেখুন:</p>
   <div class="demo" id="queueDemo">
@@ -513,7 +596,8 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
   <h3 lang="bn">সেলিব্রিটি সমস্যা: fan-out</h3>
   <p lang="en">A feed has the same question at a bigger size. When someone with 2 million followers posts, do you copy the post into 2 million feeds now, or build each feed when it's opened?</p>
   <p lang="bn">ফিডে একই প্রশ্ন, শুধু আরো বড় আকারে। ২০ লাখ ফলোয়ারওয়ালা কেউ পোস্ট করলে, এখনই ২০ লাখ ফিডে পোস্টটা কপি করবেন, নাকি ফিড খোলার সময় বানাবেন?</p>
-  <div class="tbl" lang="en"><table>
+
+  <div class="demo fan" id="fanDemo"><div class="demo-h"><span class="live"><span lang="en">one post, two ways to build feeds</span><span lang="bn">একটা পোস্ট, ফিড বানানোর দুই উপায়</span></span><span data-fan-count></span></div><div class="ctl"><span class="seg" role="group" aria-label="Fan-out"><button type="button" data-fan-m="write" aria-pressed="true"><span lang="en">copy on post</span><span lang="bn">পোস্টের সময় কপি</span></button><button type="button" data-fan-m="read" aria-pressed="false"><span lang="en">gather on open</span><span lang="bn">খোলার সময় জোগাড়</span></button></span><button class="b pri" type="button" data-fan-go></button></div><svg viewBox="0 0 640 220" role="img" aria-label="Animation of a post being copied to many feeds, or a feed gathering posts from many accounts" data-fan-svg></svg><p class="scene-cap" data-fan-cap></p></div>  <div class="tbl" lang="en"><table>
     <thead><tr><th>Approach</th><th>Good at</th><th>Hurts when</th></tr></thead>
     <tbody>
       <tr><td>Fan-out on write (push into each follower's feed now)</td><td>Opening the feed is instant, it's already built</td><td>A celebrity posts: millions of writes for one post</td></tr>
@@ -570,7 +654,8 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
   <h3 lang="bn">১. কপিগুলো যখন কথা বলতে পারে না: এখনই উত্তর, নাকি নিশ্চিত হয়ে?</h3>
   <p lang="en">If the network splits two copies of your data, each copy has to choose: keep answering, maybe with old data (<strong>available</strong>), or refuse until it's sure it has the latest (<strong>consistent</strong>). This choice is often called the <strong>CAP theorem</strong>. It's not one choice for the whole app; it's a choice per feature. Sort these:</p>
   <p lang="bn">নেটওয়ার্ক যদি আপনার ডেটার দুটো কপিকে আলাদা করে ফেলে, প্রতিটা কপিকে বাছতে হয়: উত্তর দিয়েই যাবে, হয়তো পুরনো ডেটা দিয়ে (<strong>available</strong>), নাকি সর্বশেষ ডেটা আছে নিশ্চিত না হওয়া পর্যন্ত উত্তর দিতে অস্বীকার করবে (<strong>consistent</strong>)। এই বাছাইকে প্রায়ই বলা হয় <strong>CAP theorem</strong>। এটা পুরো অ্যাপের জন্য একটা বাছাই না; প্রতিটা ফিচারের জন্য আলাদা। এগুলো সাজান:</p>
-  <div class="demo sorter" data-sorter><div class="demo-h"><span class="live"><span lang="en">during a network split, this feature should…</span><span lang="bn">নেটওয়ার্ক ভাগ হয়ে গেলে, এই ফিচারটা…</span></span><span data-sort-score></span></div><div class="sort-b"><button type="button" data-b="0"><span lang="en">keep answering</span><span lang="bn">উত্তর দিয়েই যাবে</span></button><button type="button" data-b="1"><span lang="en">wait until sure</span><span lang="bn">নিশ্চিত হয়ে উত্তর দেবে</span></button></div>
+
+  <div class="demo" id="splitDemo"><div class="demo-h"><span class="live"><span lang="en">one wallet, two copies, a cut cable</span><span lang="bn">একটা ওয়ালেট, দুটো কপি, কাটা তার</span></span><span data-sp-paid></span></div><div class="ctl"><span class="seg" role="group" aria-label="Choice"><button type="button" data-sp-m="ap" aria-pressed="true"><span lang="en">keep answering</span><span lang="bn">উত্তর দিয়েই যাবে</span></button><button type="button" data-sp-m="cp" aria-pressed="false"><span lang="en">wait until sure</span><span lang="bn">নিশ্চিত হয়ে</span></button></span><button class="b" type="button" data-sp="cut" aria-pressed="false"><span lang="en">Cut the network</span><span lang="bn">নেটওয়ার্ক কেটে দিন</span></button><button class="b" type="button" data-sp="reset"><span lang="en">Start again</span><span lang="bn">আবার শুরু</span></button></div><div class="split"><div class="pane"><h4><span><span lang="en">copy in Dhaka</span><span lang="bn">ঢাকার কপি</span></span><span></span></h4><div class="bal" data-sp-b="0"></div><button class="b pri" type="button" data-sp-w="0" style="margin-top:8px"><span lang="en">Withdraw ৳1,000</span><span lang="bn">৳১,০০০ তুলুন</span></button></div><div class="link" data-sp-link><i></i><span></span><i></i></div><div class="pane"><h4><span><span lang="en">copy in Singapore</span><span lang="bn">সিঙ্গাপুরের কপি</span></span><span></span></h4><div class="bal" data-sp-b="1"></div><button class="b pri" type="button" data-sp-w="1" style="margin-top:8px"><span lang="en">Withdraw ৳1,000</span><span lang="bn">৳১,০০০ তুলুন</span></button></div></div><div class="log" data-sp-log></div></div>  <div class="demo sorter" data-sorter><div class="demo-h"><span class="live"><span lang="en">during a network split, this feature should…</span><span lang="bn">নেটওয়ার্ক ভাগ হয়ে গেলে, এই ফিচারটা…</span></span><span data-sort-score></span></div><div class="sort-b"><button type="button" data-b="0"><span lang="en">keep answering</span><span lang="bn">উত্তর দিয়েই যাবে</span></button><button type="button" data-b="1"><span lang="en">wait until sure</span><span lang="bn">নিশ্চিত হয়ে উত্তর দেবে</span></button></div>
     <div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">The like count on a post</span><span lang="bn">একটা পোস্টের লাইকের সংখ্যা</span></p><p class="si-why"><span lang="en">Keep answering. Showing 1,204 instead of 1,206 for a moment hurts nobody.</span><span lang="bn">উত্তর দিয়েই যাবে। এক মুহূর্তের জন্য ১,২০৬ এর জায়গায় ১,২০৪ দেখালে কারো ক্ষতি নেই।</span></p></div>
     <div class="sort-item" data-ans="1"><p class="si-q"><span lang="en">Taking money out of a wallet balance</span><span lang="bn">ওয়ালেটের ব্যালেন্স থেকে টাকা তোলা</span></p><p class="si-why"><span lang="en">Wait until sure. Two copies both allowing the same ৳1,000 means paying it twice.</span><span lang="bn">নিশ্চিত হয়ে। দুটো কপিই একই ৳১,০০০ তুলতে দিলে টাকাটা দুবার চলে যাবে।</span></p></div>
     <div class="sort-item" data-ans="0"><p class="si-q"><span lang="en">Showing someone's news feed</span><span lang="bn">কারো নিউজ ফিড দেখানো</span></p><p class="si-why"><span lang="en">Keep answering. A feed a few seconds old is far better than an error screen.</span><span lang="bn">উত্তর দিয়েই যাবে। কয়েক সেকেন্ড পুরনো ফিডও এরর স্ক্রিনের চেয়ে অনেক ভালো।</span></p></div>
@@ -599,7 +684,8 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
   <h2 lang="bn">ভেতরটা দেখা: গড় কেন মিথ্যা বলে</h2>
   <p lang="en">You can't fix what you can't see. Backends use three signals, like the crash reports and traces you know from mobile: <strong>logs</strong> (what happened, line by line), <strong>metrics</strong> (numbers over time: requests per second, errors, slowness) and <strong>traces</strong> (one request followed through every service, with time per step). The most important metric habit is to look at <strong>percentiles</strong>, not the average.</p>
   <p lang="bn">যা দেখতে পান না, তা সারাতেও পারবেন না। ব্যাকএন্ড তিনটা সংকেত ব্যবহার করে, মোবাইলের চেনা crash রিপোর্ট আর trace এর মতোই: <strong>log</strong> (কী ঘটল, লাইন ধরে ধরে), <strong>metric</strong> (সময়ের সাথে সংখ্যা: সেকেন্ডে রিকোয়েস্ট, এরর, ধীরগতি) আর <strong>trace</strong> (একটা রিকোয়েস্টকে প্রতিটা সার্ভিসের ভেতর দিয়ে অনুসরণ করা, আর দেখা কোন ধাপে কত সময় গেল)। Metric নিয়ে সবচেয়ে জরুরি অভ্যাস হলো গড় না দেখে <strong>percentile</strong> দেখা।</p>
-  <div class="demo" id="pctDemo">
+
+  <div class="demo" id="wfDemo"><div class="demo-h"><span class="live"><span lang="en">one trace: where did 100 ms go?</span><span lang="bn">একটা trace: ১০০ ms গেল কোথায়?</span></span><button class="b" type="button" data-wf-go><span lang="en">↻ Replay</span><span lang="bn">↻ আবার দেখুন</span></button></div><div class="wf" data-wf></div><p class="scene-cap" data-wf-cap></p></div>  <div class="demo" id="pctDemo">
     <div class="demo-h"><span class="live"><span lang="en">1,000 requests to GET /feed</span><span lang="bn">GET /feed এ ১,০০০ রিকোয়েস্ট</span></span></div>
     <label class="f"><span><span lang="en">share of slow requests (a cold cache, a slow query):</span><span lang="bn">ধীর রিকোয়েস্টের ভাগ (খালি cache, ধীর query):</span> <b data-p-v>2%</b></span><input type="range" min="0" max="10" value="2" data-p-range></label>
     <div class="hist" data-p-hist></div>
@@ -1038,8 +1124,21 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
       var r = ringOf(count);
       return keys.map(function (k) { var lo = 0, hi = r.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (r[mid][0] < k) lo = mid + 1; else hi = mid; } return r[lo % r.length][1]; });
     }
-    var cur = assign(n);
+    var cur = assign(n), prev = null;
+    var COLORS = ['#7DD3FC', '#6EE7B7', '#F9C784', '#F8A1A1', '#C4B5FD', '#F0ABFC', '#FDE68A', '#99F6E4'];
+    function drawRing() {
+      var svg = $('[data-sh-ring]', box); if (!svg) return;
+      var R = 86, C = 110, out = '<circle cx="110" cy="110" r="' + R + '" fill="none" stroke="#2B3A4B" stroke-width="1.5"/>';
+      if (method === 'ring') ringOf(n).forEach(function (v) { var a = v[0] / 4294967296 * 2 * Math.PI - Math.PI / 2; out += '<line x1="' + (C + (R - 9) * Math.cos(a)).toFixed(1) + '" y1="' + (C + (R - 9) * Math.sin(a)).toFixed(1) + '" x2="' + (C + (R + 9) * Math.cos(a)).toFixed(1) + '" y2="' + (C + (R + 9) * Math.sin(a)).toFixed(1) + '" stroke="' + COLORS[v[1]] + '" stroke-width="1.2" opacity=".55"/>'; });
+      for (var i = 0; i < 150; i++) {
+        var a = keys[i] / 4294967296 * 2 * Math.PI - Math.PI / 2, rr = R - 18 - (i % 3) * 9;
+        out += '<circle class="u' + (prev && prev[i] !== cur[i] && !reduce ? ' mv' : '') + '" cx="' + (C + rr * Math.cos(a)).toFixed(1) + '" cy="' + (C + rr * Math.sin(a)).toFixed(1) + '" r="3" fill="' + COLORS[cur[i]] + '"/>';
+      }
+      out += '<text x="110" y="106" text-anchor="middle" style="font:600 12px var(--mono);fill:#C7D2DD">' + (method === 'ring' ? T('ring', 'বৃত্ত') : 'id % ' + bnNum(n)) + '</text><text x="110" y="122" text-anchor="middle" style="font:11px var(--mono);fill:#9DABB9">' + T('150 of 1,000 users', '১,০০০ এর ১৫০ জন') + '</text>';
+      svg.innerHTML = out;
+    }
     function paint() {
+      drawRing();
       var counts = []; for (var s = 0; s < n; s++) counts.push(0);
       cur.forEach(function (s) { counts[s]++; });
       var max = Math.max.apply(null, counts.concat([400]));
@@ -1057,12 +1156,12 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       var m = b.getAttribute('data-sh-m'), k = b.getAttribute('data-sh');
-      if (m) { method = m; $$('[data-sh-m]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); n = 4; moved = null; fresh = -1; cur = assign(n); }
-      if (k === 'add' && n < 8) { var next = assign(n + 1); moved = next.filter(function (s, i) { return s !== cur[i]; }).length; n++; fresh = n - 1; cur = next; }
-      if (k === 'reset') { n = 4; moved = null; fresh = -1; cur = assign(n); }
+      if (m) { method = m; $$('[data-sh-m]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); n = 4; moved = null; fresh = -1; prev = null; cur = assign(n); }
+      if (k === 'add' && n < 8) { prev = cur; var next = assign(n + 1); moved = next.filter(function (s, i) { return s !== cur[i]; }).length; n++; fresh = n - 1; cur = next; }
+      if (k === 'reset') { n = 4; moved = null; fresh = -1; prev = null; cur = assign(n); }
       paint();
     });
-    paint(); L.onLang(paint);
+    paint(); L.onLang(function () { var p = prev; prev = null; paint(); prev = p; });
   })();
 
   /* ---------- 07 queue and workers ---------- */
@@ -1347,6 +1446,231 @@ html[data-lang="bn"] .week .try { font-family: 'Hind Siliguri', sans-serif; font
     });
     paint(); L.onLang(paint);
   })();
+
+  /* ---------- shared animation helpers ---------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, parent) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  // move an SVG circle from a to b over ms, then call done
+  function fly(svg, a, b, ms, color, done, delay) {
+    var c = svgEl('circle', { cx: a[0], cy: a[1], r: 5, fill: color || '#6EE7B7' }, svg);
+    if (reduce) { c.remove(); if (done) done(); return; }
+    setTimeout(function () {
+      var t0 = null;
+      function step(t) {
+        if (t0 == null) t0 = t;
+        var k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        c.setAttribute('cx', a[0] + (b[0] - a[0]) * e); c.setAttribute('cy', a[1] + (b[1] - a[1]) * e);
+        if (k < 1) requestAnimationFrame(step); else { c.remove(); if (done) done(); }
+      }
+      requestAnimationFrame(step);
+    }, delay || 0);
+  }
+
+  /* ---------- picture stories ---------- */
+  $$('[data-story]').forEach(function (box) {
+    var frames = $$('.sbf', box), i = 0, timer = null, dots = $('.sb-dots', box);
+    dots.innerHTML = frames.map(function (f, k) { return '<button type="button" aria-label="' + (k + 1) + '"></button>'; }).join('');
+    function show(n) {
+      i = (n + frames.length) % frames.length;
+      frames.forEach(function (f, k) { f.classList.toggle('on', k === i); });
+      $$('button', dots).forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    }
+    dots.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; show($$('button', dots).indexOf(b)); restart(); });
+    function restart() { if (timer) { clearInterval(timer); timer = null; } if (!reduce && box.dataset.vis === '1') timer = setInterval(function () { show(i + 1); }, 4200); }
+    show(0);
+    whileVisible(box, function () { if (box.dataset.vis !== '1') { box.dataset.vis = '1'; show(0); restart(); } }, function () { box.dataset.vis = '0'; if (timer) { clearInterval(timer); timer = null; } });
+  });
+
+  /* ---------- one tap, live ---------- */
+  (function () {
+    var box = $('#heroFlow'); if (!box) return;
+    var svg = $('[data-hf-svg]', box), cap = $('[data-hf-cap]', box), clock = $('[data-hf-clock]', box);
+    var N = { phone: [10, 55, 'phone', 'ফোন'], lb: [160, 55, 'load balancer', 'load balancer'], srv: [310, 55, 'server', 'সার্ভার'], redis: [480, 8, 'Redis', 'Redis'], db: [480, 102, 'database', 'database'] };
+    var W = 130, H = 40;
+    function mid(k) { var n = N[k]; return [n[0] + W / 2, n[1] + H / 2]; }
+    [['phone', 'lb'], ['lb', 'srv'], ['srv', 'redis'], ['srv', 'db']].forEach(function (l) { var a = mid(l[0]), b = mid(l[1]); svgEl('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'w' }, svg); });
+    Object.keys(N).forEach(function (k) { var n = N[k], g = svgEl('g', { class: 'n', 'data-k': k }, svg); svgEl('rect', { x: n[0], y: n[1], width: W, height: H, rx: 9 }, g); var t = svgEl('text', { x: n[0] + W / 2, y: n[1] + H / 2 + 4, 'text-anchor': 'middle', class: 'lb' }, g); t.textContent = n[2]; });
+    function lit(k) { $$('.n', svg).forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-k') === k); }); }
+    var hit = true, ms = 0, running = false, playing = false;
+    var capHit = [['You tap Refresh on the feed.', 'আপনি ফিডে Refresh চাপলেন।'], ['The load balancer sends it to a server that\'s free.', 'Load balancer রিকোয়েস্টটা একটা ফাঁকা সার্ভারে পাঠাল।'], ['The server asks Redis first. The feed is there: 1 ms.', 'সার্ভার আগে Redis কে জিজ্ঞেস করল। ফিড সেখানেই আছে: ১ ms।'], ['The answer travels back to your phone.', 'উত্তর ফিরে চলল আপনার ফোনে।'], ['On screen about 60 ms after your tap. Most of it was the trip, not the work.', 'ট্যাপের প্রায় ৬০ ms পরেই স্ক্রিনে। সময়ের বেশিটাই গেছে পথে, কাজে না।']];
+    var capMiss = [['You tap Refresh again a few minutes later.', 'কয়েক মিনিট পর আবার Refresh চাপলেন।'], ['Another free server takes it.', 'এবার আরেকটা ফাঁকা সার্ভার নিল।'], ['Not in Redis this time (it expired), so the database answers: 8 ms. Redis keeps a fresh copy.', 'এবার Redis এ নেই (মেয়াদ শেষ), তাই উত্তর দিল database: ৮ ms। Redis একটা নতুন কপি রেখে দিল।'], ['The answer travels back to your phone.', 'উত্তর ফিরে চলল আপনার ফোনে।'], ['A little slower, still fast. Every box did its one job.', 'একটু ধীর, তবু দ্রুত। প্রতিটা বাক্স তার নিজের কাজটা করেছে।']];
+    function say(c) { cap.textContent = T(c[0], c[1]); }
+    function setClock(v) { ms = v; clock.textContent = bnNum(v) + ' ms'; }
+    function run() {
+      if (running) return; running = true;
+      var c = hit ? capHit : capMiss, store = hit ? 'redis' : 'db', work = hit ? 1 : 8;
+      setClock(0); lit('phone'); say(c[0]);
+      var steps = [
+        function (n) { fly(svg, mid('phone'), mid('lb'), 900, '#F9C784', function () { setClock(25); lit('lb'); say(c[1]); n(); }); },
+        function (n) { fly(svg, mid('lb'), mid('srv'), 700, '#F9C784', function () { setClock(26); lit('srv'); n(); }); },
+        function (n) { say(c[2]); fly(svg, mid('srv'), mid(store), 700, hit ? '#6EE7B7' : '#7DD3FC', function () { lit(store); setClock(26 + work); n(); }); },
+        function (n) { fly(svg, mid(store), mid('srv'), 700, hit ? '#6EE7B7' : '#7DD3FC', function () { lit('srv'); setClock(28 + work); say(c[3]); n(); }); },
+        function (n) { fly(svg, mid('srv'), mid('phone'), 1300, '#6EE7B7', function () { lit('phone'); setClock(56 + work + (hit ? 3 : 0)); say(c[4]); n(); }); }
+      ];
+      var k = 0;
+      (function next() { if (k < steps.length) steps[k++](next); else { running = false; hit = !hit; setTimeout(function () { if (playing) run(); }, 3200); } })();
+    }
+    say(capHit[0]); setClock(0);
+    if (reduce) { say(capHit[4]); setClock(60); return; }
+    whileVisible(box, function () { if (!playing) { playing = true; run(); } }, function () { playing = false; });
+    L.onLang(function () { $$('.n text', svg).forEach(function (t) { var n = N[t.parentNode.getAttribute('data-k')]; t.textContent = T(n[2], n[3]); }); });
+  })();
+
+  /* ---------- Redis vs database race ---------- */
+  (function () {
+    var box = $('#raceDemo'); if (!box) return;
+    var times = [0.5, 5, 50], cars = $$('.car', box), cap = $('[data-r-cap]', box), done = false;
+    function labels() {
+      times.forEach(function (t, k) { $('[data-r-t="' + k + '"]', box).textContent = bnNum(t) + ' ms'; });
+      cap.textContent = done ? T('In the time one busy database query takes, Redis could answer 100 times. That gap is why hot data lives in Redis.', 'ব্যস্ত database এর একটা query শেষ হতে হতে Redis ১০০ বার উত্তর দিতে পারত। এই ফারাকের জন্যই বারবার লাগা ডেটা থাকে Redis এ।') : T('Rough, typical times. Press the button to race them.', 'আনুমানিক, সাধারণ সময়। বাটন চেপে দৌড় দেখুন।');
+    }
+    $('[data-race]', box).addEventListener('click', function () {
+      done = false; labels();
+      cars.forEach(function (c) { c.style.transitionDuration = '0s'; c.style.left = '4px'; });
+      setTimeout(function () {
+        cars.forEach(function (c, k) { var sec = reduce ? 0.01 : times[k] * 0.16; c.style.transitionDuration = sec + 's'; c.style.left = 'calc(100% - 26px)'; });
+        setTimeout(function () { done = true; labels(); }, reduce ? 50 : 8200);
+      }, 60);
+    });
+    labels(); L.onLang(labels);
+  })();
+
+  /* ---------- a day of traffic ---------- */
+  (function () {
+    var box = $('#dayDemo'); if (!box) return;
+    var svg = $('[data-day-svg]', box), drawn = false;
+    var X0 = 40, X1 = 620, Y0 = 180, Y1 = 20;
+    function rate(h) { return 0.15 + 0.08 * Math.max(0, Math.sin((h - 6) / 18 * Math.PI)) + 1.0 * Math.exp(-Math.pow((h - 13.5) / 1.1, 2)) + 1.5 * Math.exp(-Math.pow((h - 20.5) / 1.3, 2)); }
+    var pts = [], max = 0, sum = 0;
+    for (var i = 0; i <= 96; i++) { var h = i / 4, r = rate(h); pts.push([h, r]); max = Math.max(max, r); sum += r; }
+    var avg = sum / pts.length;
+    function X(h) { return X0 + (X1 - X0) * h / 24; } function Y(r) { return Y0 - (Y0 - Y1) * r / (max * 1.08); }
+    function draw() {
+      var d = pts.map(function (p, k) { return (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
+      svg.innerHTML = '';
+      svgEl('path', { d: d + ' L' + X1 + ' ' + Y0 + ' L' + X0 + ' ' + Y0 + ' Z', class: 'ar' }, svg);
+      var ln = svgEl('path', { d: d, class: 'ln2' }, svg);
+      svgEl('line', { x1: X0, x2: X1, y1: Y(avg), y2: Y(avg), class: 'avg' }, svg);
+      svgEl('line', { x1: X0, x2: X1, y1: Y0, y2: Y0, stroke: '#2B3A4B' }, svg);
+      [[0, '12 am', 'রাত ১২টা'], [6, '6 am', 'সকাল ৬টা'], [12, '12 pm', 'দুপুর ১২টা'], [18, '6 pm', 'সন্ধ্যা ৬টা'], [24, '12 am', 'রাত ১২টা']].forEach(function (p, k) { var t = svgEl('text', { x: X(p[0]), y: Y0 + 16, 'text-anchor': k === 0 ? 'start' : k === 4 ? 'end' : 'middle', class: 'lb' }, svg); t.textContent = T(p[1], p[2]); });
+      var t1 = svgEl('text', { x: X1, y: Y(avg) - 6, 'text-anchor': 'end', class: 'lb', fill: '#F9C784', style: 'fill:#F9C784' }, svg); t1.textContent = T('average', 'গড়');
+      [[13.5, T('lunch', 'দুপুরের খাবার')], [20.5, T('dinner: ' + (rate(20.5) / avg).toFixed(1) + '× the average', 'রাতের খাবার: গড়ের ' + bnNum((rate(20.5) / avg).toFixed(1)) + ' গুণ')]].forEach(function (p) {
+        svgEl('circle', { cx: X(p[0]), cy: Y(rate(p[0])), r: 5, class: 'pk' }, svg);
+        var t = svgEl('text', { x: X(p[0]), y: Y(rate(p[0])) - 10, 'text-anchor': 'middle', class: 'lb', style: 'fill:#E7EEF5' }, svg); t.textContent = p[1];
+      });
+      if (!reduce && !drawn) {
+        var len = ln.getTotalLength ? ln.getTotalLength() : 1200;
+        ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len;
+        ln.getBoundingClientRect();
+        ln.style.transition = 'stroke-dashoffset 2.4s ease-in-out'; ln.style.strokeDashoffset = '0';
+      }
+      $('[data-ratio]', box).innerHTML = Array.apply(null, Array(40)).map(function (x, k) { return '<span style="--d:' + (k * 0.04).toFixed(2) + 's">👀</span>'; }).join('') + '<span style="--d:1.8s">✍️</span>';
+      $('[data-day-cap]', box).textContent = T('Build for the dinner peak, not the average, and build for the readers: they outnumber the writers by 40 to 1 here, often far more.', 'গড়ের জন্য না, রাতের খাবারের ভিড়ের জন্য বানান; আর বানান পাঠকদের জন্য: এখানে লেখকের চেয়ে তারা ৪০ গুণ বেশি, প্রায়ই আরো অনেক বেশি।');
+    }
+    whileVisible(box, function () { if (!drawn) { draw(); drawn = true; } }, function () {});
+    L.onLang(function () { if (drawn) draw(); });
+  })();
+
+  /* ---------- fan-out ---------- */
+  (function () {
+    var box = $('#fanDemo'); if (!box) return;
+    var svg = $('[data-fan-svg]', box), mode = 'write', writes = 0, reads = 0, busy = false;
+    var star = [70, 110], feeds = [], accts = [], one = [560, 110];
+    for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) feeds.push([360 + c * 70, 40 + r * 70]);
+    for (var a = 0; a < 6; a++) accts.push([70, 22 + a * 35]);
+    function draw() {
+      svg.innerHTML = '';
+      if (mode === 'write') {
+        svgEl('circle', { cx: star[0], cy: star[1], r: 30, class: 'box' }, svg);
+        var t = svgEl('text', { x: star[0], y: star[1] + 6, 'text-anchor': 'middle', style: 'font-size:22px' }, svg); t.textContent = '⭐';
+        var t2 = svgEl('text', { x: star[0], y: star[1] + 52, 'text-anchor': 'middle' }, svg); t2.textContent = T('2M followers', '২০ লাখ ফলোয়ার');
+        feeds.forEach(function (f, k) { svgEl('rect', { x: f[0] - 24, y: f[1] - 22, width: 48, height: 44, rx: 8, class: 'box', 'data-f': k }, svg); var tt = svgEl('text', { x: f[0], y: f[1] + 5, 'text-anchor': 'middle', style: 'font-size:16px' }, svg); tt.textContent = '📱'; });
+      } else {
+        accts.forEach(function (p, k) { svgEl('circle', { cx: p[0], cy: p[1], r: 14, class: 'box' }, svg); var tt = svgEl('text', { x: p[0], y: p[1] + 5, 'text-anchor': 'middle', style: 'font-size:13px' }, svg); tt.textContent = ['🙂', '😎', '⭐', '🧕', '👨‍🍳', '📰'][k]; });
+        svgEl('rect', { x: one[0] - 40, y: one[1] - 40, width: 80, height: 80, rx: 12, class: 'box', 'data-f': 0 }, svg);
+        var tt = svgEl('text', { x: one[0], y: one[1] + 8, 'text-anchor': 'middle', style: 'font-size:26px' }, svg); tt.textContent = '📱';
+        var t3 = svgEl('text', { x: one[0], y: one[1] + 62, 'text-anchor': 'middle' }, svg); t3.textContent = T('your feed', 'আপনার ফিড');
+      }
+      paint();
+    }
+    function paint() {
+      $('[data-fan-go]', box).textContent = mode === 'write' ? T('⭐ Post', '⭐ পোস্ট করুন') : T('📱 Open the feed', '📱 ফিড খুলুন');
+      $('[data-fan-count]', box).textContent = mode === 'write' ? T('writes: ' + writes.toLocaleString('en-US'), 'লেখা: ' + fmt(writes)) : T('lookups: ' + reads, 'খোঁজা: ' + bnNum(reads));
+      $('[data-fan-cap]', box).textContent = mode === 'write'
+        ? T('One post becomes 2 million writes, one per follower (12 shown). Opening a feed is then instant, because it is already built.', 'একটা পোস্ট মানে ২০ লাখ লেখা, প্রতিটা ফলোয়ারের জন্য একটা (দেখানো হলো ১২টা)। এরপর ফিড খোলা সাথে সাথে, কারণ আগেই বানানো।')
+        : T('Posting costs nothing extra, but every single open gathers posts from everyone you follow and sorts them, again and again.', 'পোস্ট করায় বাড়তি খরচ নেই, কিন্তু প্রতিবার ফিড খুললেই যাদের ফলো করেন সবার পোস্ট জোগাড় করে সাজাতে হয়, বারবার।');
+    }
+    function flash(k) { var b = $('[data-f="' + k + '"]', svg); if (b) { b.classList.add('hit'); setTimeout(function () { b.classList.remove('hit'); }, 700); } }
+    $('[data-fan-go]', box).addEventListener('click', function () {
+      if (busy) return; busy = true;
+      var left;
+      if (mode === 'write') { left = feeds.length; feeds.forEach(function (f, k) { fly(svg, star, f, 900, '#F9C784', function () { flash(k); if (--left === 0) { busy = false; } }, k * 70); }); writes += 2000000; }
+      else { left = accts.length; accts.forEach(function (p, k) { fly(svg, p, one, 900, '#7DD3FC', function () { flash(0); if (--left === 0) busy = false; }, k * 90); }); reads += 6; }
+      paint();
+    });
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-fan-m]'); if (!b) return; mode = b.getAttribute('data-fan-m'); $$('[data-fan-m]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); busy = false; draw(); });
+    draw(); L.onLang(draw);
+  })();
+
+  /* ---------- split network ---------- */
+  (function () {
+    var box = $('#splitDemo'); if (!box) return;
+    var mode = 'ap', cut = false, bal = [1000, 1000], paid = 0, pending = 0, log = $('[data-sp-log]', box);
+    var tk = function (n) { return (n < 0 ? '−' : '') + '৳' + fmt(Math.abs(n)); };
+    var place = function (i) { return i ? T('Singapore', 'সিঙ্গাপুর') : T('Dhaka', 'ঢাকা'); };
+    function paint() {
+      bal.forEach(function (b, i) { $('[data-sp-b="' + i + '"]', box).textContent = tk(b); });
+      var l = $('[data-sp-link]', box); l.classList.toggle('cut', cut); l.querySelector('span').textContent = cut ? T('✂ cut', '✂ কাটা') : T('in sync', 'সিঙ্ক');
+      $('[data-sp-paid]', box).textContent = T('paid out: ' + tk(paid) + ' of ৳1,000', 'দেওয়া হলো: ৳১,০০০ এর মধ্যে ' + tk(paid));
+      $('[data-sp="cut"]', box).setAttribute('aria-pressed', cut ? 'true' : 'false');
+      $('[data-sp="cut"]', box).innerHTML = cut ? T('Fix the network', 'নেটওয়ার্ক ঠিক করুন') : T('Cut the network', 'নেটওয়ার্ক কেটে দিন');
+    }
+    function withdraw(i) {
+      if (!cut) {
+        if (bal[i] >= 1000) { bal = [bal[i] - 1000, bal[i] - 1000]; paid += 1000; logTo(log, T('Paid ৳1,000 in ' + place(i) + '. Both copies agree.', place(i) + ' এ ৳১,০০০ দেওয়া হলো। দুটো কপিই একমত।'), 'g'); }
+        else logTo(log, T('Not enough balance. Refused in ' + place(i) + '.', 'যথেষ্ট ব্যালেন্স নেই। ' + place(i) + ' এ মানা করা হলো।'), 'y');
+      } else if (mode === 'cp') {
+        logTo(log, T(place(i) + ' can\'t reach the other copy: "Please try again in a minute." Nobody is paid twice.', place(i) + ' অন্য কপির নাগাল পাচ্ছে না: "এক মিনিট পর আবার চেষ্টা করুন।" কেউ দুবার টাকা পায় না।'), 'bl');
+      } else {
+        if (bal[i] >= 1000) { bal[i] -= 1000; paid += 1000; pending -= 1000; logTo(log, T('Paid ৳1,000 in ' + place(i) + ', checking only its own copy.', place(i) + ' এ ৳১,০০০ দেওয়া হলো, শুধু নিজের কপি দেখে।'), paid > 1000 ? 'r' : 'g'); }
+        else logTo(log, T('Not enough in the ' + place(i) + ' copy. Refused.', place(i) + ' এর কপিতে যথেষ্ট নেই। মানা করা হলো।'), 'y');
+        if (paid > 1000) logTo(log, T('৳' + fmt(paid) + ' paid from a ৳1,000 balance. The app stayed up, and the money is gone.', '৳১,০০০ ব্যালেন্স থেকে দেওয়া হলো ' + tk(paid) + '। অ্যাপ চালু ছিল, আর টাকাটা চলে গেল।'), 'r');
+      }
+      paint();
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var w = b.getAttribute('data-sp-w'), m = b.getAttribute('data-sp-m'), k = b.getAttribute('data-sp');
+      if (w != null) withdraw(Number(w));
+      if (m) { mode = m; $$('[data-sp-m]', box).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); }
+      if (k === 'cut') {
+        cut = !cut;
+        if (!cut) { var truth = 1000 - paid; bal = [truth, truth]; logTo(log, T('Network back. The copies compare notes: balance is ' + tk(truth) + '.', 'নেটওয়ার্ক ফিরল। কপিগুলো হিসাব মেলাল: ব্যালেন্স ' + tk(truth) + '।'), truth < 0 ? 'r' : 'g'); }
+        else logTo(log, T('The cable between Dhaka and Singapore is cut.', 'ঢাকা আর সিঙ্গাপুরের মাঝের তার কেটে গেল।'), 'y');
+      }
+      if (k === 'reset') { cut = false; bal = [1000, 1000]; paid = 0; log.innerHTML = ''; }
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- trace waterfall ---------- */
+  (function () {
+    var box = $('#wfDemo'); if (!box) return;
+    var spans = [['check the login token', 'লগইন token যাচাই', 0, 3], ['read the user from Redis', 'Redis থেকে ইউজার পড়া', 3, 1], ['query posts from the database', 'Database থেকে পোস্টের query', 4, 78, 1], ['like counts from Redis', 'Redis থেকে লাইকের সংখ্যা', 82, 2], ['build the JSON reply', 'JSON উত্তর বানানো', 84, 16]];
+    var wf = $('[data-wf]', box), played = false;
+    function draw(anim) {
+      wf.innerHTML = spans.map(function (s) { return '<div class="row"><span>' + esc(T(s[0], s[1])) + '</span><span class="bar"><i class="' + (s[4] ? 'slow' : '') + '" style="left:' + s[2] + '%"></i></span><span class="ms">' + bnNum(s[3]) + ' ms</span></div>'; }).join('');
+      var bars = $$('.bar i', wf);
+      bars.forEach(function (b, k) { var w = Math.max(1.2, spans[k][3]) + '%'; if (!anim || reduce) b.style.width = w; else setTimeout(function () { b.style.width = w; }, 120 + k * 550); });
+      $('[data-wf-cap]', box).textContent = T('GET /feed took 100 ms, and one database query was 78 of them. Fix that one first: an index, or a cache. Everything else is noise.', 'GET /feed এ লাগল ১০০ ms, যার ৭৮ ms একটা database query তে। আগে ওটাই সারান: একটা index, বা একটা cache। বাকি সব নগণ্য।');
+    }
+    $('[data-wf-go]', box).addEventListener('click', function () { draw(true); });
+    draw(false);
+    whileVisible(box, function () { if (!played) { played = true; draw(true); } }, function () {});
+    L.onLang(function () { draw(false); });
+  })();
+
 })();
 </script>
 </body>
