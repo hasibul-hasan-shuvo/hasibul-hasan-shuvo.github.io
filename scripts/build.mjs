@@ -357,11 +357,11 @@ const learnHtml = `
   <h2>Learn what I've learned, free</h2>
   <a class="card learn-card" href="learn/" data-reveal>
     <div class="learn-copy">
-      <p>Interactive guides for mobile engineers: Flutter and Android interview prep, offline-first sync, POS hardware, mobile system design, going full stack and shipping with AI agents. Live demos, model answers and quizzes, shared as sadaqah.</p>
+      <p>Interactive guides for mobile engineers: Flutter and Android interview prep, object-oriented programming, offline-first sync, POS hardware, mobile and backend system design, going full stack and shipping with AI agents. Live demos, model answers and quizzes, shared as sadaqah.</p>
       <span class="btn btn-primary">Start learning ${SVG_ARROW}</span>
     </div>
     <div class="learn-list" aria-hidden="true">
-      <span>offline-first-sync</span><span>pos-hardware</span><span>mobile-system-design</span><span>mobile-to-full-stack</span><span>ai-agents-for-mobile</span><span>flutter + kotlin prep</span>
+      <span>offline-first-sync</span><span>pos-hardware</span><span>mobile-system-design</span><span>backend-system-design</span><span>mobile-to-full-stack</span><span>ai-agents-for-mobile</span><span>object-oriented</span><span>flutter + kotlin prep</span>
     </div>
   </a>
 </section>`;
@@ -592,6 +592,40 @@ copyFileSync(join(ROOT, 'src', 'favicon.svg'), join(OUT, 'assets', 'favicon.svg'
 if (existsSync(join(DATA_DIR, 'assets'))) copyDir(join(DATA_DIR, 'assets'), join(OUT, 'data', 'assets'));
 // free learning guides: static pages copied as they are, served at /learn/
 if (existsSync(join(ROOT, 'learn'))) copyDir(join(ROOT, 'learn'), join(OUT, 'learn'));
+// a guide with a bn.json beside it also gets a Bangla page at /learn/<guide>/bn/,
+// built from the same file, so search engines can show it to Bangla readers
+const bnGuidePage = (html, bn, slug) => {
+  const en = `https://hasibul-hasan-shuvo.github.io/learn/${slug}/`, bnUrl = `${en}bn/`;
+  const attr = (s) => esc(s);
+  let out = html
+    .replace('<html lang="en">', '<html lang="bn" data-lang="bn" data-default-lang="bn">')
+    .replace(/<title>[^<]*<\/title>/, `<title>${attr(bn.title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*/, `$1${attr(bn.description)}`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${attr(bn.ogTitle)}`)
+    .replace(/(<meta property="og:description" content=")[^"]*/, `$1${attr(bn.ogDescription)}`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${attr(bn.ogTitle)}`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${attr(bn.ogDescription)}`)
+    .replace(/(<meta property="og:image:alt" content=")[^"]*/, `$1${attr(bn.ogImageAlt)}`)
+    .replace('<meta property="og:locale" content="en_US">\n<meta property="og:locale:alternate" content="bn_BD">', '<meta property="og:locale" content="bn_BD">\n<meta property="og:locale:alternate" content="en_US">')
+    .replace(`<link rel="canonical" href="${en}">`, `<link rel="canonical" href="${bnUrl}">`)
+    .replace(`<meta property="og:url" content="${en}">`, `<meta property="og:url" content="${bnUrl}">`)
+    // one folder deeper: every relative link climbs one more level
+    .replace(/((?:href|src)=")((?:\.\.\/)+)/g, '$1../$2');
+  out = out.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/, (m, json) => {
+    const ld = JSON.parse(json), main = ld['@graph'][0], crumbs = ld['@graph'][1];
+    Object.assign(main, { '@id': `${bnUrl}#guide`, url: bnUrl, mainEntityOfPage: bnUrl, inLanguage: 'bn', headline: main.alternativeHeadline || bn.ogTitle, alternativeHeadline: main.headline, description: bn.description });
+    const last = crumbs.itemListElement[crumbs.itemListElement.length - 1];
+    Object.assign(last, { name: bn.crumb, item: bnUrl });
+    return ldTag(ld);
+  });
+  return out;
+};
+if (existsSync(join(ROOT, 'learn'))) for (const slug of readdirSync(join(ROOT, 'learn'))) {
+  const cfg = join(ROOT, 'learn', slug, 'bn.json');
+  if (!existsSync(cfg)) continue;
+  mkdirSync(join(OUT, 'learn', slug, 'bn'), { recursive: true });
+  writeFileSync(join(OUT, 'learn', slug, 'bn', 'index.html'), bnGuidePage(readFileSync(join(ROOT, 'learn', slug, 'index.html'), 'utf8'), JSON.parse(readFileSync(cfg, 'utf8')), slug));
+}
 writeFileSync(join(OUT, '.nojekyll'), '');
 console.log(`Built _site/index.html — ${projects.length} projects, ${jobs.length} roles, ${talks.length} talks, ${ventures.length} ventures.`);
 if (hasOg) copyFileSync(join(ROOT, 'src', 'og.png'), join(OUT, 'assets', 'og.png'));

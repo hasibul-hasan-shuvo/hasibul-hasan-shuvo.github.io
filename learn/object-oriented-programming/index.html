@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Object-Oriented Programming (OOP) Explained, with Dart Examples · Free guide by Hasibul Hasan</title>
+<meta name="description" content="OOP explained properly: objects (state, behaviour, identity), abstraction vs encapsulation, polymorphism and composition, with Dart demos. Free, in English and Bangla.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Hasibul Hasan Shuvo">
+<meta property="og:title" content="OOP isn't about classes. Here's what it really is.">
+<meta property="og:description" content="What an object really is, and abstraction vs encapsulation made clear at last. Live demos, real examples and a quiz. Free, in English and Bangla.">
+<meta property="og:url" content="https://hasibul-hasan-shuvo.github.io/learn/object-oriented-programming/">
+<meta property="og:site_name" content="Hasibul Hasan · free guides">
+<meta property="og:image" content="https://hasibul-hasan-shuvo.github.io/learn/og/object-oriented-programming.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Object-oriented programming, explained properly: a free interactive guide by Hasibul Hasan">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hasibul-hasan-shuvo.github.io/learn/og/object-oriented-programming.png">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0B1118">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://hasibul-hasan-shuvo.github.io/learn/object-oriented-programming/#article", "headline": "Object-oriented programming (OOP) explained: objects, abstraction vs encapsulation, polymorphism", "alternativeHeadline": "OOP মানে class না। তাহলে আসলে কী?", "description": "A free interactive guide to object-oriented programming: what an object is (state, behaviour, identity), abstraction vs encapsulation, polymorphism, composition over inheritance, and real POS and Flutter examples in Dart.", "url": "https://hasibul-hasan-shuvo.github.io/learn/object-oriented-programming/", "mainEntityOfPage": "https://hasibul-hasan-shuvo.github.io/learn/object-oriented-programming/", "image": "https://hasibul-hasan-shuvo.github.io/learn/og/object-oriented-programming.png", "inLanguage": ["en", "bn"], "datePublished": "2026-12-30", "dateModified": "2026-12-30", "author": {"@type": "Person", "@id": "https://hasibul-hasan-shuvo.github.io/#person", "name": "Hasibul Hasan Shuvo", "url": "https://hasibul-hasan-shuvo.github.io/"}, "publisher": {"@type": "Person", "@id": "https://hasibul-hasan-shuvo.github.io/#person", "name": "Hasibul Hasan Shuvo", "url": "https://hasibul-hasan-shuvo.github.io/"}, "isAccessibleForFree": true, "educationalLevel": "Beginner to senior", "learningResourceType": "Interactive tutorial", "proficiencyLevel": "Beginner", "keywords": "object-oriented programming, OOP, OOP concepts, abstraction vs encapsulation, encapsulation, abstraction, polymorphism, inheritance, composition over inheritance, Liskov substitution principle, Dart OOP, Flutter, object identity, value object, OOP interview questions", "about": [{"@type": "Thing", "name": "Object-oriented programming"}, {"@type": "Thing", "name": "Encapsulation"}, {"@type": "Thing", "name": "Abstraction"}, {"@type": "Thing", "name": "Polymorphism"}, {"@type": "Thing", "name": "Inheritance"}, {"@type": "Thing", "name": "Dart"}], "isPartOf": {"@type": "CollectionPage", "name": "Free guides for mobile engineers", "url": "https://hasibul-hasan-shuvo.github.io/learn/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Hasibul Hasan Shuvo", "item": "https://hasibul-hasan-shuvo.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Free guides", "item": "https://hasibul-hasan-shuvo.github.io/learn/"}, {"@type": "ListItem", "position": 3, "name": "Object-oriented programming", "item": "https://hasibul-hasan-shuvo.github.io/learn/object-oriented-programming/"}]}, {"@type": "FAQPage", "@id": "https://hasibul-hasan-shuvo.github.io/learn/object-oriented-programming/#faq", "mainEntity": [{"@type": "Question", "name": "What is object-oriented programming?", "acceptedAnswer": {"@type": "Answer", "text": "Don't say \"programming with classes\". Say: a way of organising a program as objects that each own their data and the rules for it, and that work together by sending messages (calling methods). Then mention the attributes of an object (state, behaviour, identity) and that classes are one common way to create objects."}}, {"@type": "Question", "name": "What's the difference between abstraction and encapsulation?", "acceptedAnswer": {"@type": "Answer", "text": "Abstraction decides what the outside sees: a payment interface with charge(amount) hides whether it's a card or cash. Encapsulation protects the inside: a cart's prices are private and applyDiscount() refuses anything over 50%, so the cart can't end up in an impossible state. One shapes the view, the other guards the rules. They often appear together through information hiding, but they're different ideas."}}, {"@type": "Question", "name": "In Dart, what's the difference between == and identical()? When would you override ==?", "acceptedAnswer": {"@type": "Answer", "text": "identical(a, b) asks whether both names point at the very same object. == asks whether they're equal, and by default that also means identity. Override == (and hashCode together with it) for value objects like Money or a date range, where two objects with the same values should count as equal. Don't override it for entities like an order, whose identity is the point."}}, {"@type": "Question", "name": "Give an example of polymorphism from your own app.", "acceptedAnswer": {"@type": "Answer", "text": "A ReceiptPrinter interface with Bluetooth, network and PDF-preview implementations. Checkout calls printReceipt() without checking the type, so adding a new printer means adding one class and changing no existing code. Mention that a sealed class with a switch is a good fit when the set of kinds is closed."}}, {"@type": "Question", "name": "Why do people say \"prefer composition over inheritance\"?", "acceptedAnswer": {"@type": "Answer", "text": "Inheritance ties a subclass to its parent's details and promises; a change in the parent can break every child, and combinations multiply into many subclasses. Composition builds behaviour from small parts that can be swapped, tested alone and combined freely. Use inheritance only for a true, lasting \"is a kind of\" relationship that obeys the Liskov substitution principle."}}, {"@type": "Question", "name": "A class has private fields with a getter and setter for each. Is it encapsulated?", "acceptedAnswer": {"@type": "Answer", "text": "Only on paper. The fields are hidden, but any caller can still set any value, so the object can't protect its rules, and callers still need to know how it works. Real encapsulation replaces setters with meaningful operations (applyDiscount, withdraw) that check the rules, and gives out read-only views instead of the internal collections."}}, {"@type": "Question", "name": "When is OOP the wrong tool?", "acceptedAnswer": {"@type": "Answer", "text": "When the problem is mostly transforming data, like parsing, mapping and reporting, plain functions and immutable data are often clearer than objects with state. Small scripts rarely need objects at all. In practice good Dart code mixes both: objects where something has state and rules to protect, and simple functions and records everywhere else."}}]}]}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn.css">
+<style>
+.def { border: 1px solid #2E6B5C; background: linear-gradient(135deg, rgba(110,231,183,.09), rgba(125,211,252,.05)); border-radius: 14px; padding: 16px 20px; margin: 20px 0; }
+.def .tag { font: 600 12px var(--mono); color: var(--accent); display: block; margin-bottom: 4px; }
+.def p { margin: 6px 0; color: var(--ink); font-size: 17.5px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.btns .b { font-size: 13.5px; padding: 8px 12px; }
+html[data-lang="bn"] .btns .b { font-family: 'Hind Siliguri', sans-serif; font-size: 14.5px; }
+.badge { display: inline-block; font: 600 12.5px var(--mono); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); }
+.badge.ok { color: var(--accent); border-color: #2E6B5C; background: rgba(var(--accent-rgb), .08); }
+.badge.no { color: var(--red); border-color: #7A3F45; background: rgba(248,161,161,.08); animation: shake .35s; }
+html[data-lang="bn"] .badge { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+.codeline { font: 12.5px/1.6 var(--mono); background: #0C141E; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; color: var(--ink-2); white-space: pre-wrap; margin-top: 10px; min-height: 2.6em; animation: pop .25s ease-out; }
+.codeline .er { color: #FFB4B4; } .codeline .ok { color: #A5E8C6; }
+
+/* 01 procedural vs objects */
+.wiring { display: grid; grid-template-columns: 1fr 64px 1fr; gap: 6px; align-items: center; margin: 6px 0 12px; }
+.callers { display: grid; gap: 6px; }
+.caller { font: 12px var(--mono); color: var(--muted); border: 1px solid var(--line-2); border-radius: 8px; padding: 5px 9px; background: #132030; transition: all .25s; }
+html[data-lang="bn"] .caller { font-family: 'Hind Siliguri', sans-serif; font-size: 13px; }
+.caller.hot { color: var(--ink); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .14); }
+.links { position: relative; height: 140px; }
+.links i { position: absolute; left: 0; right: 0; height: 2px; background: repeating-linear-gradient(90deg, #2B3A4B 0 6px, transparent 6px 12px); transform-origin: left center; }
+.links i.hot { background: var(--accent); }
+.target { border: 2px dashed #6E5D3A; border-radius: 14px; padding: 12px; background: #15160F; min-height: 140px; transition: all .3s; }
+.target.obj { border: 2px solid #2E6B5C; background: #0F1D1F; }
+.target.flash { box-shadow: 0 0 0 5px rgba(var(--accent-rgb), .18); }
+.target.bad { box-shadow: 0 0 0 5px rgba(248,161,161,.2); }
+.target h5 { margin: 0 0 6px; font: 600 12.5px var(--mono); color: var(--amber); }
+.target.obj h5 { color: var(--accent); }
+.target .doors { font: 11.5px var(--mono); color: var(--sub); margin-top: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 28px; }
+.chips span { font: 12px var(--mono); padding: 3px 8px; border-radius: 999px; background: #1A2633; border: 1px solid var(--line-2); animation: pop .25s ease-out; }
+.sums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; font: 12px var(--mono); color: var(--sub); }
+.sums b { display: block; font: 600 18px var(--display); color: var(--ink); }
+.sums b.badv { color: var(--red); }
+
+/* 02 memory */
+.mem { display: grid; grid-template-columns: 120px 1fr; gap: 14px; margin: 6px 0 4px; }
+.mem h6 { margin: 0 0 6px; font: 500 11.5px var(--mono); color: var(--sub); text-transform: uppercase; letter-spacing: .06em; }
+html[data-lang="bn"] .mem h6 { font-family: 'Hind Siliguri', sans-serif; font-size: 12.5px; text-transform: none; letter-spacing: 0; }
+.var { display: flex; align-items: center; gap: 6px; font: 600 14px var(--mono); margin: 6px 0; animation: slide .3s ease-out; }
+.var .nm { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #132030; border: 1px solid var(--line-2); }
+.var .ar { font-weight: 500; font-size: 12.5px; }
+.heap { display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; min-height: 120px; background: #0C141E; border: 1px dashed var(--line-2); border-radius: 12px; padding: 10px; }
+.objc { min-width: 150px; border: 2px solid; border-radius: 12px; padding: 8px 10px; background: #111A24; animation: pop .3s ease-out; }
+.objc .id { font: 600 12px var(--mono); }
+.objc .stt { font: 12px/1.6 var(--mono); color: var(--ink-2); }
+.objc.pulse { animation: pulseo .7s ease-out; }
+@keyframes pulseo { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.c1 { color: #6EE7B7; border-color: #6EE7B7; } .c2 { color: #7DD3FC; border-color: #7DD3FC; } .c3 { color: #F9C784; border-color: #F9C784; }
+.result { font: 600 14px var(--mono); margin-top: 10px; min-height: 1.6em; }
+
+/* 03 stamp */
+.stamp { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; }
+.cutter { border: 2px dashed var(--violet); border-radius: 14px; padding: 12px; font: 12px/1.6 var(--mono); color: #DDD6FE; background: rgba(196,181,253,.05); }
+.cutter b { color: var(--violet); }
+.tables { display: flex; flex-wrap: wrap; gap: 10px; min-height: 96px; }
+.tbl-o { width: 118px; border: 1px solid var(--line-2); border-radius: 12px; padding: 8px 10px; background: var(--card); cursor: pointer; font: 12px/1.6 var(--mono); color: var(--ink-2); text-align: left; animation: stampin .45s cubic-bezier(.2,.9,.3,1.3); transition: border-color .25s, background .25s; }
+.tbl-o .id { color: var(--violet); font-weight: 600; }
+.tbl-o.busy { border-color: var(--amber); background: rgba(249,199,132,.08); }
+@keyframes stampin { from { opacity: 0; transform: translateY(-26px) scale(1.15); } to { opacity: 1; transform: none; } }
+@media (max-width: 560px) { .stamp, .mem { grid-template-columns: 1fr; } }
+
+/* 04 layers */
+.layers { display: grid; gap: 8px; margin-top: 8px; }
+.layer { border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 14px; background: #111A24; transition: all .4s cubic-bezier(.2,.7,.2,1); }
+.layer .lh { font: 600 12px var(--mono); color: var(--sub); display: flex; justify-content: space-between; gap: 8px; }
+.layer pre { margin: 6px 0 0; font: 12.5px/1.6 var(--mono); color: var(--ink-2); white-space: pre-wrap; }
+.layer p { margin: 6px 0 0; font-size: 14.5px; }
+.layer.on { border-color: var(--accent); background: linear-gradient(135deg, #10211F, #111A24); transform: translateX(6px); }
+.layer.on .lh { color: var(--accent); }
+.layer.below { opacity: .28; filter: blur(.6px); }
+.layer.below pre, .layer.below p { display: none; }
+.layer.above { opacity: .7; }
+
+/* 05 guard */
+.vault { display: grid; grid-template-columns: 1fr 50px 1fr; gap: 8px; align-items: center; margin: 6px 0; }
+.outside, .inside { border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px; background: #0E1621; min-height: 110px; }
+.inside { border-color: #2E6B5C; background: #0F1D1F; }
+.outside h5, .inside h5 { margin: 0 0 6px; font: 600 12px var(--mono); color: var(--sub); }
+.inside h5 { color: var(--accent); }
+html[data-lang="bn"] .outside h5, html[data-lang="bn"] .inside h5 { font-family: 'Hind Siliguri', sans-serif; font-size: 13px; }
+.guard { font-size: 34px; text-align: center; transition: transform .25s; }
+.guard.yes { transform: scale(1.18); }
+.guard.no { animation: shake .35s; }
+.req { font: 12.5px var(--mono); color: var(--ink-2); min-height: 1.5em; }
+.req.fly { animation: fly .5s ease-out; }
+@keyframes fly { from { transform: translateX(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.istate { font: 12.5px/1.7 var(--mono); color: var(--ink-2); }
+
+/* 06 dial */
+.dial-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 680px) { .dial-wrap { grid-template-columns: 1fr; } }
+.grid22 { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; aspect-ratio: 1; max-width: 220px; padding: 0 0 22px 22px; }
+.grid22 .cell { border: 1px solid var(--line-2); border-radius: 10px; background: #111A24; display: grid; place-items: center; text-align: center; font: 11px/1.35 var(--mono); color: var(--sub); padding: 6px; transition: all .3s; cursor: pointer; }
+html[data-lang="bn"] .grid22 .cell { font-family: 'Hind Siliguri', sans-serif; font-size: 12px; }
+.grid22 .cell.on { border-color: var(--accent); color: var(--ink); background: rgba(var(--accent-rgb), .1); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .12); }
+.grid22 .cell.goal.on { background: rgba(var(--accent-rgb), .2); }
+.grid22 .ax { position: absolute; font: 10.5px var(--mono); color: var(--sub); }
+html[data-lang="bn"] .grid22 .ax { font-family: 'Hind Siliguri', sans-serif; font-size: 11.5px; }
+.grid22 .ax.x { left: 22px; right: 0; bottom: 0; text-align: center; }
+.grid22 .ax.y { left: 0; top: 0; bottom: 22px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+.toggles { display: grid; gap: 8px; margin-bottom: 10px; }
+.toggles .tl { font: 12px var(--mono); color: var(--sub); margin-right: 8px; }
+html[data-lang="bn"] .toggles .tl { font-family: 'Hind Siliguri', sans-serif; font-size: 13px; }
+.dial-code { font: 12.5px/1.6 var(--mono); background: #0C141E; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--ink-2); white-space: pre; overflow-x: auto; animation: pop .25s ease-out; }
+.verdict2 { margin-top: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-2); background: #111A24; font-size: 15px; animation: pop .25s ease-out; }
+.verdict2.good { border-color: #2E6B5C; }
+
+/* 07 polymorphism */
+.poly-rows { display: grid; gap: 4px; }
+.poly-rows .scene { margin: 2px 0; }
+.poly-out { font: 12px var(--mono); color: var(--sub); text-align: right; margin: -4px 0 4px; min-height: 1.4em; }
+html[data-lang="bn"] .poly-out { font-family: 'Hind Siliguri', sans-serif; font-size: 13px; }
+.poly-out.on { color: var(--accent); animation: pop .3s ease-out; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .cmp { grid-template-columns: 1fr; } }
+.cmp .pane { min-height: 0; }
+.bar-h { height: 14px; border-radius: 999px; background: #0E1621; border: 1px solid var(--line); overflow: hidden; margin: 6px 0; }
+.bar-h i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .5s cubic-bezier(.2,.7,.2,1); }
+.big-n { font: 600 26px var(--display); color: var(--ink); }
+
+/* 08 explosion */
+.names { font: 11.5px/1.7 var(--mono); color: var(--sub); max-height: 130px; overflow: auto; background: #0C141E; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.names span { display: inline-block; margin: 0 8px 0 0; animation: pop .25s ease-out; }
+.names span.cm { color: var(--accent); }
+
+/* 09 tagger */
+.story-words { font-size: 18px; line-height: 2.2; }
+.story-words .w { cursor: pointer; border-bottom: 2px dotted var(--line-2); padding: 1px 2px; border-radius: 4px; transition: all .2s; }
+.story-words .w:hover { border-bottom-color: var(--accent); }
+.story-words .w.n { background: rgba(110,231,183,.15); border-bottom-color: var(--accent); color: var(--ink); }
+.story-words .w.v { background: rgba(125,211,252,.15); border-bottom-color: var(--blue); color: var(--ink); }
+.story-words .w.x { background: rgba(249,199,132,.12); border-bottom-color: var(--amber); color: var(--ink); text-decoration: line-through; text-decoration-color: rgba(249,199,132,.6); }
+.tag-say { min-height: 3em; font-size: 15px; }
+
+/* 10 flutter keys */
+.tiles { display: grid; gap: 8px; margin: 8px 0; }
+.tile { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px; background: var(--card); animation: pop .3s ease-out; }
+.tile .nm { flex: 1; font-weight: 600; color: var(--ink); }
+.tile .sid { font: 11.5px var(--mono); color: var(--sub); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; }
+.tile .sid.k1 { color: #6EE7B7; border-color: #2E6B5C; } .tile .sid.k2 { color: #7DD3FC; border-color: #2F5A72; } .tile .sid.k3 { color: #F9C784; border-color: #6E5D3A; }
+.tile input { width: 22px; height: 22px; }
+.tile.wrong { border-color: var(--red); box-shadow: 0 0 0 3px rgba(248,161,161,.14); }
+
+/* ===== story scenes ===== */
+.theatre { border: 1px solid #2B3A4B; border-radius: 18px; background: radial-gradient(600px 220px at 50% 0%, rgba(125,211,252,.08), transparent 70%), linear-gradient(180deg, #0F1822, #0C131B); padding: 14px; margin: 22px 0; }
+.th-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 12.5px var(--mono); color: #9DB8FF; margin-bottom: 10px; }
+html[data-lang="bn"] .th-h { font-family: 'Hind Siliguri', var(--mono); font-size: 13.5px; }
+.th-h .rp { font: 500 12.5px var(--mono); color: var(--muted); background: #18232F; border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 12px; cursor: pointer; min-height: 32px; }
+.th-h .rp:hover { color: var(--ink); border-color: var(--accent); }
+.stage { position: relative; height: 240px; border-radius: 14px; background: #0B1219; border: 1px solid #18232F; overflow: hidden; }
+.stage .zone { position: absolute; top: 8px; font: 11px var(--mono); color: #4E6072; letter-spacing: .04em; }
+html[data-lang="bn"] .stage .zone { font-family: 'Hind Siliguri', sans-serif; font-size: 12px; letter-spacing: 0; }
+.stage .wall { position: absolute; top: 0; bottom: 0; border-left: 2px dashed #2B3A4B; }
+.act { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; font: 11.5px var(--mono); color: var(--muted); text-align: center; transition: left .9s cubic-bezier(.4,0,.2,1), top .9s cubic-bezier(.4,0,.2,1), opacity .4s; white-space: nowrap; }
+html[data-lang="bn"] .act { font-family: 'Hind Siliguri', sans-serif; font-size: 12.5px; }
+.act .ic { font-size: 34px; line-height: 1.1; transition: transform .35s, filter .35s; }
+.act.glow .ic { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(110,231,183,.75)); }
+.act.glow { color: var(--ink); }
+.act.hide { opacity: 0; }
+.bub { position: absolute; transform: translate(-50%, -100%) scale(.5); transform-origin: 50% 100%; opacity: 0; background: #E7EEF5; color: #0B1118; font: 600 12.5px Inter, sans-serif; padding: 6px 11px; border-radius: 12px; white-space: nowrap; transition: opacity .3s, transform .4s cubic-bezier(.2,.9,.3,1.35); pointer-events: none; z-index: 3; }
+html[data-lang="bn"] .bub { font-family: 'Hind Siliguri', sans-serif; font-size: 13.5px; }
+.bub::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #E7EEF5; }
+.bub.side { transform: translate(0, -50%) scale(.5); transform-origin: 0 50%; }
+.bub.side::after { left: -6px; bottom: auto; top: 50%; margin: -6px 0 0; border: 6px solid transparent; border-left: 0; border-right-color: #E7EEF5; }
+.bub.l { transform: translate(-12%, -100%) scale(.5); transform-origin: 12% 100%; }
+.bub.l::after { left: 12%; }
+.bub.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+.bub.l.on { transform: translate(-12%, -100%) scale(1); }
+.bub.side.on { transform: translate(0, -50%) scale(1); }
+.tok { position: absolute; transform: translate(-50%, -50%); font-size: 26px; opacity: 0; transition: left .9s cubic-bezier(.4,0,.2,1), top .9s cubic-bezier(.4,0,.2,1), opacity .3s; z-index: 2; }
+.tok.on { opacity: 1; }
+.box { position: absolute; transform: translate(-50%, -50%) scale(.92); opacity: 0; border: 1px solid var(--line-2); border-radius: 12px; background: #111A24; padding: 8px 12px; font: 12px/1.6 var(--mono); color: var(--ink-2); transition: opacity .4s, transform .4s, border-color .3s, box-shadow .3s; }
+html[data-lang="bn"] .box .bl { font-family: 'Hind Siliguri', sans-serif; font-size: 13px; }
+.box.on, .box.keep { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.box.glow { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .14); }
+.box.bad { border-color: var(--red); box-shadow: 0 0 0 4px rgba(248,161,161,.16); }
+.box.good { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .16); }
+.shake { animation: shake .4s 2; }
+.lock { display: inline-block; transition: transform .3s; }
+.box.lockon .lock { animation: lockbump .5s; }
+@keyframes lockbump { 50% { transform: scale(1.6) rotate(-10deg); } }
+.steam { position: absolute; font-size: 16px; opacity: 0; }
+.cook .steam { animation: steam 1.6s ease-out infinite; }
+.cook .steam:nth-child(2) { animation-delay: .5s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-30px); } }
+.cap { min-height: 3.2em; text-align: center; font-size: 16px; color: var(--ink); margin: 12px 0 0; }
+.cap.pop { animation: pop .35s ease-out; }
+.th-dots { display: flex; gap: 6px; justify-content: center; margin-top: 8px; }
+.th-dots i { width: 7px; height: 7px; border-radius: 50%; background: #1A2633; transition: all .3s; }
+.th-dots i.on { background: var(--accent); transform: scale(1.3); }
+.th-dots i.past { background: #2E6B5C; }
+/* object anatomy cards */
+.box.obj { width: 42%; min-width: 150px; }
+.obj .oh { font: 600 13px var(--mono); color: var(--ink); display: flex; justify-content: space-between; margin-bottom: 4px; }
+.obj .idb { color: #062014; background: var(--accent); border-radius: 999px; padding: 0 8px; font-size: 11.5px; transition: transform .3s, box-shadow .3s; }
+.obj .idb.b2 { background: var(--blue); }
+.obj .idb.glow { transform: scale(1.25); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .25); }
+.obj .orow { display: flex; gap: 8px; font-size: 11.5px; }
+.obj .ol { color: var(--sub); min-width: 70px; }
+.obj .meth { color: var(--amber); display: inline-block; }
+.meth.pulse, .meth.pulse2 { animation: methp .6s ease-out; }
+@keyframes methp { 50% { transform: scale(1.35); color: #fff; } }
+/* car */
+.wheel { position: absolute; left: 24%; top: 54%; width: 116px; height: 116px; margin: -58px 0 0 -58px; }
+.wheel.turn svg { animation: steer 1.6s ease-in-out infinite; }
+@keyframes steer { 0%, 100% { transform: rotate(-35deg); } 50% { transform: rotate(35deg); } }
+.bay { width: 46%; text-align: center; }
+.bay .pv, .bay .ev { display: block; transition: opacity .4s; font-size: 13px; }
+.bay .ev { position: absolute; left: 0; right: 0; top: 8px; opacity: 0; }
+.bay.ev .pv { opacity: 0; } .bay.ev .ev { opacity: 1; }
+.bay .big { font-size: 30px; display: block; }
+.bay.on .spin { display: inline-block; animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.wires { position: absolute; left: 34%; right: 30%; top: 54%; border-top: 2px dashed #2B3A4B; }
+/* lego vs tree */
+.brick { position: absolute; transform: translate(-50%, -260%); opacity: 0; width: 34%; text-align: center; font: 600 12px var(--mono); color: #062014; border-radius: 6px; padding: 7px 0; transition: transform .55s cubic-bezier(.3,1.4,.5,1), opacity .3s; }
+.brick.on { transform: translate(-50%, -50%); opacity: 1; }
+.brick::before, .brick::after { content: ''; position: absolute; top: -6px; left: 22%; width: 14px; height: 6px; border-radius: 3px 3px 0 0; background: inherit; }
+.brick::after { left: auto; right: 22%; }
+.tree-out { font: 11px/1.7 var(--mono); color: var(--sub); }
+.tree-out span { display: inline-block; margin: 0 6px 0 0; animation: pop .3s ease-out; overflow-wrap: anywhere; max-width: 100%; }
+.tree-out span.nw { color: #FFB4B4; }
+/* memory hooks */
+.hooks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.hk { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; background: #111A24; opacity: .18; transform: translateY(10px) scale(.96); transition: all .5s cubic-bezier(.2,.8,.3,1.2); }
+.hk.on { opacity: 1; transform: none; border-color: #2E6B5C; }
+.hk .e { font-size: 26px; display: block; }
+.hk b { display: block; color: var(--ink); font-size: 15px; margin-top: 4px; }
+.hk span.s { font-size: 13.5px; color: var(--muted); }
+@media (max-width: 560px) { [data-scene="anat"] .box.obj { left: 50% !important; width: 84%; } [data-scene="anat"] [data-k="c1"] { top: 26% !important; } [data-scene="anat"] [data-k="c2"] { top: 74% !important; } .stage .box { font-size: 11px; } .stage { height: 240px; } .act .ic { font-size: 28px; } .bub { font-size: 11.5px; padding: 5px 8px; } }
+@media (prefers-reduced-motion: reduce) { .wheel.turn svg, .cook .steam, .bay.on .spin { animation: none !important; } }
+</style>
+</head>
+<body data-guide="object-oriented-programming">
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../">~/hasibul/learn<span class="blink acc">_</span></a>
+    <div class="top-r"><nav aria-label="Site"><a href="../"><span lang="en">all guides</span><span lang="bn">সব গাইড</span></a><a href="../../"><span lang="en">portfolio</span><span lang="bn">পোর্টফোলিও</span></a></nav><button class="lang-btn" type="button" data-lang-btn>বাংলা</button></div>
+  </div>
+  <div class="progress-bar" aria-hidden="true"></div>
+</header>
+
+<div class="page">
+<aside class="toc" aria-label="On this page">
+  <p class="toc-h">// <span lang="en">on this page</span><span lang="bn">এই পেজে</span></p>
+  <ol>
+    <li><a href="#what"><span lang="en">What OOP really is</span><span lang="bn">OOP আসলে কী</span></a></li>
+    <li><a href="#object"><span lang="en">What makes an object</span><span lang="bn">Object কাকে বলে</span></a></li>
+    <li><a href="#classes"><span lang="en">Classes are one way</span><span lang="bn">Class শুধু একটা উপায়</span></a></li>
+    <li><a href="#abstraction"><span lang="en">Abstraction</span><span lang="bn">Abstraction</span></a></li>
+    <li><a href="#encapsulation"><span lang="en">Encapsulation</span><span lang="bn">Encapsulation</span></a></li>
+    <li><a href="#mixup"><span lang="en">The mix-up, settled</span><span lang="bn">গোলমালের মীমাংসা</span></a></li>
+    <li><a href="#poly"><span lang="en">Polymorphism</span><span lang="bn">Polymorphism</span></a></li>
+    <li><a href="#compose"><span lang="en">Inheritance vs composition</span><span lang="bn">Inheritance বনাম composition</span></a></li>
+    <li><a href="#design"><span lang="en">Real case: a checkout</span><span lang="bn">বাস্তব উদাহরণ: চেকআউট</span></a></li>
+    <li><a href="#flutter"><span lang="en">Real case: Flutter keys</span><span lang="bn">বাস্তব উদাহরণ: Flutter key</span></a></li>
+    <li><a href="#myths"><span lang="en">Myths to unlearn</span><span lang="bn">যে ভুল ধারণা ভাঙতে হবে</span></a></li>
+    <li><a href="#interview"><span lang="en">Interview questions</span><span lang="bn">ইন্টারভিউ প্রশ্ন</span></a></li>
+    <li><a href="#quiz"><span lang="en">Quick quiz</span><span lang="bn">ছোট্ট কুইজ</span></a></li>
+  </ol>
+</aside>
+
+<main id="main">
+<div class="hero-g">
+  <div class="crumb"><a href="../">learn</a> / object-oriented-programming</div>
+  <h1 lang="en">OOP isn't about classes. It's about objects that look after themselves.</h1>
+  <h1 lang="bn">OOP মানে class লেখা না। আসল কথা হলো এমন object, যে নিজের দেখভাল নিজেই করে।</h1>
+  <p class="lead" lang="en">Ask ten developers what object-oriented programming is. Most will say "classes", then mix up abstraction and encapsulation in the very next sentence. This guide starts from the idea itself: what an object is, why it guards its own data, how objects work together, and where classes fit in (they're just one way to make objects). Every idea comes with a demo you can poke at, Dart code from real POS and Flutter apps, and there's a quiz at the end.</p>
+  <p class="lead" lang="bn">দশজন ডেভেলপারকে জিজ্ঞেস করুন, object-oriented programming কী। বেশিরভাগই বলবেন "class", আর ঠিক পরের বাক্যেই abstraction আর encapsulation গুলিয়ে ফেলবেন। এই গাইড শুরু হয় মূল ধারণা থেকে: object আসলে কী, সে কেন নিজের ডেটা নিজেই পাহারা দেয়, object গুলো মিলে কীভাবে কাজ করে, আর class এর জায়গাটা কোথায় (object বানানোর অনেক উপায়ের মধ্যে এটা একটা মাত্র)। প্রতিটা ধারণার সাথে আছে হাতে নিয়ে নেড়েচেড়ে দেখার মতো ডেমো, আসল POS আর Flutter অ্যাপের Dart কোড, আর শেষে একটা কুইজ।</p>
+  <div class="meta-row"><span class="chip g"><span lang="en">all levels</span><span lang="bn">সব লেভেলের জন্য</span></span><span class="chip"><span lang="en">about 45 min</span><span lang="bn">প্রায় ৪৫ মিনিট</span></span><span class="chip"><span lang="en">a live demo in every section</span><span lang="bn">প্রতিটা অংশে লাইভ ডেমো</span></span><span class="chip"><span lang="en">Dart, ideas work in any language</span><span lang="bn">Dart, ধারণা সব ভাষায় খাটে</span></span></div>
+</div>
+<div class="theatre" data-scene="hero">
+    <div class="th-h"><span><span lang="en">▶ objects at work</span><span lang="bn">▶ কাজের মধ্যে object</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="act" data-k="cart" style="left:14%;top:66%"><span class="ic">🛒</span>Cart<span style="font-size:10.5px;color:#4E6072">🔒 _prices</span></div>
+  <div class="act" data-k="co" style="left:50%;top:66%"><span class="ic">✅</span>Checkout</div>
+  <div class="act" data-k="pr" style="left:86%;top:66%"><span class="ic">🖨️</span>Printer</div>
+  <div class="bub" data-k="b1" style="left:50%;top:44%">cart.total?</div>
+  <div class="bub" data-k="b2" style="left:14%;top:40%">৳250</div>
+  <div class="bub" data-k="b3" style="left:50%;top:44%">printReceipt(r)</div>
+  <div class="tok" data-k="rc" style="left:86%;top:62%">🧾</div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+
+<section class="s" id="what">
+  <div class="eyebrow">01.</div>
+  <h2 lang="en">What OOP really is</h2>
+  <h2 lang="bn">OOP আসলে কী</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Think of a restaurant. You don't walk into the kitchen, open the fridge and cook your own biryani. You tell the waiter what you want. The waiter passes it to the chef, the chef runs the kitchen, and the cashier handles the money. Each person looks after their own job and their own things, and work gets done by asking each other. That's object-oriented programming. Notice the restaurant didn't need a "class" to work like this.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>একটা রেস্টুরেন্টের কথা ভাবুন। আপনি নিজে রান্নাঘরে ঢুকে ফ্রিজ খুলে বিরিয়ানি রাঁধতে বসেন না। ওয়েটারকে বলেন কী চান। ওয়েটার সেটা শেফকে জানান, শেফ সামলান রান্নাঘর, আর ক্যাশিয়ার সামলান টাকাপয়সা। প্রত্যেকে নিজের কাজ আর নিজের জিনিসের দায়িত্বে, আর কাজ হয় একে অন্যকে অনুরোধ করে। Object-oriented programming ঠিক এটাই। খেয়াল করুন, রেস্টুরেন্টটা এভাবে চলতে কোনো "class" লাগেনি।</p></div>
+  <div class="theatre" data-scene="rest">
+    <div class="th-h"><span><span lang="en">▶ the restaurant, in motion</span><span lang="bn">▶ চলমান রেস্টুরেন্ট</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><span class="zone" style="left:3%"><span lang="en">DINING ROOM</span><span lang="bn">খাওয়ার ঘর</span></span><span class="zone" style="left:64%"><span lang="en">KITCHEN</span><span lang="bn">রান্নাঘর</span></span><span class="wall" style="left:60%"></span>
+  <div class="act" data-k="cu" style="left:10%;top:74%"><span class="ic">🧑</span><span lang="en">you</span><span lang="bn">আপনি</span></div>
+  <div class="act" data-k="wa" style="left:38%;top:74%"><span class="ic">🤵</span><span lang="en">waiter</span><span lang="bn">ওয়েটার</span></div>
+  <div class="act" data-k="ca" style="left:26%;top:32%"><span class="ic">💁</span><span lang="en">cashier</span><span lang="bn">ক্যাশিয়ার</span></div>
+  <div class="act" data-k="ch" style="left:78%;top:74%"><span class="ic">👨‍🍳</span><span lang="en">chef</span><span lang="bn">শেফ</span></div>
+  <div class="act" data-k="pot" style="left:93%;top:70%"><span class="ic" style="font-size:28px">🍲</span><span class="steam" style="left:6px;top:-6px">💨</span><span class="steam" style="left:18px;top:-6px">💨</span></div>
+  <div class="bub l" data-k="bc" style="left:7%;top:56%"><span lang="en">One biryani, please!</span><span lang="bn">একটা বিরিয়ানি দিন!</span></div>
+  <div class="bub side" data-k="bk" style="left:33%;top:32%"><span lang="en">That's ৳350</span><span lang="bn">৳৩৫০ হয়েছে</span></div>
+  <div class="tok" data-k="note" style="left:38%;top:58%">📝</div>
+  <div class="tok" data-k="plate" style="left:78%;top:58%">🍛</div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+  <div class="def" lang="en"><span class="tag">// the definition</span><p>Object-oriented programming is a way of organising a program as a group of <strong>objects</strong>. Each object keeps its own data, decides what may be done to it, and works with other objects by sending them <strong>messages</strong> (in most languages: calling their methods).</p></div>
+  <div class="def" lang="bn"><span class="tag">// সংজ্ঞা</span><p>Object-oriented programming হলো একটা প্রোগ্রামকে কয়েকটা <strong>object</strong> এর দল হিসেবে সাজানোর একটা উপায়। প্রতিটা object নিজের ডেটা নিজের কাছে রাখে, তার ওপর কী করা যাবে সেটা নিজেই ঠিক করে, আর অন্য object এর সাথে কাজ করে তাদের <strong>message</strong> পাঠিয়ে (বেশিরভাগ ভাষায়: তাদের method কল করে)।</p></div>
+  <p lang="en">Notice which word the definition leaves out: <em>class</em>. Alan Kay, who coined the term "object-oriented", later explained that to him it meant messaging, objects keeping and protecting their own state, and deciding as late as possible which code runs. Classes, inheritance and the <code>class</code> keyword arrived as tools for building that. They are not the idea itself.</p>
+  <p lang="bn">খেয়াল করুন, সংজ্ঞায় কোন শব্দটা নেই: <em>class</em>। "Object-oriented" কথাটা যিনি প্রথম বলেছিলেন, সেই Alan Kay পরে ব্যাখ্যা করেছেন, তাঁর কাছে এর মানে ছিল message পাঠানো, object এর নিজের state নিজের কাছে রেখে আগলে রাখা, আর কোন কোড চলবে সেটা যত দেরিতে সম্ভব ঠিক করা। Class, inheritance আর <code>class</code> keyword এসেছে এই ধারণা গড়ে তোলার হাতিয়ার হিসেবে। এরা নিজেরা মূল ধারণা না।</p>
+  <h3 lang="en">The other way: procedural code</h3>
+  <h3 lang="bn">অন্য পথ: procedural কোড</h3>
+  <p lang="en">In procedural code, data sits in the open and functions all over the program reach in and change it. That's fine for small programs. But as an app grows, a rule like "the total must match the items" gets copied into every function that touches the cart, and one day one of them forgets. Try both styles below, and press the teammate's button.</p>
+  <p lang="bn">Procedural কোডে ডেটা খোলা জায়গায় পড়ে থাকে, আর প্রোগ্রামের নানা জায়গার function হাত বাড়িয়ে সেটা বদলায়। ছোট প্রোগ্রামে এতে সমস্যা নেই। কিন্তু অ্যাপ যত বড় হয়, "মোট দাম আর আইটেমের যোগফল সবসময় সমান থাকবে" এমন নিয়ম ততই ছড়িয়ে পড়ে cart নিয়ে কাজ করা প্রতিটা function এ। আর একদিন কোনো একটা function সেটা মানতে ভুলে যায়। নিচে দুটো পদ্ধতিই চালিয়ে দেখুন, আর সহকর্মীর বাটনটা চেপে দেখুন কী হয়।</p>
+  <div class="demo" id="chaosDemo">
+    <div class="demo-h"><span class="live"><span lang="en">one cart, two styles</span><span lang="bn">একই cart, দুই পদ্ধতি</span></span></div>
+    <div class="seg" role="group" aria-label="Style">
+      <button type="button" data-mode="proc" aria-pressed="true"><span lang="en">Procedural: shared data</span><span lang="bn">Procedural: খোলা ডেটা</span></button>
+      <button type="button" data-mode="obj" aria-pressed="false"><span lang="en">Objects: cart guards itself</span><span lang="bn">Object: cart নিজেই পাহারাদার</span></button>
+    </div>
+    <div class="wiring" style="margin-top:14px">
+      <div class="callers" data-callers></div>
+      <div class="links" data-links aria-hidden="true"></div>
+      <div class="target" data-target></div>
+    </div>
+    <div class="btns">
+      <button class="b" type="button" data-do="latte"><span lang="en">Scan latte ৳220</span><span lang="bn">লাতে স্ক্যান ৳২২০</span></button>
+      <button class="b" type="button" data-do="water"><span lang="en">Scan water ৳30</span><span lang="bn">পানি স্ক্যান ৳৩০</span></button>
+      <button class="b" type="button" data-do="remove"><span lang="en">Remove last (a teammate's code)</span><span lang="bn">শেষ আইটেম বাদ (সহকর্মীর লেখা)</span></button>
+      <button class="b" type="button" data-do="zero"><span lang="en">Another screen sets total = 0</span><span lang="bn">অন্য স্ক্রিন total = 0 বসায়</span></button>
+      <button class="b" type="button" data-do="reset"><span lang="en">Reset</span><span lang="bn">আবার শুরু</span></button>
+    </div>
+    <div class="codeline" data-code></div>
+  </div>
+  <div class="insight" lang="en"><p>This is the core promise of OOP: <strong>one place for each rule</strong>. Only the cart knows how its total is worked out, so the total can never be wrong because some other code forgot a step. Everything else in this guide (abstraction, encapsulation, polymorphism) is a way of keeping that promise.</p></div>
+  <div class="insight" lang="bn"><p>OOP এর মূল প্রতিশ্রুতি এটাই: <strong>প্রতিটা নিয়মের জন্য একটাই জায়গা</strong>। মোট দাম কীভাবে বের হয়, সেটা জানে শুধু cart নিজে, তাই অন্য কোনো কোড একটা ধাপ ভুলে গেলেও মোট দাম কখনো ভুল হয় না। এই গাইডের বাকি সবকিছু (abstraction, encapsulation, polymorphism) আসলে এই প্রতিশ্রুতি রাখার নানা উপায়।</p></div>
+</section>
+
+<section class="s" id="object">
+  <div class="eyebrow">02.</div>
+  <h2 lang="en">What makes something an object</h2>
+  <h2 lang="bn">কী থাকলে একটা জিনিস object হয়</h2>
+  <p lang="en">Grady Booch, one of the people who shaped object-oriented design, described every object in three words: <strong>state</strong>, <strong>behaviour</strong> and <strong>identity</strong>. These are the attributes to look for whenever you want to understand an object. Tap each card.</p>
+  <p lang="bn">Object-oriented ডিজাইন যাঁদের হাতে গড়ে উঠেছে, তাঁদের একজন Grady Booch। তিনি প্রতিটা object কে বর্ণনা করেছেন তিনটা শব্দে: <strong>state</strong>, <strong>behaviour</strong> (আচরণ) আর <strong>identity</strong> (পরিচয়)। যেকোনো object কে বুঝতে চাইলে এই তিনটা জিনিসই খুঁজুন। প্রতিটা কার্ডে ট্যাপ করুন।</p>
+<div class="theatre" data-scene="anat">
+    <div class="th-h"><span><span lang="en">▶ an object, from the inside</span><span lang="bn">▶ ভেতর থেকে একটা object</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="box obj" data-k="c1" style="left:27%;top:50%"><div class="oh">Cart <span class="idb" data-k="id1">#1</span></div><div class="orow"><span class="ol">identity</span><span>#1</span></div><div class="orow"><span class="ol">state</span><span data-k="s1">[ ]</span></div><div class="orow"><span class="ol">behaviour</span><span><span class="meth" data-k="m1">add()</span> · total</span></div></div>
+  <div class="box obj" data-k="c2" style="left:74%;top:50%"><div class="oh">Cart <span class="idb b2" data-k="id2">#2</span></div><div class="orow"><span class="ol">identity</span><span>#2</span></div><div class="orow"><span class="ol">state</span><span data-k="s2">[latte, water]</span></div><div class="orow"><span class="ol">behaviour</span><span><span class="meth">add()</span> · total</span></div></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <div class="flips">
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🧠</span><span class="f-t"><span lang="en">State</span><span lang="bn">State</span></span><span class="f-s"><span lang="en">What it knows right now</span><span lang="bn">এই মুহূর্তে সে কী জানে</span></span></span><span class="f-back"><span class="f-s"><span lang="en">The data it holds at this moment: a cart's items, a printer's "out of paper" flag. State changes over time.</span><span lang="bn">এই মুহূর্তে তার কাছে থাকা ডেটা: cart এর আইটেম, প্রিন্টারের "কাগজ শেষ" ফ্ল্যাগ। সময়ের সাথে state বদলায়।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">⚙️</span><span class="f-t"><span lang="en">Behaviour</span><span lang="bn">Behaviour</span></span><span class="f-s"><span lang="en">What it can do</span><span lang="bn">সে কী করতে পারে</span></span></span><span class="f-back"><span class="f-s"><span lang="en">The messages it answers: <code>add()</code>, <code>removeLast()</code>, <code>total</code>. Behaviour is how state changes, and it should be the only way it changes.</span><span lang="bn">যেসব message এ সে সাড়া দেয়: <code>add()</code>, <code>removeLast()</code>, <code>total</code>। State বদলায় behaviour এর মধ্য দিয়েই, আর বদলানোর একমাত্র পথও এটাই হওয়া উচিত।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🪪</span><span class="f-t"><span lang="en">Identity</span><span lang="bn">Identity</span></span><span class="f-s"><span lang="en">Which one it is</span><span lang="bn">সে কোনটা</span></span></span><span class="f-back"><span class="f-s"><span lang="en">What makes it <em>this</em> object and not another one with the same data. Two carts with the same items are still two carts.</span><span lang="bn">যে কারণে সে ঠিক <em>এই</em> object, একই ডেটার অন্য কোনো object না। একই আইটেমওয়ালা দুটো cart তবুও দুটো আলাদা cart।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🎯</span><span class="f-t"><span lang="en">Responsibility</span><span lang="bn">দায়িত্ব</span></span><span class="f-s"><span lang="en">Why it exists (bonus)</span><span lang="bn">সে কেন আছে (বোনাস)</span></span></span><span class="f-back"><span class="f-s"><span lang="en">Not one of Booch's three, but the first question good design asks: what is this object's one clear job?</span><span lang="bn">Booch এর তিনটার মধ্যে পড়ে না, কিন্তু ভালো ডিজাইন প্রথমেই এই প্রশ্ন করে: এই object এর একটাই পরিষ্কার কাজ কী?</span></span></span></span></button>
+  </div>
+  <h3 lang="en">Identity: the attribute everyone skips</h3>
+  <h3 lang="bn">Identity: যে বৈশিষ্ট্যটা সবাই এড়িয়ে যায়</h3>
+  <p lang="en">A variable is not the object. It's a name that points at an object. Two names can point at the same object, and two objects can hold exactly the same data. Step through what happens in memory.</p>
+  <p lang="bn">Variable নিজে object না। এটা শুধু একটা নাম, যেটা কোনো একটা object কে দেখিয়ে দেয়। দুটো নাম একই object কে দেখাতে পারে, আবার দুটো আলাদা object হুবহু একই ডেটা রাখতে পারে। মেমোরিতে কী ঘটে, ধাপে ধাপে দেখুন।</p>
+  <div class="demo stepper" data-stepper id="memDemo">
+    <div class="demo-h"><span class="live"><span lang="en">names and objects in memory</span><span lang="bn">মেমোরিতে নাম আর object</span></span><span data-st-count></span></div>
+    <div class="mem"><div><h6><span lang="en">variables</span><span lang="bn">variable</span></h6><div data-vars></div></div><div><h6><span lang="en">objects (in memory)</span><span lang="bn">object (মেমোরিতে)</span></h6><div class="heap" data-heap></div></div></div>
+    <div class="result" data-mem-res></div>
+    <div class="stp"><div class="codeline">final a = Cart()..add(22000);</div><p lang="en">One object is created (#1) holding a latte. <code>a</code> points at it.</p><p lang="bn">একটা object তৈরি হলো (#1), তাতে একটা লাতে। <code>a</code> সেটাকেই দেখাচ্ছে।</p></div>
+    <div class="stp"><div class="codeline">final b = Cart()..add(22000);</div><p lang="en">A second object (#2) with exactly the same state. Same data, different object.</p><p lang="bn">দ্বিতীয় একটা object (#2), হুবহু একই state নিয়ে। ডেটা এক, object আলাদা।</p></div>
+    <div class="stp"><div class="codeline">print(a == b);  // false</div><p lang="en"><code>Cart</code> doesn't override <code>==</code>, so Dart compares identity. Two objects, so <code>false</code>, even though the data matches.</p><p lang="bn"><code>Cart</code> নিজের জন্য আলাদা <code>==</code> লেখেনি, তাই Dart তুলনা করে identity দিয়ে। Object দুটো, তাই উত্তর <code>false</code>, ডেটা মিললেও।</p></div>
+    <div class="stp"><div class="codeline">final c = a;</div><p lang="en">No new object. <code>c</code> is just a second name for #1.</p><p lang="bn">নতুন কোনো object হয়নি। <code>c</code> হলো #1 এর আরেকটা নাম মাত্র।</p></div>
+    <div class="stp"><div class="codeline">c.add(3000);</div><p lang="en">Changed through <code>c</code>, seen through <code>a</code>: <code>a.total</code> is now ৳250. Many "mystery" bugs are exactly this.</p><p lang="bn">বদলানো হলো <code>c</code> দিয়ে, দেখা যাচ্ছে <code>a</code> দিয়েও: <code>a.total</code> এখন ৳২৫০। অনেক "রহস্যময়" বাগের পেছনে আসলে ঠিক এটাই থাকে।</p></div>
+    <div class="stp"><div class="codeline">identical(a, c);  // true
+identical(a, b);  // false</div><p lang="en"><code>identical</code> always asks "is this the very same object?", whatever <code>==</code> says.</p><p lang="bn"><code>==</code> যা-ই বলুক, <code>identical</code> সবসময় জানতে চায় "এটা কি হুবহু একই object?"</p></div>
+  </div>
+  <h3 lang="en">Not every object needs an identity</h3>
+  <h3 lang="bn">সব object এর identity লাগে না</h3>
+  <p lang="en">৳500 is ৳500: nobody asks "which ৳500 is it?" An object like that is a <strong>value object</strong>. Compare it by its value, and make it immutable so it can't change under you. A customer or an order is different. Two customers both named Rahim are still two people. That kind of object is an <strong>entity</strong>, and its identity is the whole point.</p>
+  <p lang="bn">৳৫০০ মানেই ৳৫০০: কেউ জিজ্ঞেস করে না "কোন ৳৫০০ টা?" এমন object কে বলে <strong>value object</strong>। এর তুলনা হয় মান দিয়ে, আর একে immutable রাখুন, যাতে অজান্তে বদলে না যায়। কাস্টমার বা অর্ডার আলাদা জিনিস। রহিম নামের দুজন কাস্টমার তবুও দুজন আলাদা মানুষ। এ ধরনের object কে বলে <strong>entity</strong>, আর এর identity টাই আসল কথা।</p>
+  <figure class="code"><figcaption>money.dart</figcaption><pre><code><span class="k">class</span> <span class="t">Money</span> {
+  <span class="k">final</span> <span class="t">int</span> paisa;
+  <span class="k">const</span> <span class="t">Money</span>(<span class="k">this</span>.paisa);
+
+  <span class="an">@override</span>
+  <span class="t">bool</span> <span class="k">operator</span> ==(<span class="t">Object</span> other) =&gt; other <span class="k">is</span> <span class="t">Money</span> &amp;&amp; other.paisa == paisa;
+
+  <span class="an">@override</span>
+  <span class="t">int</span> <span class="k">get</span> hashCode =&gt; paisa.hashCode;
+}
+
+<span class="c">// Money(50000) == Money(50000)        → true  (same value)</span>
+<span class="c">// identical(Money(50000), Money(50000)) → false (still two objects)</span></code></pre></figure>
+  <div class="demo sorter" data-sorter>
+    <div class="demo-h"><span class="live"><span lang="en">does identity matter here?</span><span lang="bn">এখানে identity কি জরুরি?</span></span><span data-sort-score></span></div>
+    <div class="sort-b"><button type="button" data-b="e"><span lang="en">Identity matters (entity)</span><span lang="bn">Identity জরুরি (entity)</span></button><button type="button" data-b="v"><span lang="en">Only the value matters</span><span lang="bn">শুধু মানটাই জরুরি</span></button></div>
+    <div class="sort-item" data-ans="e"><p class="si-q"><span lang="en">An order in your POS</span><span lang="bn">আপনার POS এর একটা অর্ডার</span></p><p class="si-why"><span lang="en">Order #1042 is still the same order after items are added or it's refunded.</span><span lang="bn">আইটেম যোগ হোক বা রিফান্ড হোক, অর্ডার #1042 একই অর্ডার থাকে।</span></p></div>
+    <div class="sort-item" data-ans="v"><p class="si-q"><span lang="en">৳250</span><span lang="bn">৳২৫০</span></p><p class="si-why"><span lang="en">Any ৳250 equals any other ৳250. A value object.</span><span lang="bn">যেকোনো ৳২৫০ অন্য যেকোনো ৳২৫০ এর সমান। এটা value object।</span></p></div>
+    <div class="sort-item" data-ans="e"><p class="si-q"><span lang="en">A customer account</span><span lang="bn">একটা কাস্টমার অ্যাকাউন্ট</span></p><p class="si-why"><span lang="en">Names and phone numbers change. It's still the same customer.</span><span lang="bn">নাম, ফোন নম্বর বদলায়। কাস্টমার একই থাকেন।</span></p></div>
+    <div class="sort-item" data-ans="v"><p class="si-q"><span lang="en">The colour #6EE7B7</span><span lang="bn">#6EE7B7 রংটা</span></p><p class="si-why"><span lang="en">Two greens with the same code are the same green.</span><span lang="bn">একই কোডের দুটো সবুজ একই সবুজ।</span></p></div>
+    <div class="sort-item" data-ans="v"><p class="si-q"><span lang="en">The date 30 December 2026</span><span lang="bn">৩০ ডিসেম্বর ২০২৬ তারিখটা</span></p><p class="si-why"><span lang="en">A date is nothing more than its value, so Dart's <code>DateTime</code> compares by value.</span><span lang="bn">তারিখ মানে শুধুই তার মান, তাই Dart এর <code>DateTime</code> মান দিয়েই তুলনা করে।</span></p></div>
+    <div class="sort-item" data-ans="e"><p class="si-q"><span lang="en">A connected Bluetooth printer</span><span lang="bn">কানেক্ট করা একটা Bluetooth প্রিন্টার</span></p><p class="si-why"><span lang="en">Two printers of the same model with the same settings are still two machines. You care which one gets the receipt.</span><span lang="bn">একই মডেল, একই সেটিংসের দুটো প্রিন্টার তবুও দুটো যন্ত্র। রসিদ কোনটায় যাবে, সেটাই আসল প্রশ্ন।</span></p></div>
+  </div>
+</section>
+
+<section class="s" id="classes">
+  <div class="eyebrow">03.</div>
+  <h2 lang="en">Classes are one way to make objects</h2>
+  <h2 lang="bn">Object বানানোর একটা উপায় মাত্র: class</h2>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A class is a cookie cutter, and the objects are the cookies. One cutter makes many cookies, and each is its own cookie: bite one and the others stay whole. But you can also shape a cookie by hand. A class is a handy way to make many similar objects. It isn't the only way, and it isn't what makes code object-oriented.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>Class হলো বিস্কুট কাটার ছাঁচ, আর object হলো বিস্কুটগুলো। এক ছাঁচে অনেক বিস্কুট হয়, আর প্রতিটা আলাদা বিস্কুট: একটায় কামড় দিলে বাকিগুলো আস্তই থাকে। কিন্তু হাতে গড়েও বিস্কুট বানানো যায়। একই রকম অনেক object বানাতে class খুব কাজের। তবে এটাই একমাত্র উপায় না, আর class থাকলেই কোড object-oriented হয়ে যায় না।</p></div>
+  <div class="demo" id="stampDemo">
+    <div class="demo-h"><span class="live"><span lang="en">one class, many objects</span><span lang="bn">এক class, অনেক object</span></span><span data-stamp-n></span></div>
+    <div class="stamp">
+      <div class="cutter"><b>class Table</b><br>number<br>seats<br>busy<br><br>seat()<br>free()</div>
+      <div class="tables" data-tables></div>
+    </div>
+    <div class="ctl"><button class="b pri" type="button" data-act="stamp"><span lang="en">new Table()</span><span lang="bn">new Table()</span></button><span class="hint" data-stamp-hint></span></div>
+  </div>
+  <h3 lang="en">An object with no class at all</h3>
+  <h3 lang="bn">Class ছাড়াই একটা object</h3>
+  <p lang="en">Here's a cart built from a closure. There's no <code>class</code> keyword, yet it has all three attributes: hidden state (the list), behaviour (<code>add</code> and <code>total</code>), and identity (each call to <code>makeCart()</code> gives you a separate cart). It even guards its own rule: negative prices are ignored, and nothing outside can reach the list.</p>
+  <p lang="bn">নিচে একটা closure দিয়ে বানানো cart। কোথাও <code>class</code> keyword নেই, তবু তিনটা বৈশিষ্ট্যই আছে: লুকানো state (লিস্টটা), behaviour (<code>add</code> আর <code>total</code>), আর identity (<code>makeCart()</code> যতবার ডাকবেন, ততবার আলাদা একটা cart)। নিজের নিয়মও নিজেই পাহারা দেয়: ঋণাত্মক দাম নেয় না, আর বাইরের কেউ লিস্টটা ছুঁতেই পারে না।</p>
+  <figure class="code"><figcaption>no_class_cart.dart</figcaption><pre><code><span class="c">// No class keyword. Still an object: state, behaviour, identity.</span>
+({<span class="t">void</span> <span class="t">Function</span>(<span class="t">int</span> price) add, <span class="t">int</span> <span class="t">Function</span>() total}) makeCart() {
+  <span class="k">final</span> prices = &lt;<span class="t">int</span>&gt;[]; <span class="c">// state, hidden inside the closure</span>
+  <span class="k">return</span> (
+    add: (<span class="t">int</span> price) {
+      <span class="k">if</span> (price &gt; <span class="n">0</span>) prices.add(price);
+    },
+    total: () =&gt; prices.fold(<span class="n">0</span>, (sum, p) =&gt; sum + p),
+  );
+}
+
+<span class="k">final</span> cart = makeCart();
+cart.add(<span class="n">22000</span>);
+cart.add(-<span class="n">5</span>);     <span class="c">// ignored: the cart guards its own rule</span>
+cart.add(<span class="n">3000</span>);
+print(cart.total()); <span class="c">// 25000</span></code></pre></figure>
+  <p lang="en">Other languages prove the same point. JavaScript had objects for twenty years before it got a <code>class</code> keyword in 2015; people built them from object literals and prototypes. Go has no classes at all: you attach methods to types and use interfaces, and the Go FAQ answers "Is Go an object-oriented language?" with "Yes and no."</p>
+  <p lang="bn">অন্য ভাষাগুলোও একই কথা বলে। ২০১৫ সালে <code>class</code> keyword পাওয়ার আগে বিশ বছর ধরে JavaScript এ object ছিল; ডেভেলপাররা সেগুলো বানাতেন object literal আর prototype দিয়ে। Go তে class একেবারেই নেই: সেখানে type এর সাথে method জুড়ে দিতে হয়, আর কাজ চলে interface দিয়ে। Go এর FAQ তে "Go কি object-oriented ভাষা?" প্রশ্নের উত্তর হলো "হ্যাঁ, আবার না।"</p>
+  <div class="warn" lang="en"><p>The opposite is also true: <strong>a class can contain no OOP at all</strong>. A <code>Cart</code> class with public fields, plus a <code>CartUtils</code> class full of static functions that change those fields, is procedural code wearing a class costume.</p></div>
+  <div class="warn" lang="bn"><p>উল্টোটাও সত্যি: <strong>class থাকলেও তাতে OOP একদমই না থাকতে পারে</strong>। Public field ওয়ালা একটা <code>Cart</code> class, সাথে সেই field গুলো বদলানোর static function ভর্তি একটা <code>CartUtils</code> class, আসলে class এর পোশাক পরা procedural কোড।</p></div>
+  <div class="demo sorter" data-sorter>
+    <div class="demo-h"><span class="live"><span lang="en">is this OOP?</span><span lang="bn">এটা কি OOP?</span></span><span data-sort-score></span></div>
+    <div class="sort-b"><button type="button" data-b="y"><span lang="en">Yes, that's OOP</span><span lang="bn">হ্যাঁ, এটা OOP</span></button><button type="button" data-b="n"><span lang="en">No, it's procedural</span><span lang="bn">না, এটা procedural</span></button></div>
+    <div class="sort-item" data-ans="n"><p class="si-q"><span lang="en">A <code>Cart</code> class with public <code>items</code> and <code>total</code>, and a static <code>CartHelper.recalculate(cart)</code> that every screen must remember to call</span><span lang="bn">Public <code>items</code> আর <code>total</code> ওয়ালা একটা <code>Cart</code> class, আর একটা static <code>CartHelper.recalculate(cart)</code>, যেটা প্রতিটা স্ক্রিনকে মনে করে ডাকতে হয়</span></p><p class="si-why"><span lang="en">Classes, but the data is open and the rule lives outside. Procedural in disguise.</span><span lang="bn">Class আছে, কিন্তু ডেটা খোলা আর নিয়ম থাকে বাইরে। ছদ্মবেশী procedural।</span></p></div>
+    <div class="sort-item" data-ans="y"><p class="si-q"><span lang="en">A JavaScript object literal whose methods use variables hidden in a closure, with no <code>class</code> anywhere</span><span lang="bn">একটা JavaScript object literal, যার method গুলো closure এ লুকানো variable ব্যবহার করে, কোথাও <code>class</code> নেই</span></p><p class="si-why"><span lang="en">Hidden state, behaviour, identity. That's an object, class or no class.</span><span lang="bn">লুকানো state, behaviour, identity। Class থাকুক বা না থাকুক, এটাই object।</span></p></div>
+    <div class="sort-item" data-ans="y"><p class="si-q"><span lang="en">A Go struct with methods, used everywhere through an interface</span><span lang="bn">Method সহ একটা Go struct, যেটা সব জায়গায় একটা interface দিয়ে ব্যবহার হয়</span></p><p class="si-why"><span lang="en">No classes and no inheritance, but objects answering messages through an interface is the heart of OOP.</span><span lang="bn">Class নেই, inheritance নেই, কিন্তু interface দিয়ে message এর উত্তর দেওয়া object ই OOP এর প্রাণ।</span></p></div>
+    <div class="sort-item" data-ans="n"><p class="si-q"><span lang="en">A C program with one global struct and fifty functions that edit it</span><span lang="bn">একটা global struct আর সেটা বদলানোর পঞ্চাশটা function ওয়ালা একটা C প্রোগ্রাম</span></p><p class="si-why"><span lang="en">Classic procedural: data in the open, rules spread across fifty places.</span><span lang="bn">খাঁটি procedural: ডেটা খোলা, নিয়ম ছড়িয়ে আছে পঞ্চাশ জায়গায়।</span></p></div>
+    <div class="sort-item" data-ans="y"><p class="si-q"><span lang="en">Flutter's <code>TextEditingController</code>: it holds the text and the selection, and tells listeners when they change</span><span lang="bn">Flutter এর <code>TextEditingController</code>: টেক্সট আর selection নিজের কাছে রাখে, বদলালে listener দের জানায়</span></p><p class="si-why"><span lang="en">It owns its state, controls how it changes, and sends messages to whoever listens.</span><span lang="bn">নিজের state এর মালিক সে, কীভাবে বদলাবে সেটা নিজে ঠিক করে, আর যে শুনছে তাকে message পাঠায়।</span></p></div>
+  </div>
+</section>
+
+<section class="s" id="abstraction">
+  <div class="eyebrow">04.</div>
+  <h2 lang="en">Abstraction: decide what to show</h2>
+  <h2 lang="bn">Abstraction: কী দেখাবেন, সেটা ঠিক করা</h2>
+  <div class="def" lang="en"><span class="tag">// the definition</span><p><strong>Abstraction</strong> means choosing what the outside world needs to know about something, and leaving out everything else. It's a decision about the <em>view from outside</em>: the what, not the how.</p></div>
+  <div class="def" lang="bn"><span class="tag">// সংজ্ঞা</span><p><strong>Abstraction</strong> মানে কোনো কিছুর ব্যাপারে বাইরের জগতের ঠিক কতটুকু জানা দরকার, সেটা বেছে নেওয়া, আর বাকি সব বাদ রাখা। এটা <em>বাইরে থেকে দেখার চেহারা</em> নিয়ে একটা সিদ্ধান্ত: কী হবে, কীভাবে হবে সেটা না।</p></div>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>A car's steering wheel and pedals are an abstraction. You drive by turning and pressing, not by thinking about fuel injection. A petrol engine and an electric motor work in completely different ways, yet both sit behind the same wheel and pedals, so you can drive either one.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>গাড়ির স্টিয়ারিং আর প্যাডেল একটা abstraction। আপনি গাড়ি চালান স্টিয়ারিং ঘুরিয়ে আর প্যাডেল চেপে, ফুয়েল ইনজেকশনের কথা ভেবে না। পেট্রোল ইঞ্জিন আর ইলেকট্রিক মোটর একদম আলাদাভাবে কাজ করে, তবু দুটোর সামনেই একই স্টিয়ারিং আর প্যাডেল, তাই দুটোই চালাতে পারেন।</p></div>
+<div class="theatre" data-scene="car">
+    <div class="th-h"><span><span lang="en">▶ same wheel, different engine</span><span lang="bn">▶ একই স্টিয়ারিং, আলাদা ইঞ্জিন</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="wheel" data-k="wh"><svg viewBox="0 0 100 100" width="116" height="116"><circle cx="50" cy="50" r="44" fill="none" stroke="#7DD3FC" stroke-width="8"/><circle cx="50" cy="50" r="9" fill="#7DD3FC"/><path d="M50 50 L50 8 M50 50 L13 72 M50 50 L87 72" stroke="#7DD3FC" stroke-width="7" stroke-linecap="round"/></svg></div>
+  <span class="zone" style="left:14%"><span lang="en">WHAT YOU USE</span><span lang="bn">আপনি যা ব্যবহার করেন</span></span><span class="zone" style="left:56%"><span lang="en">UNDER THE BONNET</span><span lang="bn">বনেটের নিচে লুকানো</span></span>
+  <div class="wires"></div>
+  <div class="box bay" data-k="bay" style="left:76%;top:54%"><span class="pv"><span class="big"><span class="spin">⚙️</span>⛽</span><span lang="en">petrol engine</span><span lang="bn">পেট্রোল ইঞ্জিন</span></span><span class="ev"><span class="big"><span class="spin">⚙️</span>⚡</span><span lang="en">electric motor</span><span lang="bn">ইলেকট্রিক মোটর</span></span></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <p lang="en">Printing a receipt in a POS app is a perfect example. Pick a layer and see how much each one has to know.</p>
+  <p lang="bn">POS অ্যাপে রসিদ প্রিন্ট করা এর দারুণ একটা উদাহরণ। একটা স্তর বেছে নিন, আর দেখুন প্রতিটা স্তরকে কতটুকু জানতে হয়।</p>
+  <div class="demo" id="layerDemo">
+    <div class="demo-h"><span class="live"><span lang="en">how much does each layer see?</span><span lang="bn">কোন স্তর কতটুকু দেখে?</span></span></div>
+    <div class="seg" role="group" aria-label="Layer">
+      <button type="button" data-ly="0" aria-pressed="true"><span lang="en">Checkout screen</span><span lang="bn">চেকআউট স্ক্রিন</span></button>
+      <button type="button" data-ly="1" aria-pressed="false">ReceiptPrinter</button>
+      <button type="button" data-ly="2" aria-pressed="false">BluetoothPrinter</button>
+      <button type="button" data-ly="3" aria-pressed="false"><span lang="en">The bytes</span><span lang="bn">বাইট</span></button>
+    </div>
+    <div class="layers" data-layers>
+      <div class="layer"><div class="lh"><span><span lang="en">1 · checkout screen</span><span lang="bn">১ · চেকআউট স্ক্রিন</span></span><span>1 line</span></div><pre>await printer.printReceipt(receipt);</pre><p lang="en">One line. The screen doesn't know or care what kind of printer it's talking to.</p><p lang="bn">একটাই লাইন। কোন ধরনের প্রিন্টারের সাথে কথা হচ্ছে, স্ক্রিন সেটা জানেও না, তার মাথাব্যথাও নেই।</p></div>
+      <div class="layer"><div class="lh"><span><span lang="en">2 · the abstraction</span><span lang="bn">২ · abstraction টা</span></span><span>interface</span></div><pre>abstract interface class ReceiptPrinter {
+  Future&lt;void&gt; printReceipt(Receipt receipt);
+}</pre><p lang="en">The promise: "give me a receipt and I'll print it." Nothing about Bluetooth, paper or bytes.</p><p lang="bn">প্রতিশ্রুতিটা: "আমাকে একটা রসিদ দাও, আমি প্রিন্ট করে দেব।" Bluetooth, কাগজ বা বাইটের কোনো কথা নেই।</p></div>
+      <div class="layer"><div class="lh"><span><span lang="en">3 · one implementation</span><span lang="bn">৩ · একটা বাস্তবায়ন</span></span><span>~200 lines</span></div><pre>class BluetoothPrinter implements ReceiptPrinter {
+  // turn the receipt into printer commands
+  // split them into small chunks for Bluetooth
+  // wait for each chunk, retry if the link drops
+  // check for "out of paper" before cutting
+}</pre><p lang="en">All the messy work lives here, and only here.</p><p lang="bn">যত ঝামেলার কাজ, সব এখানে, আর শুধু এখানেই।</p></div>
+      <div class="layer"><div class="lh"><span><span lang="en">4 · what the printer receives</span><span lang="bn">৪ · প্রিন্টার যা পায়</span></span><span>bytes</span></div><pre>1B 40  1B 61 01  43 4F 52 4E 45 52 ...  1D 56 00
+reset  centre    C  O  R  N  E  R       cut</pre><p lang="en">The real conversation with the hardware. Imagine every screen in your app having to know this.</p><p lang="bn">যন্ত্রের সাথে আসল কথাবার্তা। ভাবুন তো, অ্যাপের প্রতিটা স্ক্রিনকে যদি এটা জানতে হত!</p></div>
+    </div>
+    <p class="hint" data-ly-note></p>
+  </div>
+  <h3 lang="en">What abstraction is not</h3>
+  <h3 lang="bn">Abstraction যা না</h3>
+  <p lang="en">Abstraction is <strong>not the <code>abstract</code> keyword</strong>. An abstract class or an interface is one tool for writing an abstraction down. A plain function like <code>formatTaka(25000)</code> is an abstraction too: you call it without thinking about commas or where the ৳ sign goes. So is a well-named method, a package's public API, or a REST endpoint.</p>
+  <p lang="bn">Abstraction মানে <strong><code>abstract</code> keyword না</strong>। Abstract class বা interface হলো abstraction লিখে রাখার একটা হাতিয়ার। <code>formatTaka(25000)</code> এর মতো সাধারণ একটা function ও abstraction: কমা কোথায় বসবে বা ৳ চিহ্ন কোথায় যাবে, সেসব না ভেবেই ডাকেন। ভালো নামের একটা method, কোনো package এর public API, বা একটা REST endpoint, সবই abstraction।</p>
+  <div class="insight" lang="en"><p>Good abstraction is mostly about <strong>leaving things out</strong>. For every detail, ask: could the caller still do its job if this disappeared from view? If yes, hide it. The fewer things a caller must know, the more freely you can change what's behind it, like swapping a Bluetooth printer for a network one without touching a single screen.</p></div>
+  <div class="insight" lang="bn"><p>ভালো abstraction এর বেশিরভাগটাই হলো <strong>জিনিস বাদ দেওয়া</strong>। প্রতিটা খুঁটিনাটির জন্য প্রশ্ন করুন: এটা চোখের আড়ালে গেলেও কি caller তার কাজ করতে পারবে? পারলে লুকিয়ে ফেলুন। Caller কে যত কম জানতে হয়, পেছনের জিনিস তত স্বাধীনভাবে বদলাতে পারবেন, যেমন একটা স্ক্রিনও না ছুঁয়ে Bluetooth প্রিন্টারের বদলে নেটওয়ার্ক প্রিন্টার বসিয়ে দেওয়া।</p></div>
+</section>
+
+<section class="s" id="encapsulation">
+  <div class="eyebrow">05.</div>
+  <h2 lang="en">Encapsulation: protect what's inside</h2>
+  <h2 lang="bn">Encapsulation: ভেতরটা আগলে রাখা</h2>
+  <div class="def" lang="en"><span class="tag">// the definition</span><p><strong>Encapsulation</strong> means keeping an object's data together with the code that changes it, and making that code the only way in. Its job is to keep the object's rules true, always. These rules have a name: <strong>invariants</strong>. "The total matches the items." "The discount is between 0 and 50%." "The balance never goes below zero."</p></div>
+  <div class="def" lang="bn"><span class="tag">// সংজ্ঞা</span><p><strong>Encapsulation</strong> মানে object এর ডেটা আর সেটা বদলানোর কোড একসাথে রাখা, আর সেই কোডকেই ভেতরে ঢোকার একমাত্র পথ বানানো। এর কাজ হলো object এর নিয়মগুলো সবসময় সত্য রাখা। এই নিয়মগুলোর একটা নাম আছে: <strong>invariant</strong>। "মোট দাম আইটেমগুলোর যোগফলের সমান।" "ডিসকাউন্ট ০ থেকে ৫০% এর মধ্যে।" "ব্যালান্স কখনো শূন্যের নিচে নামবে না।"</p></div>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>At a bank, you can't walk into the vault and take money out. You ask the teller, and the teller checks your balance first. The counter is encapsulation. The rule "nobody takes out more than they have" can't be broken, because the only way to the money goes through someone who checks.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>ব্যাংকে গিয়ে আপনি নিজে ভল্টে ঢুকে টাকা বের করে আনতে পারেন না। কাউন্টারে বলেন, আর টেলার আগে আপনার ব্যালান্স দেখে নেন। কাউন্টারটাই encapsulation। "যার যতটুকু আছে, তার বেশি কেউ তুলতে পারবে না", এই নিয়ম ভাঙা যায় না, কারণ টাকার কাছে যাওয়ার একমাত্র পথ যায় এমন একজনের হাত দিয়ে, যিনি যাচাই করে তবেই দেন।</p></div>
+<div class="theatre" data-scene="bank">
+    <div class="th-h"><span><span lang="en">▶ the bank counter</span><span lang="bn">▶ ব্যাংকের কাউন্টার</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="act" data-k="cu" style="left:12%;top:74%"><span class="ic">🙋</span><span lang="en">you</span><span lang="bn">আপনি</span></div>
+  <div class="act" data-k="te" style="left:52%;top:74%"><span class="ic">🧑‍💼</span><span lang="en">teller</span><span lang="bn">টেলার</span></div>
+  <div class="box keep" data-k="vault" style="left:87%;top:50%;text-align:center"><span style="font-size:30px;display:block">🏦</span><span class="lock">🔒</span> <span lang="en">vault</span><span lang="bn">ভল্ট</span></div>
+  <div class="box" data-k="led" style="left:52%;top:26%;text-align:center"><span class="bl" data-k="ledt">balance ৳3,000</span></div>
+  <div class="bub" data-k="q1" style="left:24%;top:56%"><span lang="en">Withdraw ৳5,000</span><span lang="bn">৳৫,০০০ তুলব</span></div>
+  <div class="bub" data-k="q2" style="left:24%;top:56%"><span lang="en">Withdraw ৳2,000</span><span lang="bn">৳২,০০০ তুলব</span></div>
+  <div class="tok" data-k="cash" style="left:52%;top:64%">💵</div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <p lang="en">Send requests to the cart from outside and watch what gets through. Then try the leaky version of the <code>prices</code> getter.</p>
+  <p lang="bn">বাইরে থেকে cart এর কাছে অনুরোধ পাঠান, আর দেখুন কোনটা ঢুকতে পারে। তারপর <code>prices</code> getter এর ফুটো সংস্করণটা চেষ্টা করুন।</p>
+  <div class="demo" id="guardDemo">
+    <div class="demo-h"><span class="live"><span lang="en">the cart keeps its own rules</span><span lang="bn">cart নিজের নিয়ম নিজেই রাখে</span></span>
+      <span class="seg" role="group" aria-label="prices getter"><button type="button" data-leak="0" aria-pressed="true"><span lang="en">safe getter</span><span lang="bn">নিরাপদ getter</span></button><button type="button" data-leak="1" aria-pressed="false"><span lang="en">leaky getter</span><span lang="bn">ফুটো getter</span></button></span></div>
+    <div class="vault">
+      <div class="outside"><h5><span lang="en">outside code</span><span lang="bn">বাইরের কোড</span></h5><div class="req" data-req></div></div>
+      <div class="guard" data-guard aria-hidden="true">💂</div>
+      <div class="inside"><h5><span lang="en">inside the Cart</span><span lang="bn">Cart এর ভেতরে</span></h5><div class="istate" data-istate></div></div>
+    </div>
+    <div class="btns">
+      <button class="b" type="button" data-g="add"><code>add(22000)</code></button>
+      <button class="b" type="button" data-g="neg"><code>add(-50000)</code></button>
+      <button class="b" type="button" data-g="d10"><code>applyDiscount(10)</code></button>
+      <button class="b" type="button" data-g="d90"><code>applyDiscount(90)</code></button>
+      <button class="b" type="button" data-g="priv"><code>cart._prices.clear()</code></button>
+      <button class="b" type="button" data-g="leak"><code>cart.prices.clear()</code></button>
+      <button class="b" type="button" data-g="reset"><span lang="en">Reset</span><span lang="bn">আবার শুরু</span></button>
+    </div>
+    <div class="codeline" data-gmsg></div>
+  </div>
+  <p lang="en">Here's the whole cart. Step through to see where each rule is protected.</p>
+  <p lang="bn">পুরো cart টা নিচে। ধাপে ধাপে দেখুন, কোন নিয়ম কোথায় সুরক্ষিত।</p>
+  <div class="walk" data-walk><figure class="code"><figcaption>cart.dart</figcaption><pre><code>import 'dart:collection';
+
+class Cart {
+  final List&lt;int&gt; _prices = []; // in paisa
+  int _discountPercent = 0;
+
+  void add(int price) {
+    if (price &lt;= 0) throw ArgumentError('price must be positive');
+    _prices.add(price);
+  }
+
+  void removeLast() {
+    if (_prices.isNotEmpty) _prices.removeLast();
+  }
+
+  void applyDiscount(int percent) {
+    if (percent &lt; 0 || percent &gt; 50) {
+      throw ArgumentError('discount must be 0 to 50%');
+    }
+    _discountPercent = percent;
+  }
+
+  int get total {
+    final sum = _prices.fold(0, (a, b) =&gt; a + b);
+    return sum - sum * _discountPercent ~/ 100;
+  }
+
+  List&lt;int&gt; get prices =&gt; UnmodifiableListView(_prices);
+}</code></pre></figure><ol class="walk-steps">
+    <li data-lines="4-5"><span lang="en"><b>The state is private.</b> The <code>_</code> means no code outside can read or write these fields directly.</span><span lang="bn"><b>State টা private।</b> <code>_</code> মানে বাইরের কোনো কোড এই field গুলো সরাসরি পড়তে বা লিখতে পারবে না।</span></li>
+    <li data-lines="7-10"><span lang="en"><b>The only way to add</b> checks the rule first. A zero or negative price never gets in.</span><span lang="bn"><b>যোগ করার একমাত্র পথ</b> আগে নিয়মটা যাচাই করে। শূন্য বা ঋণাত্মক দাম কখনো ঢুকতে পারে না।</span></li>
+    <li data-lines="16-21"><span lang="en"><b>The discount rule lives in one place.</b> No screen can set 90%, and no screen has to remember the limit.</span><span lang="bn"><b>ডিসকাউন্টের নিয়ম থাকে একটাই জায়গায়।</b> কোনো স্ক্রিন ৯০% বসাতে পারে না, আর কোনো স্ক্রিনকে সীমাটা মনেও রাখতে হয় না।</span></li>
+    <li data-lines="23-26"><span lang="en"><b>No stored total to go stale.</b> It's worked out from the items every time, so "the total matches the items" can't be broken.</span><span lang="bn"><b>জমিয়ে রাখা কোনো total নেই, যেটা পুরোনো হয়ে যাবে।</b> প্রতিবার আইটেম থেকে হিসাব হয়, তাই "মোট দাম আইটেমের যোগফলের সমান" নিয়মটা ভাঙাই যায় না।</span></li>
+    <li data-lines="28"><span lang="en"><b>Read-only view.</b> Callers can look at the prices, but calling <code>clear()</code> on this list throws an error instead of emptying the cart.</span><span lang="bn"><b>শুধু পড়ার জন্য।</b> Caller দামগুলো দেখতে পারে, কিন্তু এই লিস্টে <code>clear()</code> ডাকলে cart খালি হয় না, error হয়।</span></li>
+  </ol></div>
+  <div class="warn" lang="en"><p>A private field is not enough on its own. If the getter returned <code>_prices</code> itself, any code could call <code>cart.prices.clear()</code> and empty the cart behind its back, exactly like the leaky button above. Return a read-only view or a copy.</p><p>Also, in Dart a name starting with <code>_</code> is private to its <strong>library</strong> (usually its file), not to the class. Other code in the same file can still reach <code>cart._prices</code>, so give a class whose rules matter its own file.</p></div>
+  <div class="warn" lang="bn"><p>শুধু private field যথেষ্ট না। Getter যদি সরাসরি <code>_prices</code> ফেরত দিত, তাহলে যেকোনো কোড <code>cart.prices.clear()</code> ডেকে cart এর অজান্তেই সেটা খালি করে দিতে পারত, ঠিক ওপরের ফুটো বাটনটার মতো। শুধু পড়া যায় এমন view বা একটা কপি ফেরত দিন।</p><p>আরেকটা কথা: Dart এ <code>_</code> দিয়ে শুরু হওয়া নাম private থাকে তার <strong>library</strong> তে (সাধারণত তার ফাইলে), class এর ভেতরে না। একই ফাইলের অন্য কোড এখনো <code>cart._prices</code> ছুঁতে পারে, তাই যে class এর নিয়ম জরুরি, তাকে আলাদা ফাইলে রাখুন।</p></div>
+</section>
+
+<section class="s" id="mixup">
+  <div class="eyebrow">06.</div>
+  <h2 lang="en">Abstraction vs encapsulation: the mix-up, settled</h2>
+  <h2 lang="bn">Abstraction বনাম encapsulation: গোলমালের মীমাংসা</h2>
+  <p lang="en">People mix these two up because they often show up together and both involve "hiding". But they answer different questions.</p>
+  <p lang="bn">এই দুটো নিয়ে সবাই গুলিয়ে ফেলেন, কারণ এরা প্রায়ই একসাথে আসে, আর দুটোতেই "লুকানো" ব্যাপারটা আছে। কিন্তু এরা আলাদা দুটো প্রশ্নের উত্তর দেয়।</p>
+  <div class="tbl" lang="en"><table>
+    <tr><th></th><th>Abstraction</th><th>Encapsulation</th></tr>
+    <tr><td><strong>The question</strong></td><td>What should the outside see?</td><td>How do I stop the inside from being broken?</td></tr>
+    <tr><td><strong>Looks at</strong></td><td>The view from outside: the what</td><td>The inside: the data and its rules</td></tr>
+    <tr><td><strong>Tools</strong></td><td>Good names, interfaces, a small set of methods</td><td>Private fields, checks in methods, read-only views</td></tr>
+    <tr><td><strong>Goes wrong when</strong></td><td>Callers must know how it works inside</td><td>Callers can put the object into an impossible state</td></tr>
+  </table></div>
+  <div class="tbl" lang="bn"><table>
+    <tr><th></th><th>Abstraction</th><th>Encapsulation</th></tr>
+    <tr><td><strong>প্রশ্নটা</strong></td><td>বাইরে থেকে কী দেখা যাবে?</td><td>ভেতরটা যেন কেউ ভেঙে না ফেলে, কীভাবে নিশ্চিত করব?</td></tr>
+    <tr><td><strong>নজর কোথায়</strong></td><td>বাইরের চেহারায়: কী করে</td><td>ভেতরে: ডেটা আর তার নিয়ম</td></tr>
+    <tr><td><strong>হাতিয়ার</strong></td><td>ভালো নাম, interface, অল্প কয়েকটা method</td><td>Private field, method এর ভেতরে যাচাই, শুধু পড়ার view</td></tr>
+    <tr><td><strong>ভুল হয় যখন</strong></td><td>ভেতরে কীভাবে কাজ হয়, caller কে তা জানতে হয়</td><td>Caller object কে অসম্ভব একটা অবস্থায় ফেলে দিতে পারে</td></tr>
+  </table></div>
+  <div class="def" lang="en"><span class="tag">// remember it like this</span><p>In the restaurant, <strong>the menu is abstraction</strong>: it shows what you can order, not how it's cooked. <strong>The kitchen door is encapsulation</strong>: it stops customers from walking in and changing the recipe. You can have a lovely menu with the door wide open, or a locked door with a confusing menu.</p></div>
+  <div class="def" lang="bn"><span class="tag">// এভাবে মনে রাখুন</span><p>রেস্টুরেন্টে <strong>মেনু হলো abstraction</strong>: কী অর্ডার করা যায় দেখায়, কীভাবে রান্না হয় সেটা না। <strong>রান্নাঘরের দরজা হলো encapsulation</strong>: কাস্টমার যেন ঢুকে রেসিপি বদলে দিতে না পারেন, সেটা আটকায়। চমৎকার মেনু রেখে দরজা হাট করে খোলা রাখা যায়, আবার দরজা তালা দিয়েও মেনুটা জটিল বানিয়ে রাখা যায়।</p></div>
+<div class="theatre" data-scene="menu">
+    <div class="th-h"><span><span lang="en">▶ the menu and the kitchen door</span><span lang="bn">▶ মেনু আর রান্নাঘরের দরজা</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="act" data-k="cu" style="left:12%;top:74%"><span class="ic">🧑</span><span lang="en">you</span><span lang="bn">আপনি</span></div>
+  <div class="box keep" data-k="menu" style="left:40%;top:44%"><b class="bl"><span lang="en">MENU</span><span lang="bn">মেনু</span></b><br><span lang="en">Biryani</span><span lang="bn">বিরিয়ানি</span> · ৳350<br><span lang="en">Tehari</span><span lang="bn">তেহারি</span> · ৳220<br><span lang="en">Borhani</span><span lang="bn">বোরহানি</span> · ৳80<br><span style="color:var(--accent);font-size:11px"><span lang="en">abstraction</span><span lang="bn">abstraction</span></span></div>
+  <div class="box keep" data-k="door" style="left:80%;top:48%;text-align:center"><span style="font-size:32px;display:block">🚪</span><span class="lock">🔒</span> <span lang="en">kitchen</span><span lang="bn">রান্নাঘর</span><br><span style="color:var(--amber);font-size:11px">encapsulation</span></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <p lang="en">Because they're different, you can have either one without the other. Turn each dial and look at the code.</p>
+  <p lang="bn">এরা আলাদা বলেই একটা ছাড়া অন্যটা থাকতে পারে। প্রতিটা ডায়াল ঘুরিয়ে কোডটা দেখুন।</p>
+  <div class="demo" id="dialDemo">
+    <div class="demo-h"><span class="live"><span lang="en">two separate dials</span><span lang="bn">আলাদা দুটো ডায়াল</span></span></div>
+    <div class="dial-wrap">
+      <div class="grid22" data-grid>
+        <span class="ax y"><span lang="en">encapsulation →</span><span lang="bn">encapsulation →</span></span>
+        <div class="cell" data-cell="0,1"></div><div class="cell goal" data-cell="1,1"></div>
+        <div class="cell" data-cell="0,0"></div><div class="cell" data-cell="1,0"></div>
+        <span class="ax x"><span lang="en">abstraction →</span><span lang="bn">abstraction →</span></span>
+      </div>
+      <div>
+        <div class="toggles">
+          <div><span class="tl"><span lang="en">Abstraction (outside view)</span><span lang="bn">Abstraction (বাইরের চেহারা)</span></span><span class="seg" role="group" aria-label="Abstraction"><button type="button" data-ab="0" aria-pressed="true"><span lang="en">raw parts</span><span lang="bn">খোলা অংশ</span></button><button type="button" data-ab="1" aria-pressed="false"><span lang="en">simple methods</span><span lang="bn">সহজ method</span></button></span></div>
+          <div><span class="tl"><span lang="en">Encapsulation (inside)</span><span lang="bn">Encapsulation (ভেতর)</span></span><span class="seg" role="group" aria-label="Encapsulation"><button type="button" data-en="0" aria-pressed="true"><span lang="en">open</span><span lang="bn">খোলা</span></button><button type="button" data-en="1" aria-pressed="false"><span lang="en">guarded</span><span lang="bn">পাহারায়</span></button></span></div>
+        </div>
+        <div class="dial-code" data-dcode></div>
+        <div class="verdict2" data-dverdict></div>
+      </div>
+    </div>
+  </div>
+  <div class="warn" lang="en"><p><strong>The most common fake encapsulation:</strong> private fields with a getter and a setter for every one of them (<code>getTotal()</code>, <code>setTotal()</code>). The fields are hidden, but the rules are given away: anyone can still call <code>setTotal(-1)</code>. A private field plus a setter that accepts anything is a public field with extra steps. Encapsulation is not about hiding fields. It's about the object keeping its rules.</p></div>
+  <div class="warn" lang="bn"><p><strong>সবচেয়ে প্রচলিত নকল encapsulation:</strong> প্রতিটা private field এর জন্য একটা করে getter আর setter (<code>getTotal()</code>, <code>setTotal()</code>)। Field লুকানো ঠিকই, কিন্তু নিয়ম রক্ষার দায়িত্ব ছেড়ে দেওয়া হয়েছে বাইরের হাতে: যে কেউ এখনো <code>setTotal(-1)</code> ডাকতে পারে। Private field আর যা খুশি নিয়ে নেয় এমন setter মানে ঘুরপথে একটা public field। Encapsulation এর কাজ field লুকানো না। এর কাজ হলো object নিজের নিয়ম নিজে রক্ষা করবে।</p></div>
+  <p lang="en">Now sort these. Each one is mainly about one of the two.</p>
+  <p lang="bn">এবার এগুলো সাজান। প্রতিটা মূলত এই দুটোর কোনো একটার উদাহরণ।</p>
+  <div class="demo sorter" data-sorter>
+    <div class="demo-h"><span class="live"><span lang="en">abstraction or encapsulation?</span><span lang="bn">abstraction নাকি encapsulation?</span></span><span data-sort-score></span></div>
+    <div class="sort-b"><button type="button" data-b="a">Abstraction</button><button type="button" data-b="e">Encapsulation</button></div>
+    <div class="sort-item" data-ans="e"><p class="si-q"><span lang="en">Making <code>_balance</code> private so only <code>withdraw()</code> can change it</span><span lang="bn"><code>_balance</code> কে private করা, যাতে শুধু <code>withdraw()</code> সেটা বদলাতে পারে</span></p><p class="si-why"><span lang="en">It protects the inside so the balance can only change through a method that checks.</span><span lang="bn">ভেতরটা আগলে রাখে, যাতে ব্যালান্স বদলায় শুধু যাচাই করা method দিয়ে।</span></p></div>
+    <div class="sort-item" data-ans="a"><p class="si-q"><span lang="en"><code>abstract interface class PaymentGateway { Future&lt;Receipt&gt; charge(Money m); }</code></span><span lang="bn"><code>abstract interface class PaymentGateway { Future&lt;Receipt&gt; charge(Money m); }</code></span></p><p class="si-why"><span lang="en">It defines what callers see ("charge this amount") and nothing about how bKash, a card machine or cash does it.</span><span lang="bn">Caller কী দেখবে ("এই টাকা চার্জ করো") সেটা ঠিক করে, bKash, কার্ড মেশিন বা ক্যাশ কীভাবে করে, তার কিছুই না।</span></p></div>
+    <div class="sort-item" data-ans="a"><p class="si-q"><span lang="en">The checkout screen calls <code>storage.save(order)</code> without knowing if it's SQLite or a file</span><span lang="bn">চেকআউট স্ক্রিন <code>storage.save(order)</code> ডাকে, SQLite নাকি ফাইল, তা না জেনেই</span></p><p class="si-why"><span lang="en">The how is left out of the caller's view.</span><span lang="bn">কীভাবে হচ্ছে, সেটা caller এর চোখের আড়ালে রাখা হয়েছে।</span></p></div>
+    <div class="sort-item" data-ans="e"><p class="si-q"><span lang="en"><code>withdraw()</code> refuses to take the balance below zero</span><span lang="bn"><code>withdraw()</code> ব্যালান্সকে শূন্যের নিচে নামতে দেয় না</span></p><p class="si-why"><span lang="en">An invariant kept true by the only code allowed to change the data.</span><span lang="bn">ডেটা বদলানোর একমাত্র অনুমতিপ্রাপ্ত কোড একটা invariant সত্য রাখছে।</span></p></div>
+    <div class="sort-item" data-ans="e"><p class="si-q"><span lang="en">Returning <code>UnmodifiableListView(_items)</code> instead of the real list</span><span lang="bn">আসল লিস্টের বদলে <code>UnmodifiableListView(_items)</code> ফেরত দেওয়া</span></p><p class="si-why"><span lang="en">It stops outside code from changing the inside behind the object's back.</span><span lang="bn">Object এর অজান্তে বাইরের কোড যেন ভেতরটা বদলাতে না পারে, সেটা আটকায়।</span></p></div>
+    <div class="sort-item" data-ans="a"><p class="si-q"><span lang="en">A media player that shows only <code>play()</code>, <code>pause()</code> and <code>seek()</code></span><span lang="bn">এমন একটা মিডিয়া প্লেয়ার, যেটা শুধু <code>play()</code>, <code>pause()</code> আর <code>seek()</code> দেখায়</span></p><p class="si-why"><span lang="en">Choosing the few things the outside needs: decoding and buffering stay out of sight.</span><span lang="bn">বাইরের যতটুকু দরকার, শুধু সেটুকু বেছে নেওয়া: decoding আর buffering চোখের আড়ালে।</span></p></div>
+    <div class="sort-item" data-ans="a"><p class="si-q"><span lang="en">Naming a method <code>printReceipt()</code> instead of <code>sendEscPosBytesOverRfcomm()</code></span><span lang="bn">Method এর নাম <code>sendEscPosBytesOverRfcomm()</code> না রেখে <code>printReceipt()</code> রাখা</span></p><p class="si-why"><span lang="en">The name describes what it does for the caller, not how it does it.</span><span lang="bn">নামটা বলে caller এর জন্য কী করে, কীভাবে করে সেটা না।</span></p></div>
+    <div class="sort-item" data-ans="e"><p class="si-q"><span lang="en">Working out <code>total</code> from the items every time, so there's no stored total to go stale</span><span lang="bn">প্রতিবার আইটেম থেকে <code>total</code> হিসাব করা, যাতে পুরোনো হয়ে যাওয়ার মতো জমানো total না থাকে</span></p><p class="si-why"><span lang="en">It guarantees the rule "total matches items" from the inside.</span><span lang="bn">ভেতর থেকেই "total আইটেমের যোগফলের সমান" নিয়মটার নিশ্চয়তা দেয়।</span></p></div>
+  </div>
+  <div class="insight" lang="en"><p>Where they meet: <strong>information hiding</strong>. Hiding the how makes the outside view simpler (abstraction) and keeps the inside safe (encapsulation). That's why they travel together. But if someone asks the difference, say it in one line: <strong>abstraction decides what to show; encapsulation protects what's hidden.</strong></p></div>
+  <div class="insight" lang="bn"><p>এরা যেখানে মেলে: <strong>information hiding</strong>। "কীভাবে" টা লুকালে বাইরের চেহারা সহজ হয় (abstraction), আর ভেতরটা নিরাপদ থাকে (encapsulation)। এজন্যই এরা একসাথে চলে। কিন্তু কেউ পার্থক্য জানতে চাইলে এক লাইনে বলুন: <strong>abstraction ঠিক করে কী দেখাবেন; encapsulation আগলে রাখে যা লুকানো।</strong></p></div>
+</section>
+
+<section class="s" id="poly">
+  <div class="eyebrow">07.</div>
+  <h2 lang="en">Polymorphism: one message, many answers</h2>
+  <h2 lang="bn">Polymorphism: একই message, নানা রকম উত্তর</h2>
+  <div class="def" lang="en"><span class="tag">// the definition</span><p><strong>Polymorphism</strong> means you can send the same message to different kinds of objects, and each one answers in its own way. The sender doesn't check what kind of object it's talking to.</p></div>
+  <div class="def" lang="bn"><span class="tag">// সংজ্ঞা</span><p><strong>Polymorphism</strong> মানে একই message ভিন্ন ভিন্ন ধরনের object কে পাঠানো যায়, আর প্রত্যেকে নিজের মতো করে উত্তর দেয়। যে পাঠাচ্ছে, সে যাচাই করে না কোন ধরনের object এর সাথে কথা বলছে।</p></div>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>When the restaurant manager says "start your shift!", the chef lights the stove, the waiter sets the tables and the cashier counts the cash in the drawer. One instruction, three different actions, and the manager doesn't need to know how any of the jobs is done.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>রেস্টুরেন্টের ম্যানেজার যখন বলেন "শিফট শুরু করো!", শেফ চুলা ধরান, ওয়েটার টেবিল সাজান, আর ক্যাশিয়ার ড্রয়ারের টাকা গুনে নেন। নির্দেশ একটাই, কাজ তিন রকম, আর কোন কাজ কীভাবে হয়, ম্যানেজারের তা জানার দরকারই নেই।</p></div>
+<div class="theatre" data-scene="mgr">
+    <div class="th-h"><span><span lang="en">▶ one message, three answers</span><span lang="bn">▶ একটা message, তিন রকম উত্তর</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><div class="act" data-k="mg" style="left:30%;top:20%"><span class="ic">🧑‍💼</span><span lang="en">manager</span><span lang="bn">ম্যানেজার</span></div>
+  <div class="bub side" data-k="sh" style="left:38%;top:20%"><span lang="en">Start your shift!</span><span lang="bn">শিফট শুরু করো!</span></div>
+  <div class="act" data-k="w1" style="left:18%;top:58%"><span class="ic" style="font-size:26px">👨‍🍳</span><span lang="en">chef</span><span lang="bn">শেফ</span></div>
+  <div class="act" data-k="w2" style="left:50%;top:58%"><span class="ic" style="font-size:26px">🤵</span><span lang="en">waiter</span><span lang="bn">ওয়েটার</span></div>
+  <div class="act" data-k="w3" style="left:82%;top:58%"><span class="ic" style="font-size:26px">💁</span><span lang="en">cashier</span><span lang="bn">ক্যাশিয়ার</span></div>
+  <div class="box" data-k="a1" style="left:18%;top:87%;padding:4px 8px"><span class="bl"><span lang="en">🔥 stove on</span><span lang="bn">🔥 চুলা জ্বলল</span></span></div>
+  <div class="box" data-k="a2" style="left:50%;top:87%;padding:4px 8px"><span class="bl"><span lang="en">🍽️ tables set</span><span lang="bn">🍽️ টেবিল সাজানো</span></span></div>
+  <div class="box" data-k="a3" style="left:82%;top:87%;padding:4px 8px"><span class="bl" data-k="cnt">💵 ৳0</span></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <div class="demo" id="polyDemo">
+    <div class="demo-h"><span class="live"><span lang="en">printReceipt(r), sent to three printers</span><span lang="bn">printReceipt(r), তিনটা প্রিন্টারে পাঠানো</span></span></div>
+    <div class="poly-rows" data-prows></div>
+    <div class="ctl"><button class="b pri" type="button" data-act="send"><span lang="en">Send to all three</span><span lang="bn">তিনটাতেই পাঠান</span></button><span class="hint"><span lang="en">or tap one printer</span><span lang="bn">অথবা একটা প্রিন্টারে ট্যাপ করুন</span></span></div>
+  </div>
+  <figure class="code"><figcaption>printers.dart</figcaption><pre><code><span class="k">abstract interface class</span> <span class="t">ReceiptPrinter</span> {
+  <span class="t">Future</span>&lt;<span class="t">void</span>&gt; printReceipt(<span class="t">Receipt</span> receipt);
+}
+
+<span class="k">class</span> <span class="t">BluetoothPrinter</span> <span class="k">implements</span> <span class="t">ReceiptPrinter</span> { <span class="c">/* bytes in small chunks */</span> }
+<span class="k">class</span> <span class="t">NetworkPrinter</span> <span class="k">implements</span> <span class="t">ReceiptPrinter</span> { <span class="c">/* port 9100 on the LAN */</span> }
+<span class="k">class</span> <span class="t">PdfPreview</span> <span class="k">implements</span> <span class="t">ReceiptPrinter</span> { <span class="c">/* draws it on screen */</span> }
+
+<span class="k">final</span> printers = &lt;<span class="t">ReceiptPrinter</span>&gt;[<span class="t">BluetoothPrinter</span>(), <span class="t">NetworkPrinter</span>(), <span class="t">PdfPreview</span>()];
+<span class="k">for</span> (<span class="k">final</span> p <span class="k">in</span> printers) {
+  <span class="k">await</span> p.printReceipt(receipt); <span class="c">// same message, three different behaviours</span>
+}</code></pre></figure>
+  <h3 lang="en">Why it matters: adding a new kind</h3>
+  <h3 lang="bn">কেন জরুরি: নতুন একটা ধরন যোগ করা</h3>
+  <p lang="en">Without polymorphism, code checks the type everywhere: <code>if (type == 'bluetooth') … else if (type == 'network') …</code>, in printing, opening the cash drawer, paper width and status text. Press the button and count the edits each style needs.</p>
+  <p lang="bn">Polymorphism না থাকলে কোড সব জায়গায় type যাচাই করে: <code>if (type == 'bluetooth') … else if (type == 'network') …</code>, প্রিন্টে, ক্যাশ ড্রয়ার খোলায়, কাগজের মাপে আর স্ট্যাটাস লেখায়। বাটন চাপুন, আর গুনে দেখুন কোন ধরনে কতগুলো জায়গা বদলাতে হয়।</p>
+  <div class="demo" id="addDemo">
+    <div class="demo-h"><span class="live"><span lang="en">a new printer arrives</span><span lang="bn">নতুন প্রিন্টার এল</span></span><span data-add-n></span></div>
+    <div class="cmp">
+      <div class="pane"><h4><span><span lang="en">if/else on type</span><span lang="bn">type দেখে if/else</span></span></h4><div class="big-n" data-ifn>0</div><div class="bar-h"><i data-ifbar style="background:var(--red)"></i></div><p class="hint" style="margin:4px 0 0" data-ifnote></p></div>
+      <div class="pane"><h4><span><span lang="en">polymorphism</span><span lang="bn">polymorphism</span></span></h4><div class="big-n" data-pon>0</div><div class="bar-h"><i data-pobar style="background:var(--accent)"></i></div><p class="hint" style="margin:4px 0 0" data-ponote></p></div>
+    </div>
+    <div class="ctl"><button class="b pri" type="button" data-act="addp"><span lang="en">Add a new printer type</span><span lang="bn">নতুন প্রিন্টার টাইপ যোগ করুন</span></button><button class="b" type="button" data-act="resetp"><span lang="en">Reset</span><span lang="bn">আবার শুরু</span></button></div>
+  </div>
+  <div class="note" lang="en"><p>A fair exception: Dart 3's <code>sealed</code> classes with a <code>switch</code> are great when the set of kinds is <strong>closed</strong> and you want the compiler to check you handled every case, like the states of a payment: pending, paid, failed. Reach for polymorphism when new kinds will keep arriving, like printers.</p></div>
+  <div class="note" lang="bn"><p>তবে একটা ব্যতিক্রম আছে: ধরনের তালিকা যখন <strong>নির্দিষ্ট আর বন্ধ</strong>, আর আপনি চান compiler যাচাই করুক প্রতিটা ক্ষেত্র সামলানো হয়েছে কিনা, তখন Dart 3 এর <code>sealed</code> class আর <code>switch</code> দারুণ, যেমন পেমেন্টের অবস্থা: pending, paid, failed। নতুন ধরন যখন আসতেই থাকবে, যেমন প্রিন্টার, তখন polymorphism বেছে নিন।</p></div>
+</section>
+
+<section class="s" id="compose">
+  <div class="eyebrow">08.</div>
+  <h2 lang="en">Inheritance vs composition</h2>
+  <h2 lang="bn">Inheritance বনাম composition</h2>
+  <p lang="en"><strong>Inheritance</strong> (<code>extends</code>) says "B is a kind of A": B gets A's fields and methods and can change some of them. It's useful, and very easy to overuse. <strong>Composition</strong> says "B has an A": B holds other objects and asks them to do parts of the job.</p>
+  <p lang="bn"><strong>Inheritance</strong> (<code>extends</code>) বলে "B হলো এক ধরনের A": B পায় A এর field আর method, আর কিছু বদলে নিতে পারে। কাজের জিনিস, তবে মাত্রা ছাড়িয়ে ব্যবহার করে ফেলাও খুব সহজ। <strong>Composition</strong> বলে "B এর কাছে একটা A আছে": B অন্য object নিজের কাছে রাখে, আর কাজের একেকটা অংশ তাদের দিয়ে করিয়ে নেয়।</p>
+  <div class="story" lang="en"><span class="tag">// think of it like this</span><p>Composition is LEGO: you snap small parts together into whatever you need. Inheritance is a family tree: every new mix needs its own new branch. Now imagine a POS terminal that may or may not have a printer, a scale, a card reader and a cash drawer.</p></div>
+  <div class="story" lang="bn"><span class="tag">// সহজ করে ভাবুন</span><p>Composition হলো LEGO: ছোট ছোট অংশ জোড়া দিয়ে যা দরকার তা-ই বানান। Inheritance হলো বংশতালিকা: প্রতিটা নতুন মিশ্রণের জন্য লাগে নতুন একটা শাখা। এবার একটা POS টার্মিনালের কথা ভাবুন, যার প্রিন্টার, ওজন মাপার স্কেল, কার্ড রিডার আর ক্যাশ ড্রয়ার থাকতেও পারে, না-ও পারে।</p></div>
+<div class="theatre" data-scene="lego">
+    <div class="th-h"><span><span lang="en">▶ LEGO vs a family tree</span><span lang="bn">▶ LEGO বনাম বংশতালিকা</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="stage" aria-hidden="true"><span class="zone" style="left:4%"><span lang="en">COMPOSITION</span><span lang="bn">COMPOSITION</span></span><span class="zone" style="left:54%"><span lang="en">INHERITANCE</span><span lang="bn">INHERITANCE</span></span><span class="wall" style="left:50%"></span>
+  <div class="brick on" style="left:25%;top:86%;background:#C4B5FD">Terminal</div>
+  <div class="brick" data-k="k1" style="left:25%;top:68%;background:#6EE7B7">+ Printer</div>
+  <div class="brick" data-k="k2" style="left:25%;top:50%;background:#7DD3FC">+ Scale</div>
+  <div class="brick" data-k="k3" style="left:25%;top:32%;background:#F9C784">+ CardReader</div>
+  <div class="box keep" data-k="cn" style="left:25%;top:17%;padding:2px 10px"><span class="bl" data-k="cnl">1 class</span></div>
+  <div class="box keep" style="left:75%;top:52%;width:44%;min-height:150px"><div class="tree-out" data-k="tr"><span>BasicTerminal</span></div></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  </div>
+    <div class="demo" id="boomDemo">
+    <div class="demo-h"><span class="live"><span lang="en">optional parts on a terminal</span><span lang="bn">টার্মিনালের ঐচ্ছিক অংশ</span></span><span data-boom-n></span></div>
+    <label class="f"><span lang="en">How many optional parts?</span><span lang="bn">কয়টা ঐচ্ছিক অংশ?</span> <input type="range" min="1" max="6" value="2" data-boom></label>
+    <div class="cmp" style="margin-top:12px">
+      <div class="pane"><h4><span><span lang="en">a subclass per combination</span><span lang="bn">প্রতিটা মিশ্রণে একটা subclass</span></span></h4><div class="big-n" data-inh>0</div><div class="bar-h"><i data-inhbar style="background:var(--red)"></i></div></div>
+      <div class="pane"><h4><span><span lang="en">one Terminal + parts</span><span lang="bn">একটা Terminal + অংশগুলো</span></span></h4><div class="big-n" data-cmp>0</div><div class="bar-h"><i data-cmpbar style="background:var(--accent)"></i></div></div>
+    </div>
+    <p class="hint" style="margin:10px 0 6px"><span lang="en">classes you'd have to write with inheritance:</span><span lang="bn">inheritance দিয়ে যে class গুলো লিখতে হত:</span></p>
+    <div class="names" data-names></div>
+  </div>
+  <figure class="code"><figcaption>terminal.dart (composition)</figcaption><pre><code><span class="k">class</span> <span class="t">Terminal</span> {
+  <span class="t">Terminal</span>({<span class="k">this</span>.printer, <span class="k">this</span>.scale, <span class="k">this</span>.cardReader});
+  <span class="k">final</span> <span class="t">ReceiptPrinter</span>? printer;
+  <span class="k">final</span> <span class="t">Scale</span>? scale;
+  <span class="k">final</span> <span class="t">CardReader</span>? cardReader;
+}
+
+<span class="c">// a café till and a grocery till, from the same class:</span>
+<span class="k">final</span> cafe = <span class="t">Terminal</span>(printer: <span class="t">NetworkPrinter</span>());
+<span class="k">final</span> grocery = <span class="t">Terminal</span>(printer: <span class="t">BluetoothPrinter</span>(), scale: shopScale);</code></pre></figure>
+  <h3 lang="en">The inheritance trap</h3>
+  <h3 lang="bn">Inheritance এর ফাঁদ</h3>
+  <p lang="en">A teammate needs a cart you can't change, for showing old orders. "It's a cart, so it should extend Cart." Step through what happens.</p>
+  <p lang="bn">পুরোনো অর্ডার দেখানোর জন্য একজন সহকর্মীর এমন একটা cart দরকার, যেটা বদলানো যায় না। "এটাও তো একটা cart, তাহলে Cart কে extend করলেই হয়।" কী ঘটে, ধাপে ধাপে দেখুন।</p>
+  <div class="walk" data-walk><figure class="code"><figcaption>read_only_cart.dart</figcaption><pre><code>class ReadOnlyCart extends Cart {
+  @override
+  void add(int price) =&gt; throw UnsupportedError('read only');
+}
+
+void scanAll(Cart cart, List&lt;int&gt; prices) {
+  for (final p in prices) {
+    cart.add(p);
+  }
+}
+
+scanAll(ReadOnlyCart(), [22000]); // compiles fine... then crashes</code></pre></figure><ol class="walk-steps">
+    <li data-lines="1-4"><span lang="en"><b>Looks reasonable.</b> A read-only cart "is a" cart, so it extends Cart and blocks <code>add</code>.</span><span lang="bn"><b>দেখতে যুক্তিসংগত।</b> Read-only cart ও তো একটা cart, তাই Cart কে extend করে <code>add</code> আটকে দেওয়া হলো।</span></li>
+    <li data-lines="6-10"><span lang="en"><b>Existing code trusts the promise.</b> <code>scanAll</code> accepts any <code>Cart</code>, because every Cart promises that <code>add()</code> works.</span><span lang="bn"><b>পুরোনো কোড প্রতিশ্রুতিতে বিশ্বাস করে।</b> <code>scanAll</code> যেকোনো <code>Cart</code> নেয়, কারণ প্রতিটা Cart কথা দেয় যে <code>add()</code> কাজ করবে।</span></li>
+    <li data-lines="12"><span lang="en"><b>The compiler is happy, the app is not.</b> A subclass broke its parent's promise, and the crash happens far away from the class that caused it.</span><span lang="bn"><b>Compiler খুশি, অ্যাপ না।</b> একটা subclass তার parent এর প্রতিশ্রুতি ভেঙেছে, আর crash টা হচ্ছে দোষী class থেকে অনেক দূরে।</span></li>
+  </ol></div>
+  <p lang="en">This is the <strong>Liskov substitution principle</strong>: a subclass must work anywhere its parent works. If it has to refuse or ignore what the parent promises, it isn't really "a kind of" the parent. Here, a separate read-only type (or a shared interface for reading) fixes it.</p>
+  <p lang="bn">এটাই <strong>Liskov substitution principle</strong>: parent যেখানে কাজ করে, subclass কেও সেখানে কাজ করতে হবে। Parent যা কথা দিয়েছে, subclass কে যদি সেটাই অস্বীকার করতে বা এড়িয়ে যেতে হয়, তাহলে সে আসলে parent এর "এক ধরন" না। এখানে সমাধান হলো আলাদা একটা read-only type (অথবা পড়ার জন্য একটা কমন interface)।</p>
+  <div class="insight" lang="en"><p>Don't inherit just to reuse code. Use inheritance when "is a kind of" is true in every situation, not just today. <strong>Reach for composition first</strong>: it's easier to change later, and it never breaks a promise you didn't know you'd made.</p></div>
+  <div class="insight" lang="bn"><p>শুধু কোড reuse করার জন্য inherit করবেন না। Inheritance ব্যবহার করুন তখনই, যখন "এক ধরনের" কথাটা সব পরিস্থিতিতে সত্য, শুধু আজকের জন্য না। <strong>আগে composition এর কথা ভাবুন</strong>: পরে বদলানো সহজ, আর এমন কোনো প্রতিশ্রুতি ভাঙে না, যেটা আপনি দিয়েছেন বলে জানতেনই না।</p></div>
+</section>
+
+<section class="s" id="design">
+  <div class="eyebrow">09.</div>
+  <h2 lang="en">Real case: design a checkout</h2>
+  <h2 lang="bn">বাস্তব উদাহরণ: একটা চেকআউট ডিজাইন</h2>
+  <p lang="en">Real OOP design doesn't start with classes. It starts with a story and one question: <strong>who is responsible for what?</strong> A handy first trick: nouns in the story are candidate objects, verbs are candidate messages. Tap the highlighted words.</p>
+  <p lang="bn">আসল OOP ডিজাইন class দিয়ে শুরু হয় না। শুরু হয় একটা গল্প আর একটা প্রশ্ন দিয়ে: <strong>কোন কাজের দায়িত্ব কার?</strong> শুরু করার একটা সহজ কৌশল: গল্পের বিশেষ্যগুলো (noun) হতে পারে object, ক্রিয়াগুলো (verb) হতে পারে message। চিহ্নিত শব্দগুলোতে ট্যাপ করুন।</p>
+  <div class="demo" id="tagDemo">
+    <div class="demo-h"><span class="live"><span lang="en">find the objects in the story</span><span lang="bn">গল্প থেকে object খুঁজে বের করুন</span></span><span data-tag-n></span></div>
+    <p class="story-words" data-words></p>
+    <p class="tag-say" data-tag-say></p>
+  </div>
+  <p lang="en">Next, write a responsibility card for each object: what it knows, what it does, and who it works with. Designers call these CRC cards (class, responsibility, collaborators). Tap to flip.</p>
+  <p lang="bn">এরপর প্রতিটা object এর জন্য একটা দায়িত্ব-কার্ড লিখুন: সে কী জানে, কী করে, আর কার সাথে কাজ করে। ডিজাইনাররা একে বলেন CRC কার্ড (class, responsibility, collaborator)। উল্টে দেখতে ট্যাপ করুন।</p>
+  <div class="flips">
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🛒</span><span class="f-t">Cart</span><span class="f-s"><span lang="en">the items being bought</span><span lang="bn">যে আইটেমগুলো কেনা হচ্ছে</span></span></span><span class="f-back"><span class="f-s"><span lang="en"><b>Knows:</b> prices, discount.<br><b>Does:</b> add, remove, apply discount, work out the total.<br><b>Works with:</b> nobody. It just keeps its rules.</span><span lang="bn"><b>জানে:</b> দাম, ডিসকাউন্ট।<br><b>করে:</b> যোগ, বাদ, ডিসকাউন্ট দেওয়া, মোট হিসাব।<br><b>কাজ করে:</b> কারও সাথে না। শুধু নিজের নিয়ম রক্ষা করে।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">💳</span><span class="f-t">PaymentMethod</span><span class="f-s"><span lang="en">card, cash, bKash…</span><span lang="bn">কার্ড, ক্যাশ, bKash…</span></span></span><span class="f-back"><span class="f-s"><span lang="en"><b>Knows:</b> how its own kind of payment works.<br><b>Does:</b> charge an amount, give back a reference.<br><b>Works with:</b> its machine or service.</span><span lang="bn"><b>জানে:</b> নিজের ধরনের পেমেন্ট কীভাবে হয়।<br><b>করে:</b> টাকা চার্জ করে, একটা রেফারেন্স ফেরত দেয়।<br><b>কাজ করে:</b> নিজের মেশিন বা সার্ভিসের সাথে।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">🧾</span><span class="f-t">ReceiptPrinter</span><span class="f-s"><span lang="en">any printer</span><span lang="bn">যেকোনো প্রিন্টার</span></span></span><span class="f-back"><span class="f-s"><span lang="en"><b>Knows:</b> its connection and paper state.<br><b>Does:</b> print a receipt.<br><b>Works with:</b> the hardware.</span><span lang="bn"><b>জানে:</b> নিজের কানেকশন আর কাগজের অবস্থা।<br><b>করে:</b> রসিদ প্রিন্ট করে।<br><b>কাজ করে:</b> যন্ত্রটার সাথে।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">✅</span><span class="f-t">Checkout</span><span class="f-s"><span lang="en">runs one sale</span><span lang="bn">একটা বিক্রি সামলায়</span></span></span><span class="f-back"><span class="f-s"><span lang="en"><b>Knows:</b> the cart, the payment, the printer.<br><b>Does:</b> pay: charge, then print.<br><b>Works with:</b> all three, through their messages only.</span><span lang="bn"><b>জানে:</b> cart, পেমেন্ট, প্রিন্টার।<br><b>করে:</b> pay: আগে চার্জ, তারপর প্রিন্ট।<br><b>কাজ করে:</b> তিনজনের সাথেই, শুধু তাদের message এর মাধ্যমে।</span></span></span></span></button>
+  </div>
+  <p lang="en">Now the code. Step through and look for each idea from this guide.</p>
+  <p lang="bn">এবার কোড। ধাপে ধাপে দেখুন, আর এই গাইডের প্রতিটা ধারণা খুঁজে বের করুন।</p>
+  <div class="walk" data-walk><figure class="code"><figcaption>checkout.dart</figcaption><pre><code>abstract interface class PaymentMethod {
+  Future&lt;PaymentResult&gt; charge(int paisa);
+}
+
+class Checkout {
+  Checkout({required this.cart, required this.payment, required this.printer});
+  final Cart cart;
+  final PaymentMethod payment;
+  final ReceiptPrinter printer;
+
+  Future&lt;Receipt&gt; pay() async {
+    if (cart.prices.isEmpty) throw StateError('cart is empty');
+    final result = await payment.charge(cart.total);
+    final receipt = Receipt(cart.prices, cart.total, result.reference);
+    await printer.printReceipt(receipt);
+    return receipt;
+  }
+}</code></pre></figure><ol class="walk-steps">
+    <li data-lines="1-3"><span lang="en"><b>Abstraction.</b> Checkout only knows "charge this amount". Card, cash and bKash all fit behind it.</span><span lang="bn"><b>Abstraction।</b> Checkout শুধু জানে "এই টাকা চার্জ করো"। এই একটা কথার আড়ালেই কার্ড, ক্যাশ, bKash সব চলে।</span></li>
+    <li data-lines="6-9"><span lang="en"><b>Composition.</b> Checkout doesn't extend anything. It holds three objects and asks them for help.</span><span lang="bn"><b>Composition।</b> Checkout কিছুই extend করে না। তিনটা object নিজের কাছে রাখে, আর তাদের কাছে সাহায্য চায়।</span></li>
+    <li data-lines="12"><span lang="en"><b>Encapsulation of the flow.</b> The rule "never charge for an empty cart" lives inside <code>pay()</code>, the only way to run a sale.</span><span lang="bn"><b>পুরো প্রক্রিয়ার encapsulation।</b> "খালি cart এ কখনো টাকা কাটা যাবে না", এই নিয়ম থাকে <code>pay()</code> এর ভেতরে, বিক্রি চালানোর একমাত্র পথে।</span></li>
+    <li data-lines="13"><span lang="en"><b>Polymorphism.</b> One message, <code>charge</code>. Whether a card machine or a cash drawer answers, this line never changes.</span><span lang="bn"><b>Polymorphism।</b> একটাই message, <code>charge</code>। উত্তর কার্ড মেশিন দিক বা ক্যাশ ড্রয়ার, এই লাইন কখনো বদলায় না।</span></li>
+    <li data-lines="14-15"><span lang="en"><b>Asking, not grabbing.</b> It reads the total from the cart and asks the printer to print. It never touches the cart's list or the printer's bytes.</span><span lang="bn"><b>চেয়ে নেওয়া, কেড়ে নেওয়া না।</b> Cart এর কাছ থেকে total পড়ে, প্রিন্টারকে প্রিন্ট করতে বলে। Cart এর লিস্ট বা প্রিন্টারের বাইট কখনো ছোঁয় না।</span></li>
+  </ol></div>
+  <div class="insight" lang="en"><p>Notice that we never aimed for "the four pillars". Abstraction, encapsulation, composition and polymorphism all appeared on their own, because we gave <strong>each object one clear responsibility</strong> and made them talk through messages. That's the real skill. The pillars are what it looks like when you get it right.</p></div>
+  <div class="insight" lang="bn"><p>খেয়াল করুন, আমরা কখনো "চারটা স্তম্ভ" এর পেছনে ছুটিনি। Abstraction, encapsulation, composition আর polymorphism নিজে থেকেই এসে গেছে, কারণ আমরা <strong>প্রতিটা object কে একটা পরিষ্কার দায়িত্ব</strong> দিয়েছি আর তাদের message দিয়ে কথা বলিয়েছি। আসল দক্ষতা এটাই। ঠিকঠাক করলে স্তম্ভগুলো এমনিতেই দেখা দেয়।</p></div>
+</section>
+
+<section class="s" id="flutter">
+  <div class="eyebrow">10.</div>
+  <h2 lang="en">Real case: identity in Flutter</h2>
+  <h2 lang="bn">বাস্তব উদাহরণ: Flutter এ identity</h2>
+  <p lang="en">Flutter is full of objects, and the best lesson in identity hides in one small parameter: <code>key</code>. A widget is a short-lived description: Flutter throws it away and makes a new one on every rebuild. The <code>State</code> object is different. It lives on, keeps its data and has an identity. When a list changes, Flutter has to decide which State belongs to which item, and <strong>without keys it matches them by position</strong>.</p>
+  <p lang="bn">Flutter object এ ভরা, আর identity র সবচেয়ে ভালো শিক্ষাটা লুকিয়ে আছে ছোট্ট একটা parameter এ: <code>key</code>। Widget হলো ক্ষণস্থায়ী একটা বর্ণনা: প্রতিবার rebuild এ Flutter সেটা ফেলে দিয়ে নতুন একটা বানায়। <code>State</code> object আলাদা। সে টিকে থাকে, নিজের ডেটা রাখে, আর তার একটা identity আছে। লিস্ট বদলালে Flutter কে ঠিক করতে হয় কোন State কোন আইটেমের, আর <strong>key না থাকলে সে মেলায় শুধু অবস্থান দেখে</strong>।</p>
+  <p lang="en">Tick "Latte", then remove the first item. Try it with keys off, then on.</p>
+  <p lang="bn">"লাতে" তে টিক দিন, তারপর প্রথম আইটেমটা বাদ দিন। একবার key বন্ধ রেখে, তারপর চালু করে চেষ্টা করুন।</p>
+  <div class="demo" id="keyDemo">
+    <div class="demo-h"><span class="live"><span lang="en">a list of stateful tiles</span><span lang="bn">stateful tile এর একটা লিস্ট</span></span>
+      <span class="seg" role="group" aria-label="Keys"><button type="button" data-keys="0" aria-pressed="true"><span lang="en">no keys</span><span lang="bn">key নেই</span></button><button type="button" data-keys="1" aria-pressed="false">ValueKey(item.id)</button></span></div>
+    <div class="tiles" data-tiles></div>
+    <div class="ctl"><button class="b pri" type="button" data-act="rmfirst"><span lang="en">Remove the first item</span><span lang="bn">প্রথম আইটেম বাদ দিন</span></button><button class="b" type="button" data-act="kreset"><span lang="en">Reset</span><span lang="bn">আবার শুরু</span></button></div>
+    <p class="hint" data-key-say></p>
+  </div>
+  <figure class="code"><figcaption>order_list.dart</figcaption><pre><code><span class="t">ListView</span>(
+  children: [
+    <span class="k">for</span> (<span class="k">final</span> item <span class="k">in</span> items)
+      <span class="t">ItemTile</span>(key: <span class="t">ValueKey</span>(item.id), item: item), <span class="c">// state follows the item</span>
+  ],
+)</code></pre></figure>
+  <p lang="en">Look around Flutter and you'll find every idea from this guide. <code>TextEditingController</code> encapsulates the text and the selection. <code>ChangeNotifier</code> lets an object send a message to whoever is listening. And every widget answers the same message, <code>build()</code>, in its own way: polymorphism in every frame.</p>
+  <p lang="bn">Flutter এর বাকি জায়গাতেও এই গাইডের প্রতিটা ধারণা চোখে পড়বে। <code>TextEditingController</code> টেক্সট আর selection কে encapsulate করে। <code>ChangeNotifier</code> দিয়ে একটা object তার listener দের message পাঠায়। আর প্রতিটা widget একই message, <code>build()</code>, এর উত্তর দেয় নিজের মতো করে: প্রতিটা ফ্রেমে polymorphism।</p>
+</section>
+
+<section class="s" id="myths">
+  <div class="eyebrow">11.</div>
+  <h2 lang="en">Myths to unlearn</h2>
+  <h2 lang="bn">যে ভুল ধারণাগুলো ভাঙতে হবে</h2>
+  <div class="theatre" data-scene="hooks">
+    <div class="th-h"><span><span lang="en">▶ remember it in 15 seconds</span><span lang="bn">▶ ১৫ সেকেন্ডে মনে রাখুন</span></span><button class="rp" type="button" data-replay><span lang="en">↺ replay</span><span lang="bn">↺ আবার দেখুন</span></button></div>
+    <div class="hooks-wrap" aria-hidden="true"><div class="hooks"><div class="hk" data-k="h1"><span class="e">🧑‍🍳</span><b><span lang="en">Objects own their data</span><span lang="bn">Object নিজের ডেটার মালিক</span></b><span class="s"><span lang="en">Like the chef owns the kitchen.</span><span lang="bn">যেমন রান্নাঘরের মালিক শেফ।</span></span></div><div class="hk" data-k="h2"><span class="e">✉️</span><b><span lang="en">They work by messages</span><span lang="bn">কাজ চলে message দিয়ে</span></b><span class="s"><span lang="en">Ask, don't grab.</span><span lang="bn">চেয়ে নিন, কেড়ে নেবেন না।</span></span></div><div class="hk" data-k="h3"><span class="e">🍽️</span><b><span lang="en">Abstraction</span><span lang="bn">Abstraction</span></b><span class="s"><span lang="en">Show only the menu.</span><span lang="bn">দেখান শুধু মেনুটা।</span></span></div><div class="hk" data-k="h4"><span class="e">🔒</span><b><span lang="en">Encapsulation</span><span lang="bn">Encapsulation</span></b><span class="s"><span lang="en">Guard the kitchen door.</span><span lang="bn">রান্নাঘরের দরজা পাহারা দিন।</span></span></div><div class="hk" data-k="h5"><span class="e">🎭</span><b><span lang="en">Polymorphism</span><span lang="bn">Polymorphism</span></b><span class="s"><span lang="en">One message, many answers.</span><span lang="bn">একটা message, নানা উত্তর।</span></span></div><div class="hk" data-k="h6"><span class="e">🧱</span><b><span lang="en">Composition</span><span lang="bn">Composition</span></b><span class="s"><span lang="en">Build from parts, like LEGO.</span><span lang="bn">LEGO র মতো অংশ জুড়ে বানান।</span></span></div></div></div>
+    <p class="cap" aria-live="polite" data-cap></p><div class="th-dots" data-dots></div>
+  <p lang="en">Each card is something you'll hear often. Flip it for what's actually true.</p>
+  <p lang="bn">প্রতিটা কার্ডে এমন একটা কথা, যা প্রায়ই শুনবেন। আসলে কী সত্যি, উল্টে দেখুন।</p>
+  </div>
+    <div class="flips">
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"OOP means using classes."</span><span lang="bn">"OOP মানে class ব্যবহার করা।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">OOP means objects that own their data and work together through messages. Classes are one way to make them.</span><span lang="bn">OOP মানে এমন object, যারা নিজের ডেটার মালিক আর message দিয়ে একসাথে কাজ করে। Class হলো তাদের বানানোর একটা উপায়।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"Encapsulation = private fields + getters and setters."</span><span lang="bn">"Encapsulation = private field + getter আর setter।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">Encapsulation = the object keeps its own rules true. A setter for every field gives the rules away.</span><span lang="bn">Encapsulation = object নিজের নিয়ম নিজে সত্য রাখে। প্রতিটা field এর setter মানে নিয়মের চাবি সবার হাতে তুলে দেওয়া।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"Abstraction = the <code>abstract</code> keyword."</span><span lang="bn">"Abstraction = <code>abstract</code> keyword।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">Abstraction = showing callers only what they need. A well-named function is an abstraction too.</span><span lang="bn">Abstraction = caller কে শুধু ততটুকু দেখানো, যতটুকু দরকার। ভালো নামের একটা function ও abstraction।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"Abstraction and encapsulation are the same thing."</span><span lang="bn">"Abstraction আর encapsulation একই জিনিস।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">Abstraction decides what to show. Encapsulation protects what's hidden. You can have either without the other.</span><span lang="bn">Abstraction ঠিক করে কী দেখাবেন। Encapsulation আগলে রাখে যা লুকানো। একটা ছাড়া অন্যটা থাকতেই পারে।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"Inheritance is how you reuse code."</span><span lang="bn">"কোড reuse করতে হলে inheritance লাগে।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">Composition usually reuses code better. Inherit only when "is a kind of" is always true.</span><span lang="bn">কোড reuse এর জন্য সাধারণত composition ই ভালো। Inherit করুন শুধু যখন "এক ধরনের" কথাটা সবসময় সত্য।</span></span></span></span></button>
+    <button class="flip" type="button"><span class="f-in"><span class="f-front"><span class="f-ico">❌</span><span class="f-t"><span lang="en">"More classes means better design."</span><span lang="bn">"যত বেশি class, তত ভালো ডিজাইন।"</span></span></span><span class="f-back"><span class="f-s"><span lang="en">Each object needs one clear job. Ten tiny classes passing raw data back and forth is still procedural.</span><span lang="bn">প্রতিটা object এর দরকার একটা পরিষ্কার কাজ। খোলা ডেটা এদিক-ওদিক চালাচালি করা দশটা ছোট class তবুও procedural।</span></span></span></span></button>
+  </div>
+</section>
+
+<section class="s" id="interview">
+  <div class="eyebrow">12.</div>
+  <h2 lang="en">Interview questions</h2>
+  <h2 lang="bn">ইন্টারভিউ প্রশ্ন</h2>
+  <p class="hint"><span lang="en">These come up in almost every interview. Say your answer out loud first, then open it.</span><span lang="bn">প্রায় সব ইন্টারভিউতেই এগুলো আসে। আগে নিজে জোরে উত্তরটা বলুন, তারপর খুলে দেখুন।</span></p>
+  <div lang="en">
+    <details class="qa"><summary><span class="lvl">junior</span>What is object-oriented programming?</summary><div><p>Don't say "programming with classes". Say: a way of organising a program as objects that each own their data and the rules for it, and that work together by sending messages (calling methods). Then mention the attributes of an object (state, behaviour, identity) and that classes are one common way to create objects.</p></div></details>
+    <details class="qa"><summary><span class="lvl">junior</span>What's the difference between abstraction and encapsulation?</summary><div><p>Abstraction decides what the outside sees: a payment interface with <code>charge(amount)</code> hides whether it's a card or cash. Encapsulation protects the inside: a cart's prices are private and <code>applyDiscount()</code> refuses anything over 50%, so the cart can't end up in an impossible state. One shapes the view, the other guards the rules. They often appear together through information hiding, but they're different ideas.</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>In Dart, what's the difference between <code>==</code> and <code>identical()</code>? When would you override <code>==</code>?</summary><div><p><code>identical(a, b)</code> asks whether both names point at the very same object. <code>==</code> asks whether they're equal, and by default that also means identity. Override <code>==</code> (and <code>hashCode</code> together with it) for value objects like <code>Money</code> or a date range, where two objects with the same values should count as equal. Don't override it for entities like an order, whose identity is the point.</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>Give an example of polymorphism from your own app.</summary><div><p>A <code>ReceiptPrinter</code> interface with Bluetooth, network and PDF-preview implementations. Checkout calls <code>printReceipt()</code> without checking the type, so adding a new printer means adding one class and changing no existing code. Mention that a sealed class with a switch is a good fit when the set of kinds is closed.</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>Why do people say "prefer composition over inheritance"?</summary><div><p>Inheritance ties a subclass to its parent's details and promises; a change in the parent can break every child, and combinations multiply into many subclasses. Composition builds behaviour from small parts that can be swapped, tested alone and combined freely. Use inheritance only for a true, lasting "is a kind of" relationship that obeys the Liskov substitution principle.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>A class has private fields with a getter and setter for each. Is it encapsulated?</summary><div><p>Only on paper. The fields are hidden, but any caller can still set any value, so the object can't protect its rules, and callers still need to know how it works. Real encapsulation replaces setters with meaningful operations (<code>applyDiscount</code>, <code>withdraw</code>) that check the rules, and gives out read-only views instead of the internal collections.</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>When is OOP the wrong tool?</summary><div><p>When the problem is mostly transforming data, like parsing, mapping and reporting, plain functions and immutable data are often clearer than objects with state. Small scripts rarely need objects at all. In practice good Dart code mixes both: objects where something has state and rules to protect, and simple functions and records everywhere else.</p></div></details>
+  </div>
+  <div lang="bn">
+    <details class="qa"><summary><span class="lvl">junior</span>Object-oriented programming কী?</summary><div><p>"Class দিয়ে প্রোগ্রামিং" বলবেন না। বলুন: প্রোগ্রামকে object হিসেবে সাজানোর একটা উপায়, যেখানে প্রতিটা object নিজের ডেটা আর সেই ডেটার নিয়মের মালিক, আর তারা message পাঠিয়ে (method কল করে) একসাথে কাজ করে। তারপর object এর বৈশিষ্ট্যগুলো (state, behaviour, identity) বলুন, আর বলুন যে class হলো object বানানোর একটা প্রচলিত উপায়।</p></div></details>
+    <details class="qa"><summary><span class="lvl">junior</span>Abstraction আর encapsulation এর পার্থক্য কী?</summary><div><p>Abstraction ঠিক করে বাইরে থেকে কী দেখা যাবে: <code>charge(amount)</code> ওয়ালা একটা পেমেন্ট interface বাইরে থেকে বুঝতেই দেয় না, টাকাটা কার্ডে যাচ্ছে নাকি ক্যাশে। Encapsulation ভেতরটা আগলে রাখে: cart এর দামগুলো private, আর <code>applyDiscount()</code> ৫০% এর বেশি কিছুই নেয় না, তাই cart কখনো অসম্ভব অবস্থায় পড়ে না। একটা গড়ে বাইরের চেহারা, অন্যটা পাহারা দেয় নিয়ম। Information hiding এর মধ্য দিয়ে এরা প্রায়ই একসাথে আসে, কিন্তু ধারণা দুটো আলাদা।</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>Dart এ <code>==</code> আর <code>identical()</code> এর পার্থক্য কী? কখন <code>==</code> override করবেন?</summary><div><p><code>identical(a, b)</code> জানতে চায় দুটো নাম হুবহু একই object কে দেখাচ্ছে কিনা। <code>==</code> জানতে চায় তারা সমান কিনা, আর ডিফল্টভাবে সেটার মানেও identity। <code>Money</code> বা তারিখের সীমার মতো value object এর জন্য <code>==</code> (আর তার সাথে <code>hashCode</code>) override করুন, যেখানে একই মানের দুটো object কে সমান ধরা উচিত। অর্ডারের মতো entity র জন্য করবেন না, কারণ তার identity টাই আসল।</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>নিজের অ্যাপ থেকে polymorphism এর একটা উদাহরণ দিন।</summary><div><p>একটা <code>ReceiptPrinter</code> interface, যার Bluetooth, নেটওয়ার্ক আর PDF-preview বাস্তবায়ন আছে। Checkout type যাচাই না করেই <code>printReceipt()</code> ডাকে, তাই নতুন প্রিন্টার মানে একটা class যোগ করা, পুরোনো কোনো কোড বদলানো না। সাথে বলুন, ধরনের তালিকা বন্ধ হলে sealed class আর switch ভালো মানায়।</p></div></details>
+    <details class="qa"><summary><span class="lvl">mid</span>সবাই কেন বলে "inheritance এর চেয়ে composition ভালো"?</summary><div><p>Inheritance subclass কে বেঁধে ফেলে parent এর খুঁটিনাটি আর প্রতিশ্রুতির সাথে; parent এ একটা পরিবর্তন সব subclass কে ভেঙে দিতে পারে, আর মিশ্রণ বাড়তে বাড়তে অগণিত subclass হয়। Composition ছোট ছোট অংশ দিয়ে আচরণ গড়ে, যেগুলো বদলানো যায়, আলাদা করে টেস্ট করা যায়, আর ইচ্ছামতো জোড়া যায়। Inheritance ব্যবহার করুন শুধু সত্যিকারের, স্থায়ী "এক ধরনের" সম্পর্কে, যেটা Liskov substitution principle মানে।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>একটা class এর প্রতিটা private field এর getter আর setter আছে। এটা কি encapsulated?</summary><div><p>শুধু কাগজে-কলমে। Field গুলো লুকানো, কিন্তু যেকোনো caller এখনো যেকোনো মান বসাতে পারে, তাই object নিজের নিয়ম রক্ষা করতে পারে না, আর caller কে এখনো জানতে হয় ভেতরে কীভাবে কাজ হয়। সত্যিকারের encapsulation এ setter এর জায়গায় থাকে অর্থবহ method (<code>applyDiscount</code>, <code>withdraw</code>), যেগুলো নিয়ম যাচাই করে, আর ভেতরের collection এর বদলে শুধু পড়ার view দেয়।</p></div></details>
+    <details class="qa"><summary><span class="lvl">senior</span>OOP কখন ভুল হাতিয়ার?</summary><div><p>সমস্যাটা যখন মূলত ডেটা রূপান্তর, যেমন parsing, mapping আর রিপোর্ট বানানো, তখন state ওয়ালা object এর চেয়ে সাধারণ function আর immutable ডেটা প্রায়ই বেশি পরিষ্কার। ছোট স্ক্রিপ্টে object লাগেই কম। বাস্তবে ভালো Dart কোডে দুটোই মেশানো থাকে: যেখানে রক্ষা করার মতো state আর নিয়ম আছে সেখানে object, আর বাকি সব জায়গায় সাধারণ function আর record।</p></div></details>
+  </div>
+</section>
+
+<section class="s quiz" id="quiz">
+  <div class="eyebrow">13.</div>
+  <h2 lang="en">Quick quiz</h2>
+  <h2 lang="bn">ছোট্ট কুইজ</h2>
+  <p class="hint" data-quiz-score>0 of 8 right so far</p>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">Which sentence describes OOP best?</span><span lang="bn">কোন বাক্যটা OOP কে সবচেয়ে ভালো বোঝায়?</span></p>
+    <label><input type="radio"> <span lang="en">Writing every function inside a class</span><span lang="bn">প্রতিটা function কোনো class এর ভেতরে লেখা</span></label>
+    <label><input type="radio"> <span lang="en">Organising a program as objects that own their data and work together through messages</span><span lang="bn">প্রোগ্রামকে এমন object হিসেবে সাজানো, যারা নিজের ডেটার মালিক আর message দিয়ে একসাথে কাজ করে</span></label>
+    <label><input type="radio"> <span lang="en">Using inheritance to reuse as much code as possible</span><span lang="bn">যত বেশি সম্ভব কোড reuse করতে inheritance ব্যবহার করা</span></label>
+    <p class="why"><span lang="en">Classes and inheritance are tools. The idea is objects with their own data and rules, cooperating through messages.</span><span lang="bn">Class আর inheritance হাতিয়ার মাত্র। মূল ধারণা হলো নিজস্ব ডেটা আর নিয়মের object, যারা message দিয়ে সহযোগিতা করে।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">Two <code>Cart</code> objects hold exactly the same items. They have:</span><span lang="bn">দুটো <code>Cart</code> object এ হুবহু একই আইটেম। তাদের আছে:</span></p>
+    <label><input type="radio"> <span lang="en">The same identity</span><span lang="bn">একই identity</span></label>
+    <label><input type="radio"> <span lang="en">The same state, but different identities</span><span lang="bn">একই state, কিন্তু আলাদা identity</span></label>
+    <label><input type="radio"> <span lang="en">Different state</span><span lang="bn">আলাদা state</span></label>
+    <p class="why"><span lang="en">Same data, still two objects. Change one and the other stays as it was.</span><span lang="bn">ডেটা এক, তবু object দুটো। একটা বদলালে অন্যটা আগের মতোই থাকে।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">After <code>final c = a; c.add(3000);</code> what happens to <code>a</code>?</span><span lang="bn"><code>final c = a; c.add(3000);</code> এর পরে <code>a</code> এর কী হয়?</span></p>
+    <label><input type="radio"> <span lang="en">Nothing, <code>c</code> is a copy</span><span lang="bn">কিছুই না, <code>c</code> একটা কপি</span></label>
+    <label><input type="radio"> <span lang="en">It's a compile error</span><span lang="bn">Compile error হয়</span></label>
+    <label><input type="radio"> <span lang="en"><code>a</code> has the new item too, because <code>a</code> and <code>c</code> are the same object</span><span lang="bn"><code>a</code> তেও নতুন আইটেম আছে, কারণ <code>a</code> আর <code>c</code> একই object</span></label>
+    <p class="why"><span lang="en">Assigning copies the reference, not the object. Two names, one cart.</span><span lang="bn">Assign করলে কপি হয় reference, object না। নাম দুটো, cart একটা।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">"The checkout screen calls <code>printer.printReceipt(r)</code> and doesn't know it's a Bluetooth printer." This is mainly:</span><span lang="bn">"চেকআউট স্ক্রিন <code>printer.printReceipt(r)</code> ডাকে, আর জানে না এটা Bluetooth প্রিন্টার।" এটা মূলত:</span></p>
+    <label><input type="radio"> <span lang="en">Encapsulation</span><span lang="bn">Encapsulation</span></label>
+    <label><input type="radio"> <span lang="en">Abstraction</span><span lang="bn">Abstraction</span></label>
+    <label><input type="radio"> <span lang="en">Inheritance</span><span lang="bn">Inheritance</span></label>
+    <p class="why"><span lang="en">It's about what the caller sees: the what, not the how.</span><span lang="bn">ব্যাপারটা caller কী দেখে তা নিয়ে: কী হয়, কীভাবে হয় সেটা না।</span></p></div>
+  <div class="q" data-answer="2"><p class="qt"><span lang="en">"<code>applyDiscount()</code> throws if the percent is above 50." This is mainly:</span><span lang="bn">"শতাংশ ৫০ এর বেশি হলে <code>applyDiscount()</code> error দেয়।" এটা মূলত:</span></p>
+    <label><input type="radio"> <span lang="en">Abstraction</span><span lang="bn">Abstraction</span></label>
+    <label><input type="radio"> <span lang="en">Polymorphism</span><span lang="bn">Polymorphism</span></label>
+    <label><input type="radio"> <span lang="en">Encapsulation</span><span lang="bn">Encapsulation</span></label>
+    <p class="why"><span lang="en">The only code that changes the discount protects the rule. That's encapsulation keeping an invariant.</span><span lang="bn">ডিসকাউন্ট বদলানোর একমাত্র কোড নিয়মটা রক্ষা করছে। এটাই encapsulation, একটা invariant রক্ষা করা।</span></p></div>
+  <div class="q" data-answer="1"><p class="qt"><span lang="en">A class has private fields and a public getter and setter for each one. It:</span><span lang="bn">একটা class এর private field আছে, আর প্রতিটার একটা public getter আর setter। এটা:</span></p>
+    <label><input type="radio"> <span lang="en">Is fully encapsulated</span><span lang="bn">পুরোপুরি encapsulated</span></label>
+    <label><input type="radio"> <span lang="en">Hides the fields but gives the rules away: callers can still set any value</span><span lang="bn">Field লুকায়, কিন্তু নিয়ম বিলিয়ে দেয়: caller এখনো যেকোনো মান বসাতে পারে</span></label>
+    <label><input type="radio"> <span lang="en">Is a good abstraction</span><span lang="bn">একটা ভালো abstraction</span></label>
+    <p class="why"><span lang="en">Hiding a field isn't encapsulation if a setter lets anyone put anything in it.</span><span lang="bn">Setter দিয়ে যদি যে কেউ যা খুশি বসাতে পারে, তাহলে field লুকানো encapsulation না।</span></p></div>
+  <div class="q" data-answer="0"><p class="qt"><span lang="en"><code>ReadOnlyCart extends Cart</code> and throws in <code>add()</code>. Which principle does it break?</span><span lang="bn"><code>ReadOnlyCart extends Cart</code>, আর <code>add()</code> এ error দেয়। কোন নীতি ভাঙে?</span></p>
+    <label><input type="radio"> <span lang="en">Liskov substitution: a subclass must work wherever its parent works</span><span lang="bn">Liskov substitution: parent যেখানে কাজ করে, subclass কেও সেখানে কাজ করতে হবে</span></label>
+    <label><input type="radio"> <span lang="en">Don't repeat yourself</span><span lang="bn">একই কোড বারবার না লেখা</span></label>
+    <label><input type="radio"> <span lang="en">Single responsibility</span><span lang="bn">একক দায়িত্ব</span></label>
+    <p class="why"><span lang="en">Code that accepts any Cart trusts <code>add()</code> to work. The subclass breaks that promise.</span><span lang="bn">যে কোড যেকোনো Cart নেয়, সে বিশ্বাস করে <code>add()</code> কাজ করবে। Subclass টা সেই প্রতিশ্রুতি ভাঙে।</span></p></div>
+  <div class="q" data-answer="0"><p class="qt"><span lang="en">In Flutter, removing the first item from a list of stateful tiles without keys moves a ticked checkbox to the wrong item. Why?</span><span lang="bn">Flutter এ key ছাড়া stateful tile এর লিস্ট থেকে প্রথম আইটেম বাদ দিলে টিক দেওয়া checkbox ভুল আইটেমে চলে যায়। কেন?</span></p>
+    <label><input type="radio"> <span lang="en">Without keys, Flutter matches State objects to widgets by position</span><span lang="bn">Key না থাকলে Flutter State object কে widget এর সাথে মেলায় অবস্থান দেখে</span></label>
+    <label><input type="radio"> <span lang="en"><code>setState</code> runs too slowly</span><span lang="bn"><code>setState</code> খুব ধীরে চলে</span></label>
+    <label><input type="radio"> <span lang="en">Checkboxes can't be used in lists</span><span lang="bn">লিস্টে checkbox ব্যবহার করা যায় না</span></label>
+    <p class="why"><span lang="en">The State has an identity. A key tells Flutter which item it belongs to.</span><span lang="bn">State এর একটা identity আছে। Key দিয়ে Flutter জানতে পারে সেটা কোন আইটেমের।</span></p></div>
+</section>
+
+<div class="done-box">
+  <h3 style="margin-top:0"><span lang="en">You made it to the end 🎉</span><span lang="bn">শেষ পর্যন্ত চলে এসেছেন 🎉</span></h3>
+  <p><span lang="en">Next time someone says "OOP is just classes", you know what to tell them. Your progress is saved in this browser only.</span><span lang="bn">এরপর কেউ "OOP মানে তো শুধু class" বললে, কী বলতে হবে আপনি জানেন। আপনার প্রোগ্রেস শুধু এই ব্রাউজারেই সেভ থাকে।</span></p>
+  <button class="b pri" type="button" data-mark-done aria-pressed="false">Mark this guide as finished</button>
+  <button class="b like" type="button" data-like aria-pressed="false"><span class="lk-off"><span lang="en">👍 This helped</span><span lang="bn">👍 কাজে লেগেছে</span></span><span class="lk-on"><span lang="en">💚 Thank you</span><span lang="bn">💚 ধন্যবাদ</span></span></button>
+  <p style="margin-top:18px"><span lang="en">Keep going:</span><span lang="bn">এরপর পড়ুন:</span> <a href="../mobile-system-design/"><span lang="en">mobile system design</span><span lang="bn">মোবাইল সিস্টেম ডিজাইন</span></a> · <a href="../flutter-interview/"><span lang="en">Flutter interview prep</span><span lang="bn">Flutter ইন্টারভিউ প্রস্তুতি</span></a> · <a href="../android-kotlin-interview/"><span lang="en">Android Kotlin interview prep</span><span lang="bn">Android Kotlin ইন্টারভিউ প্রস্তুতি</span></a></p>
+  <p><a href="../"><span lang="en">Back to all guides →</span><span lang="bn">সব গাইডে ফিরে যান →</span></a></p>
+</div>
+</main>
+</div>
+
+<footer class="foot"><div class="foot-in"><span><span lang="en">Free to learn and share</span><span lang="bn">ফ্রি, শিখুন আর শেয়ার করুন</span> · <a href="../../">Hasibul Hasan</a></span><span><span lang="en">From years of building POS and Flutter apps</span><span lang="bn">বছরের পর বছর POS আর Flutter অ্যাপ বানানোর অভিজ্ঞতা থেকে</span></span></div></footer>
+
+<script src="../learn.js"></script>
+<script src="../stats.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.LEARN, T = L.T, N = L.bnNum, reduce = L.reduce;
+  var tk = function (paisa) { return '৳' + N(Math.round(paisa / 100)); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var $ = function (root, sel) { return root.querySelector(sel); };
+  var sum = function (a) { return a.reduce(function (s, x) { return s + x; }, 0); };
+  function flash(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function () { el.classList.remove(cls); }, ms || 700); }
+
+  /* ---------- 01 procedural vs objects ---------- */
+  (function () {
+    var d = document.getElementById('chaosDemo'); if (!d) return;
+    var mode = 'proc', items = [], stored = 0, hot = -1, code = '', bad = false;
+    var names = { 22000: ['latte', 'লাতে'], 3000: ['water', 'পানি'] };
+    var callers = [['scanItem() · scan screen', 'scanItem() · স্ক্যান স্ক্রিন'], ['removeLast() · a teammate', 'removeLast() · সহকর্মী'], ['resetTotals() · another screen', 'resetTotals() · অন্য স্ক্রিন']];
+    function paint() {
+      var k = L.lang() === 'bn' ? 1 : 0, obj = mode === 'obj';
+      $(d, '[data-callers]').innerHTML = callers.map(function (c, i) { return '<div class="caller' + (i === hot ? ' hot' : '') + '">' + c[k] + '</div>'; }).join('');
+      $(d, '[data-links]').innerHTML = [18, 50, 82].map(function (t, i) { return '<i style="top:' + t + '%"' + (i === hot ? ' class="hot"' : '') + '></i>'; }).join('');
+      var real = sum(items), shown = obj ? real : stored, off = shown !== real;
+      var tg = $(d, '[data-target]');
+      tg.className = 'target' + (obj ? ' obj' : '');
+      tg.innerHTML = '<h5>' + (obj ? T('Cart object: only its methods get in', 'Cart object: ঢোকা যায় শুধু তার method দিয়ে') : T('cart data: anyone can change it', 'cart এর ডেটা: যে কেউ বদলাতে পারে')) + '</h5>' +
+        '<div class="chips">' + (items.length ? items.map(function (p) { return '<span>' + T(names[p][0], names[p][1]) + ' ' + tk(p) + '</span>'; }).join('') : '<span style="opacity:.5">' + T('empty', 'খালি') + '</span>') + '</div>' +
+        '<div class="sums"><div>' + (obj ? T('total (worked out)', 'total (হিসাব করা)') : T('total (stored)', 'total (জমানো)')) + '<b' + (off ? ' class="badv"' : '') + '>' + tk(shown) + '</b></div><div>' + T('real sum of items', 'আইটেমের আসল যোগফল') + '<b>' + tk(real) + '</b></div></div>' +
+        (obj ? '<div class="doors">add() · removeLast() · total</div>' : '') +
+        '<div style="margin-top:8px"><span class="badge ' + (off ? 'no' : 'ok') + '">' + (off ? T('✗ total is wrong by ' + tk(Math.abs(shown - real)), '✗ total ভুল, ' + tk(Math.abs(shown - real)) + ' এর গরমিল') : T('✓ total matches the items', '✓ total আইটেমের সাথে মিলছে')) + '</span></div>';
+      if (bad) flash(tg, 'bad'); else if (hot >= 0) flash(tg, 'flash');
+      $(d, '[data-code]').innerHTML = code || '<span style="opacity:.6">' + T('// press a button to run some code', '// কোনো একটা বাটন চেপে কোড চালান') + '</span>';
+    }
+    function run(a) {
+      var obj = mode === 'obj'; bad = false;
+      if (a === 'reset') { items = []; stored = 0; hot = -1; code = ''; paint(); return; }
+      if (a === 'latte' || a === 'water') {
+        var p = a === 'latte' ? 22000 : 3000; hot = 0; items.push(p);
+        if (obj) code = '<span class="ok">cart.add(' + p + ');</span>';
+        else { stored += p; code = "cart['items'].add(" + p + ");\ncart['total'] += " + p + ';'; }
+      } else if (a === 'remove') {
+        hot = 1;
+        if (!items.length) { code = T('// nothing to remove', '// বাদ দেওয়ার মতো কিছু নেই'); }
+        else if (obj) { items.pop(); code = '<span class="ok">cart.removeLast();  ' + T('// the cart updates its own total', '// cart নিজের total নিজেই ঠিক রাখে') + '</span>'; }
+        else { items.pop(); code = "cart['items'].removeLast();\n<span class=\"er\">" + T('// forgot: cart[\'total\'] -= price;', '// ভুলে গেছে: cart[\'total\'] -= price;') + '</span>'; bad = true; }
+      } else if (a === 'zero') {
+        hot = 2;
+        if (obj) code = 'cart.total = 0;\n<span class="er">' + T("✗ Error: There isn't a setter named 'total' in class 'Cart'.\n  Only the cart can work out its total.", "✗ Error: There isn't a setter named 'total' in class 'Cart'.\n  নিজের total শুধু cart নিজেই হিসাব করতে পারে।") + '</span>';
+        else { stored = 0; code = "cart['total'] = 0;  <span class=\"er\">" + T('// allowed. Nothing stops it.', '// অনুমতি আছে। কেউ আটকায় না।') + '</span>'; bad = items.length > 0; }
+      }
+      paint();
+    }
+    d.addEventListener('click', function (e) {
+      var m = e.target.closest('[data-mode]');
+      if (m) { mode = m.getAttribute('data-mode'); d.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b === m ? 'true' : 'false'); }); items = []; stored = 0; hot = -1; code = ''; bad = false; paint(); return; }
+      var b = e.target.closest('[data-do]'); if (b) run(b.getAttribute('data-do'));
+    });
+    paint(); L.onLang(function () { bad = false; paint(); });
+  })();
+
+  /* ---------- 02 memory stepper ---------- */
+  (function () {
+    var d = document.getElementById('memDemo'); if (!d) return;
+    var latte = ['latte', 'লাতে'], water = ['water', 'পানি'];
+    var steps = [
+      { v: [['a', 1]], o: { 1: [latte] } },
+      { v: [['a', 1], ['b', 2]], o: { 1: [latte], 2: [latte] }, p: 2 },
+      { v: [['a', 1], ['b', 2]], o: { 1: [latte], 2: [latte] }, r: ['a == b  →  false', 'a == b  →  false'] },
+      { v: [['a', 1], ['b', 2], ['c', 1]], o: { 1: [latte], 2: [latte] } },
+      { v: [['a', 1], ['b', 2], ['c', 1]], o: { 1: [latte, water], 2: [latte] }, p: 1, r: ['a.total  →  ৳250', 'a.total  →  ৳২৫০'] },
+      { v: [['a', 1], ['b', 2], ['c', 1]], o: { 1: [latte, water], 2: [latte] }, r: ['identical(a, c) → true   ·   identical(a, b) → false', 'identical(a, c) → true   ·   identical(a, b) → false'] }
+    ];
+    var cur = 0;
+    function render(i) {
+      cur = i; var s = steps[i], k = L.lang() === 'bn' ? 1 : 0;
+      $(d, '[data-vars]').innerHTML = s.v.map(function (v) { return '<div class="var"><span class="nm">' + v[0] + '</span><span class="ar c' + v[1] + '" style="border:0">→ #' + v[1] + '</span></div>'; }).join('');
+      $(d, '[data-heap]').innerHTML = Object.keys(s.o).map(function (id) {
+        return '<div class="objc c' + id + (s.p === Number(id) ? ' pulse' : '') + '"><div class="id">#' + id + ' Cart</div><div class="stt">' + s.o[id].map(function (x) { return x[k]; }).join(', ') + '<br>total: ' + (s.o[id].length > 1 ? T('৳250', '৳২৫০') : T('৳220', '৳২২০')) + '</div></div>';
+      }).join('');
+      $(d, '[data-mem-res]').textContent = s.r ? s.r[k] : '';
+    }
+    d.addEventListener('step', function (e) { render(e.detail); });
+    render(0);
+  })();
+
+  /* ---------- 03 cookie cutter ---------- */
+  (function () {
+    var d = document.getElementById('stampDemo'); if (!d) return;
+    var tables = [], seats = [4, 2, 6, 4, 8, 2, 4, 6], last = null;
+    function paint() {
+      $(d, '[data-tables]').innerHTML = tables.map(function (t, i) {
+        return '<button type="button" class="tbl-o' + (t.busy ? ' busy' : '') + '" data-t="' + i + '" style="animation:none"><span class="id">#' + (i + 1) + '</span><br>number: ' + N(i + 1) + '<br>seats: ' + N(t.seats) + '<br>busy: ' + t.busy + '</button>';
+      }).join('');
+      $(d, '[data-stamp-n]').textContent = T('1 class · ' + tables.length + ' objects', '১টা class · ' + N(tables.length) + 'টা object');
+      var h = $(d, '[data-stamp-hint]');
+      if (last !== null) h.textContent = T('Only table #' + (last + 1) + ' changed. Each object keeps its own state.', 'শুধু #' + N(last + 1) + ' টেবিলটা বদলাল। প্রতিটা object নিজের state নিজে রাখে।');
+      else h.textContent = tables.length ? T('Tap a table to seat guests.', 'অতিথি বসাতে একটা টেবিলে ট্যাপ করুন।') : T('Press it a few times.', 'কয়েকবার চাপুন।');
+      $(d, '[data-act="stamp"]').disabled = tables.length >= 8;
+    }
+    d.addEventListener('click', function (e) {
+      if (e.target.closest('[data-act="stamp"]')) {
+        if (tables.length >= 8) return;
+        tables.push({ seats: seats[tables.length], busy: false }); last = null; paint();
+        var all = d.querySelectorAll('.tbl-o'), nw = all[all.length - 1]; if (nw) nw.style.animation = '';
+        return;
+      }
+      var t = e.target.closest('[data-t]');
+      if (t) { var i = Number(t.getAttribute('data-t')); tables[i].busy = !tables[i].busy; last = i; paint(); }
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 04 abstraction layers ---------- */
+  (function () {
+    var d = document.getElementById('layerDemo'); if (!d) return;
+    var ly = 0;
+    var notes = [['The screen sees one method. Everything below is hidden from it.', 'স্ক্রিন দেখে একটাই method। নিচের সবকিছু তার চোখের আড়ালে।'],
+      ['The interface is the promise, not the machinery.', 'Interface হলো প্রতিশ্রুতি, যন্ত্রপাতি না।'],
+      ['Only this class knows about Bluetooth. Swap in NetworkPrinter and nothing above changes.', 'Bluetooth এর কথা জানে শুধু এই class। NetworkPrinter বসিয়ে দিন, ওপরের কিছুই বদলাবে না।'],
+      ['Only the printer itself needs to understand this.', 'এটা বোঝার দরকার শুধু প্রিন্টারের নিজের।']];
+    function paint() {
+      d.querySelectorAll('.layer').forEach(function (l, i) { l.className = 'layer' + (i === ly ? ' on' : i < ly ? ' above' : ' below'); });
+      d.querySelectorAll('[data-ly]').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-ly')) === ly ? 'true' : 'false'); });
+      $(d, '[data-ly-note]').textContent = T(notes[ly][0], notes[ly][1]);
+    }
+    d.addEventListener('click', function (e) { var b = e.target.closest('[data-ly]'); if (b) { ly = Number(b.getAttribute('data-ly')); paint(); } });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 05 encapsulation guard ---------- */
+  (function () {
+    var d = document.getElementById('guardDemo'); if (!d) return;
+    var prices = [], disc = 0, leak = false, req = '', msg = '', ok = null;
+    function total() { var s = sum(prices); return s - Math.floor(s * disc / 100); }
+    function paint(anim) {
+      $(d, '[data-istate]').innerHTML = '_prices: [' + prices.join(', ') + ']<br>_discountPercent: ' + disc + '<br>total: ' + tk(total()) +
+        '<br><span style="color:var(--sub)">prices getter: ' + (leak ? T('returns the real list', 'আসল লিস্টটাই দেয়') : 'UnmodifiableListView') + '</span>';
+      var r = $(d, '[data-req]'); r.textContent = req || T('waiting for a request…', 'অনুরোধের অপেক্ষায়…');
+      if (anim) { r.classList.remove('fly'); void r.offsetWidth; r.classList.add('fly'); }
+      var g = $(d, '[data-guard]'); g.classList.remove('yes', 'no');
+      if (anim && ok !== null) { void g.offsetWidth; g.classList.add(ok ? 'yes' : 'no'); }
+      $(d, '[data-gmsg]').innerHTML = msg || '<span style="opacity:.6">' + T('// send a request from outside', '// বাইরে থেকে একটা অনুরোধ পাঠান') + '</span>';
+    }
+    var acts = {
+      add: function () { prices.push(22000); return [true, 'cart.add(22000)', T('✓ Let in: the price is above zero.', '✓ ঢুকতে দিল: দাম শূন্যের বেশি।')]; },
+      neg: function () { return [false, 'cart.add(-50000)', 'ArgumentError: price must be positive\n' + T('✗ Refused. A negative price never reaches the list.', '✗ ফিরিয়ে দিল। ঋণাত্মক দাম কখনো লিস্টে পৌঁছায় না।')]; },
+      d10: function () { disc = 10; return [true, 'cart.applyDiscount(10)', T('✓ Let in: 10% is within 0 to 50%.', '✓ ঢুকতে দিল: ১০% আছে ০ থেকে ৫০% এর মধ্যে।')]; },
+      d90: function () { return [false, 'cart.applyDiscount(90)', 'ArgumentError: discount must be 0 to 50%\n' + T('✗ Refused. The rule lives in one place, so no screen can break it.', '✗ ফিরিয়ে দিল। নিয়ম থাকে একটাই জায়গায়, তাই কোনো স্ক্রিন সেটা ভাঙতে পারে না।')]; },
+      priv: function () { return [false, 'cart._prices.clear()', "Compile error: The getter '_prices' isn't defined for the type 'Cart'.\n" + T("✗ Code in another file can't even see the private list.", '✗ অন্য ফাইলের কোড private লিস্টটা দেখতেই পায় না।')]; },
+      leak: function () {
+        if (leak) { prices = []; return ['leak', 'cart.prices.clear()', T('😱 Got past the guard! The getter handed out the real list, so the cart was emptied behind its back. Switch to the safe getter.', '😱 পাহারাদারকে ফাঁকি দিয়ে ঢুকে গেল! Getter আসল লিস্টটাই দিয়ে দিয়েছিল, তাই cart এর অজান্তে সেটা খালি হয়ে গেল। নিরাপদ getter এ ফিরে যান।')]; }
+        return [false, 'cart.prices.clear()', 'Unsupported operation: Cannot clear an unmodifiable list\n' + T('✗ Refused. Callers can read the prices, never change them.', '✗ ফিরিয়ে দিল। Caller দাম পড়তে পারে, বদলাতে কখনো না।')];
+      }
+    };
+    d.addEventListener('click', function (e) {
+      var lk = e.target.closest('[data-leak]');
+      if (lk) { leak = lk.getAttribute('data-leak') === '1'; d.querySelectorAll('[data-leak]').forEach(function (b) { b.setAttribute('aria-pressed', b === lk ? 'true' : 'false'); }); paint(false); return; }
+      var b = e.target.closest('[data-g]'); if (!b) return;
+      var a = b.getAttribute('data-g');
+      if (a === 'reset') { prices = []; disc = 0; req = ''; msg = ''; ok = null; paint(false); return; }
+      var r = acts[a](); req = r[1];
+      ok = r[0] === true; var cls = r[0] === true ? 'ok' : 'er';
+      msg = esc(r[1]) + '\n<span class="' + cls + '">' + esc(r[2]) + '</span>';
+      paint(true);
+      if (r[0] === 'leak') flash($(d, '.inside'), 'bad');
+    });
+    paint(false); L.onLang(function () { req = ''; msg = ''; ok = null; paint(false); });
+  })();
+
+  /* ---------- 06 two dials ---------- */
+  (function () {
+    var d = document.getElementById('dialDemo'); if (!d) return;
+    var ab = 0, en = 0;
+    var code = {
+      '0,0': "class Cart {\n  List<int> prices = [];\n  int total = 0;\n}\n\n// every screen does this itself:\ncart.prices.add(22000);\ncart.total += 22000;",
+      '1,0': "class Cart {\n  List<int> prices = [];\n  int total = 0;\n  void add(int price) {\n    prices.add(price);\n    total += price;\n  }\n}\n\ncart.add(22000);   // nice\ncart.total = 0;    // still allowed",
+      '0,1': "class Cart {\n  final List<int> _prices = [];\n  bool _editing = false;\n  int _subtotal = 0;\n  int _vat = 0;\n  void beginEdit() => _editing = true;\n  void addPrice(int p) {\n    if (!_editing) throw StateError('call beginEdit() first');\n    _prices.add(p);\n  }\n  void recalcSubtotal() { ... }\n  void recalcVat() { ... }\n  void endEdit() => _editing = false;\n  int get total => _subtotal + _vat;\n}\n\n// every caller must remember the dance:\ncart\n  ..beginEdit()\n  ..addPrice(22000)\n  ..recalcSubtotal()\n  ..recalcVat()\n  ..endEdit();",
+      '1,1': "class Cart {\n  final List<int> _prices = [];\n  int _discountPercent = 0;\n  void add(int price) { /* checks, then adds */ }\n  void applyDiscount(int percent) { /* 0 to 50% only */ }\n  int get total { /* worked out every time */ }\n}\n\ncart.add(22000);\ncart.applyDiscount(10);\nprint(cart.total);"
+    };
+    var verdict = {
+      '0,0': ['Callers must know everything and can break everything. This is procedural code inside a class.', 'Caller কে সব জানতে হয়, আর caller সব ভাঙতেও পারে। এটা class এর ভেতরে procedural কোড।'],
+      '1,0': ['A nice outside view, but nothing guards it. One careless line puts the cart in an impossible state. Abstraction without encapsulation.', 'বাইরের চেহারা সুন্দর, কিন্তু পাহারা নেই। একটা অসাবধান লাইনই cart কে অসম্ভব অবস্থায় ফেলে দেয়। Encapsulation ছাড়া abstraction।'],
+      '0,1': ['Nobody outside can break it, but every caller has to know the steps inside. Encapsulation without good abstraction.', 'বাইরের কেউ এটা ভাঙতে পারবে না, কিন্তু প্রতিটা caller কে ভেতরের ধাপগুলো জানতে হয়। ভালো abstraction ছাড়া encapsulation।'],
+      '1,1': ['Callers say what they want in one line, and the cart keeps its own rules. This is the goal.', 'Caller এক লাইনে বলে কী চায়, আর cart নিজের নিয়ম নিজেই রাখে। লক্ষ্য এটাই।']
+    };
+    var cells = { '0,0': ['open, raw parts', 'খোলা, কাঁচা অংশ'], '1,0': ['nice view, open door', 'সুন্দর চেহারা, খোলা দরজা'], '0,1': ['guarded, hard to use', 'পাহারায়, ব্যবহার কঠিন'], '1,1': ['the goal ✓', 'লক্ষ্য ✓'] };
+    function paint() {
+      var key = ab + ',' + en;
+      d.querySelectorAll('[data-cell]').forEach(function (c) { var k = c.getAttribute('data-cell'); c.textContent = T(cells[k][0], cells[k][1]); c.classList.toggle('on', k === key); });
+      d.querySelectorAll('[data-ab]').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-ab')) === ab ? 'true' : 'false'); });
+      d.querySelectorAll('[data-en]').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-en')) === en ? 'true' : 'false'); });
+      var c = $(d, '[data-dcode]'); c.textContent = code[key]; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+      var v = $(d, '[data-dverdict]'); v.textContent = T(verdict[key][0], verdict[key][1]); v.className = 'verdict2' + (key === '1,1' ? ' good' : '');
+    }
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-ab]'), b = e.target.closest('[data-en]'), c = e.target.closest('[data-cell]');
+      if (a) ab = Number(a.getAttribute('data-ab'));
+      else if (b) en = Number(b.getAttribute('data-en'));
+      else if (c) { var p = c.getAttribute('data-cell').split(','); ab = Number(p[0]); en = Number(p[1]); }
+      else return;
+      paint();
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 07 polymorphism ---------- */
+  (function () {
+    var d = document.getElementById('polyDemo'); if (!d) return;
+    var ps = [
+      { n: 'BluetoothPrinter', ic: '📶', out: ['sends ESC/POS bytes in small chunks', 'ছোট ছোট টুকরায় ESC/POS বাইট পাঠায়'] },
+      { n: 'NetworkPrinter', ic: '🖧', out: ['streams bytes to port 9100 on the LAN', 'LAN এর পোর্ট 9100 এ বাইট পাঠায়'] },
+      { n: 'PdfPreview', ic: '📄', out: ['draws the receipt on the screen', 'স্ক্রিনে রসিদটা এঁকে দেখায়'] }
+    ];
+    var done = [false, false, false];
+    function paint() {
+      $(d, '[data-prows]').innerHTML = ps.map(function (p, i) {
+        return '<div class="scene"><div class="actor"><span class="ic">🛒</span>checkout</div><div class="wire" data-w="' + i + '"></div><button type="button" class="actor" data-pr="' + i + '" style="background:none;border:0;cursor:pointer;color:inherit;font:inherit"><span class="ic' + (done[i] ? ' glow' : '') + '">' + p.ic + '</span>' + p.n + '</button></div>' +
+          '<div class="poly-out' + (done[i] ? ' on' : '') + '" data-o="' + i + '">' + (done[i] ? '→ ' + T(p.out[0], p.out[1]) : '') + '</div>';
+      }).join('');
+    }
+    function finishRow(i) {
+      var o = d.querySelector('[data-o="' + i + '"]'), ic = d.querySelector('[data-pr="' + i + '"] .ic');
+      if (o) { o.className = 'poly-out on'; o.textContent = '→ ' + T(ps[i].out[0], ps[i].out[1]); }
+      if (ic) ic.classList.add('glow');
+    }
+    function resetRow(i) {
+      var o = d.querySelector('[data-o="' + i + '"]'), ic = d.querySelector('[data-pr="' + i + '"] .ic');
+      if (o) { o.className = 'poly-out'; o.textContent = ''; }
+      if (ic) ic.classList.remove('glow');
+    }
+    function send(i) {
+      var w = d.querySelector('[data-w="' + i + '"]'); if (!w) return;
+      var pk = document.createElement('span'); pk.className = 'pkt r'; pk.textContent = 'printReceipt(r)'; w.appendChild(pk);
+      setTimeout(function () { done[i] = true; finishRow(i); pk.remove(); }, reduce ? 0 : 1600);
+    }
+    d.addEventListener('click', function (e) {
+      if (e.target.closest('[data-act="send"]')) { ps.forEach(function (p, i) { done[i] = false; resetRow(i); setTimeout(function () { send(i); }, reduce ? 0 : i * 250); }); return; }
+      var b = e.target.closest('[data-pr]'); if (b) { var i = Number(b.getAttribute('data-pr')); done[i] = false; resetRow(i); send(i); }
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 07b adding a printer ---------- */
+  (function () {
+    var d = document.getElementById('addDemo'); if (!d) return;
+    var n = 0;
+    function paint() {
+      $(d, '[data-ifn]').textContent = N(4 * n);
+      $(d, '[data-pon]').textContent = N(0);
+      $(d, '[data-ifbar]').style.width = Math.min(100, 4 * n * 5) + '%';
+      $(d, '[data-pobar]').style.width = n ? '2%' : '0';
+      $(d, '[data-ifnote]').textContent = T('edits to code that already works: print, open drawer, paper width and status text, 4 for every new printer', 'আগে থেকে ঠিকঠাক চলা কোডে পরিবর্তন: প্রিন্ট, ড্রয়ার খোলা, কাগজের মাপ আর স্ট্যাটাস লেখা, প্রতিটা নতুন প্রিন্টারে ৪টা');
+      $(d, '[data-ponote]').textContent = n ? T('edits to existing code. You wrote ' + n + ' new class' + (n > 1 ? 'es' : '') + ' instead.', 'পুরোনো কোডে পরিবর্তন। তার বদলে লিখেছেন ' + N(n) + 'টা নতুন class।') : T('edits to existing code', 'পুরোনো কোডে পরিবর্তন');
+      $(d, '[data-add-n]').textContent = n ? T(n + ' new printer type' + (n > 1 ? 's' : ''), N(n) + 'টা নতুন প্রিন্টার টাইপ') : '';
+    }
+    d.addEventListener('click', function (e) {
+      if (e.target.closest('[data-act="addp"]')) { n = Math.min(n + 1, 9); paint(); }
+      if (e.target.closest('[data-act="resetp"]')) { n = 0; paint(); }
+    });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 08 class explosion ---------- */
+  (function () {
+    var d = document.getElementById('boomDemo'); if (!d) return;
+    var parts = ['Printer', 'Scale', 'CardReader', 'Drawer', 'Scanner', 'Display'];
+    var inp = $(d, '[data-boom]');
+    function paint() {
+      var n = Number(inp.value), inh = Math.pow(2, n), cmp = n + 1;
+      $(d, '[data-inh]').textContent = N(inh);
+      $(d, '[data-cmp]').textContent = N(cmp);
+      $(d, '[data-inhbar]').style.width = (inh / 64 * 100) + '%';
+      $(d, '[data-cmpbar]').style.width = Math.max(2, cmp / 64 * 100) + '%';
+      $(d, '[data-boom-n]').textContent = T(n + ' optional part' + (n > 1 ? 's' : ''), N(n) + 'টা ঐচ্ছিক অংশ');
+      var names = [];
+      for (var m = 0; m < inh; m++) {
+        var s = ''; for (var b = 0; b < n; b++) if (m & (1 << b)) s += parts[b];
+        names.push((s || 'Basic') + 'Terminal');
+      }
+      $(d, '[data-names]').innerHTML = names.map(function (x) { return '<span>' + x + '</span>'; }).join('') +
+        '<br><span class="cm">' + T('composition: Terminal + ', 'composition: Terminal + ') + parts.slice(0, n).join(' + ') + '</span>';
+    }
+    inp.addEventListener('input', paint);
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 09 noun / verb tagger ---------- */
+  (function () {
+    var d = document.getElementById('tagDemo'); if (!d) return;
+    var info = {
+      cashier: ['x', 'Cashier: a person using the app, not an object you need to build. Not every noun becomes an object.', 'ক্যাশিয়ার: অ্যাপ ব্যবহার করেন এমন একজন মানুষ, বানানোর মতো object না। সব বিশেষ্য object হয় না।'],
+      scans: ['v', 'scans → a message: cart.add(item).', 'স্ক্যান করেন → একটা message: cart.add(item)।'],
+      items: ['n', 'items → simple values, like a product and its price. They may not need behaviour of their own.', 'আইটেম → সাধারণ মান, যেমন একটা পণ্য আর তার দাম। এদের নিজস্ব behaviour না-ও লাগতে পারে।'],
+      cart: ['n', 'cart → an object. It owns the items and the total, and keeps their rules.', 'cart → একটা object। আইটেম আর total এর মালিক সে, আর তাদের নিয়ম রক্ষা করে।'],
+      applies: ['v', 'applies → a message: cart.applyDiscount(percent).', 'দেন → একটা message: cart.applyDiscount(percent)।'],
+      discount: ['n', 'discount → part of the cart\'s state, with a rule (0 to 50%). It can live inside the cart.', 'ডিসকাউন্ট → cart এর state এর অংশ, একটা নিয়ম সহ (০ থেকে ৫০%)। এটা cart এর ভেতরেই থাকতে পারে।'],
+      takes: ['v', 'takes payment → a message: payment.charge(amount).', 'পেমেন্ট নেন → একটা message: payment.charge(amount)।'],
+      payment: ['n', 'payment → an object behind an interface: PaymentMethod.', 'পেমেন্ট → একটা interface এর পেছনের object: PaymentMethod।'],
+      card: ['n', 'card → one kind of PaymentMethod.', 'কার্ড → এক ধরনের PaymentMethod।'],
+      cash: ['n', 'cash → another kind of PaymentMethod. Polymorphism is on its way.', 'ক্যাশ → আরেক ধরনের PaymentMethod। Polymorphism আসছে।'],
+      prints: ['v', 'prints → a message: printer.printReceipt(receipt). So we need a ReceiptPrinter.', 'প্রিন্ট করেন → একটা message: printer.printReceipt(receipt)। তাই লাগবে একটা ReceiptPrinter।'],
+      receipt: ['n', 'receipt → a value object: the record of the sale.', 'রসিদ → একটা value object: বিক্রির রেকর্ড।']
+    };
+    var en = [['A '], ['cashier', 'cashier'], [' '], ['scans', 'scans'], [' '], ['items', 'items'], [' into a '], ['cart', 'cart'], [', '], ['applies', 'applies'], [' a '], ['discount', 'discount'], [', '], ['takes', 'takes'], [' '], ['payment', 'payment'], [' by '], ['card', 'card'], [' or '], ['cash', 'cash'], [', and '], ['prints', 'prints'], [' a '], ['receipt', 'receipt'], ['.']];
+    var bn = [['ক্যাশিয়ার', 'cashier'], [' '], ['আইটেমগুলো', 'items'], [' '], ['cart', 'cart'], [' এ '], ['স্ক্যান করেন', 'scans'], [', '], ['ডিসকাউন্ট', 'discount'], [' '], ['দেন', 'applies'], [', '], ['কার্ড', 'card'], [' বা '], ['ক্যাশে', 'cash'], [' '], ['পেমেন্ট', 'payment'], [' '], ['নেন', 'takes'], [', আর '], ['রসিদ', 'receipt'], [' '], ['প্রিন্ট করেন', 'prints'], ['।']];
+    var found = {}, lastId = null, total = Object.keys(info).length;
+    function paint() {
+      var toks = L.lang() === 'bn' ? bn : en;
+      $(d, '[data-words]').innerHTML = toks.map(function (t) {
+        if (!t[1]) return esc(t[0]);
+        return '<span class="w' + (found[t[1]] ? ' ' + info[t[1]][0] : '') + '" role="button" tabindex="0" data-id="' + t[1] + '">' + esc(t[0]) + '</span>';
+      }).join('');
+      var n = Object.keys(found).length;
+      $(d, '[data-tag-n]').textContent = T(n + ' of ' + total + ' found', N(total) + 'টার মধ্যে ' + N(n) + 'টা পাওয়া গেছে');
+      var say = $(d, '[data-tag-say]');
+      if (n === total) say.innerHTML = '<strong>' + T('All found!', 'সব পাওয়া গেছে!') + '</strong> ' + T('The objects: Cart, PaymentMethod (card and cash), ReceiptPrinter, Receipt, and one more that the story never names: a Checkout to run the sale. Spotting objects nobody mentioned is the senior part of design.', 'Object গুলো: Cart, PaymentMethod (কার্ড আর ক্যাশ), ReceiptPrinter, Receipt, আর আরেকটা, গল্পে যার নামই নেই: বিক্রিটা চালানোর জন্য একটা Checkout। কেউ উল্লেখ করেনি এমন object খুঁজে পাওয়াই ডিজাইনের সিনিয়র অংশ।');
+      else if (lastId) say.textContent = T(info[lastId][1], info[lastId][2]);
+      else say.innerHTML = '<span class="hint">' + T('Green = an object, blue = a message, amber = not needed.', 'সবুজ = object, নীল = message, হলুদ = দরকার নেই।') + '</span>';
+    }
+    function pick(el) { var id = el.getAttribute('data-id'); found[id] = true; lastId = id; paint(); if (Object.keys(found).length === total && L.confetti) L.confetti(); }
+    d.addEventListener('click', function (e) { var w = e.target.closest('[data-id]'); if (w) pick(w); });
+    d.addEventListener('keydown', function (e) { var w = e.target.closest('[data-id]'); if (w && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(w); } });
+    paint(); L.onLang(paint);
+  })();
+
+  /* ---------- 10 Flutter keys ---------- */
+  (function () {
+    var d = document.getElementById('keyDemo'); if (!d) return;
+    var keyed = false, widgets, els, removed;
+    var base = [{ id: 1, n: ['Latte', 'লাতে'] }, { id: 2, n: ['Water', 'পানি'] }, { id: 3, n: ['Cake', 'কেক'] }];
+    function reset() { widgets = base.slice(); els = base.map(function (b) { return { sid: b.id, item: b.id, checked: false }; }); removed = false; }
+    function paint() {
+      var k = L.lang() === 'bn' ? 1 : 0;
+      $(d, '[data-tiles]').innerHTML = widgets.map(function (w, i) {
+        var s = els[i], wrong = s.item !== w.id;
+        return '<div class="tile' + (wrong && s.checked ? ' wrong' : '') + '"><input type="checkbox" data-i="' + i + '"' + (s.checked ? ' checked' : '') + ' aria-label="' + w.n[k] + '"><span class="nm">' + w.n[k] + '</span><span class="sid k' + s.sid + '">State #' + N(s.sid) + (wrong ? T(' (was ' + base[s.item - 1].n[0] + "'s)", ' (আগে ছিল ' + base[s.item - 1].n[1] + ' এর)') : '') + '</span></div>';
+      }).join('');
+      d.querySelectorAll('[data-keys]').forEach(function (b) { b.setAttribute('aria-pressed', (b.getAttribute('data-keys') === '1') === keyed ? 'true' : 'false'); });
+      $(d, '[data-act="rmfirst"]').disabled = removed;
+      var say = $(d, '[data-key-say]');
+      if (!removed) say.textContent = T('Each tile has its own State object (the coloured badge). Tick one, then remove the first item.', 'প্রতিটা tile এর নিজস্ব State object আছে (রঙিন ব্যাজটা)। একটায় টিক দিন, তারপর প্রথম আইটেম বাদ দিন।');
+      else if (keyed) say.textContent = T('With keys, Latte\'s State (#1) left together with Latte. Water and Cake kept their own States.', 'Key থাকায় লাতের State (#১) লাতের সাথেই চলে গেল। পানি আর কেক নিজেদের State ই রেখে দিল।');
+      else say.textContent = T('Without keys, Flutter matched by position: State #1 stayed in the first slot and now belongs to Water, and State #3 was thrown away. Whatever Latte had ticked now shows on Water.', 'Key না থাকায় Flutter মেলাল অবস্থান দেখে: State #১ প্রথম ঘরেই রয়ে গেল, এখন সেটা পানির, আর State #৩ ফেলে দেওয়া হলো। লাতেতে যা টিক দেওয়া ছিল, এখন সেটা দেখা যাচ্ছে পানিতে।');
+    }
+    d.addEventListener('change', function (e) { var c = e.target.closest('[data-i]'); if (c) { els[Number(c.getAttribute('data-i'))].checked = c.checked; paint(); } });
+    d.addEventListener('click', function (e) {
+      var kb = e.target.closest('[data-keys]');
+      if (kb) { keyed = kb.getAttribute('data-keys') === '1'; reset(); paint(); return; }
+      if (e.target.closest('[data-act="kreset"]')) { reset(); paint(); return; }
+      if (e.target.closest('[data-act="rmfirst"]') && !removed) {
+        var gone = widgets.shift();
+        if (keyed) els = els.filter(function (s) { return s.item !== gone.id; });
+        else els.pop();
+        removed = true; paint();
+      }
+    });
+    reset(); paint(); L.onLang(paint);
+  })();
+  /* ---------- story scenes: each plays when scrolled into view, then loops ---------- */
+  (function () {
+    var tree = function (n) {
+      var parts = ['Printer', 'Scale', 'CardReader'], out = [];
+      for (var m = 0; m < Math.pow(2, n); m++) { var x = ''; for (var b = 0; b < n; b++) if (m & (1 << b)) x += parts[b]; out.push('<span' + (m >= Math.pow(2, n - 1) && n ? ' class="nw"' : '') + '>' + (x || 'Basic') + 'Terminal</span>'); }
+      return out.join('');
+    };
+    var S = {
+      hero: [
+        { add: [['co', 'glow'], ['b1', 'on']], cap: ['Checkout needs the total. It doesn\'t open the cart\'s list. It asks.', 'Checkout এর total দরকার। সে cart এর লিস্ট খুলে দেখে না, জিজ্ঞেস করে।'] },
+        { rm: [['b1', 'on'], ['co', 'glow']], add: [['cart', 'glow'], ['b2', 'on']], cap: ['The cart works it out itself and answers.', 'Cart নিজেই হিসাব করে উত্তর দেয়।'] },
+        { rm: [['b2', 'on'], ['cart', 'glow']], add: [['co', 'glow'], ['b3', 'on']], cap: ['Then Checkout sends the printer one message.', 'তারপর Checkout প্রিন্টারকে একটা message পাঠায়।'] },
+        { rm: [['b3', 'on'], ['co', 'glow']], add: [['pr', 'glow'], ['rc', 'on']], mv: [['rc', 86, 24]], cap: ['The printer deals with the bytes and the paper by itself. Out comes the receipt.', 'বাইট, কাগজ, সব প্রিন্টার নিজেই সামলায়। বেরিয়ে আসে রসিদ।'] },
+        { add: [['cart', 'glow'], ['co', 'glow']], cap: ['Objects keep their own data and talk by messages. That\'s the whole idea.', 'Object নিজের ডেটা নিজের কাছে রাখে, আর কথা বলে message দিয়ে। পুরো ধারণাটা এটুকুই।'], t: 3800 }
+      ],
+      rest: [
+        { add: [['cu', 'glow'], ['bc', 'on']], cap: ['You tell the waiter what you want.', 'আপনি ওয়েটারকে বলেন কী চান।'] },
+        { rm: [['bc', 'on'], ['cu', 'glow']], add: [['wa', 'glow'], ['note', 'on']], mv: [['note', 74, 58]], cap: ['The waiter carries your order into the kitchen. That\'s a message.', 'ওয়েটার আপনার অর্ডার রান্নাঘরে পৌঁছে দেন। এটাই একটা message।'] },
+        { rm: [['note', 'on'], ['wa', 'glow']], add: [['ch', 'glow'], ['pot', 'cook']], cap: ['Only the chef touches the pot and the recipe. Nobody else walks in.', 'হাঁড়ি আর রেসিপিতে হাত দেন শুধু শেফ। আর কেউ ভেতরে ঢোকে না।'] },
+        { rm: [['ch', 'glow']], add: [['plate', 'on']], mv: [['plate', 16, 58]], cap: ['The food comes back out the same way.', 'খাবার ফিরে আসে একই পথে।'] },
+        { add: [['ca', 'glow'], ['bk', 'on']], cap: ['Paying? That\'s the cashier\'s job, and only theirs.', 'টাকা দেবেন? সেটা ক্যাশিয়ারের কাজ, আর কারও না।'] },
+        { rm: [['bk', 'on']], add: [['cu', 'glow'], ['wa', 'glow'], ['ch', 'glow']], cap: ['Everyone owns their own job and their own things, and work happens by asking. That\'s OOP.', 'প্রত্যেকে নিজের কাজ আর নিজের জিনিসের মালিক, আর কাজ এগোয় অনুরোধে। এটাই OOP।'], t: 4000 }
+      ],
+      anat: [
+        { add: [['c1', 'on'], ['id1', 'glow']], cap: ['A new object is born, and it gets an identity: #1.', 'একটা নতুন object জন্ম নিল, সাথে পেল একটা identity: #1।'] },
+        { rm: [['id1', 'glow']], add: [['m1', 'pulse']], txt: [['s1', '[latte]', '[latte]']], cap: ['Call its behaviour, add(), and its state changes.', 'তার behaviour, মানে add() ডাকলেন, আর state বদলে গেল।'] },
+        { rm: [['m1', 'pulse']], add: [['m1', 'pulse2']], txt: [['s1', '[latte, water]', '[latte, water]']], cap: ['State is everything it knows right now.', 'State মানে এই মুহূর্তে সে যা যা জানে।'] },
+        { add: [['c2', 'on']], cap: ['Here\'s another cart with exactly the same state…', 'এই যে আরেকটা cart, হুবহু একই state নিয়ে…'] },
+        { add: [['id1', 'glow'], ['id2', 'glow']], cap: ['…but it\'s #2. Same data, different object. That\'s identity.', '…কিন্তু সে #2। ডেটা এক, object আলাদা। এটাই identity।'], t: 3800 }
+      ],
+      car: [
+        { add: [['wh', 'turn']], cap: ['You drive with a wheel and two pedals.', 'গাড়ি চালান একটা স্টিয়ারিং আর দুটো প্যাডেল দিয়ে।'] },
+        { add: [['bay', 'on']], cap: ['Behind them, a petrol engine does the hard work.', 'এদের পেছনে আসল খাটুনিটা খাটে একটা পেট্রোল ইঞ্জিন।'] },
+        { rm: [['wh', 'turn']], add: [['bay', 'ev']], cap: ['Now swap it for an electric motor…', 'এবার ইঞ্জিন সরিয়ে বসান ইলেকট্রিক মোটর…'] },
+        { add: [['wh', 'turn'], ['bay', 'glow']], cap: ['…and you drive exactly the same way. The wheel is the abstraction.', '…আর আপনি চালান হুবহু আগের মতোই। স্টিয়ারিংটাই abstraction।'], t: 3800 }
+      ],
+      bank: [
+        { mv: [['cu', 72, 74]], add: [['vault', 'shake'], ['vault', 'lockon'], ['vault', 'bad']], cap: ['Walk straight into the vault? It\'s locked.', 'সোজা ভল্টে ঢুকে পড়বেন? তালা দেওয়া।'] },
+        { rm: [['vault', 'shake'], ['vault', 'bad']], mv: [['cu', 24, 74]], add: [['q1', 'on']], cap: ['So you ask the teller instead.', 'তাই টেলারের কাছে চাইলেন।'] },
+        { rm: [['q1', 'on']], add: [['te', 'glow'], ['led', 'on'], ['led', 'bad']], txt: [['ledt', 'balance ৳3,000 · ৳5,000? ✗', 'ব্যালান্স ৳৩,০০০ · ৳৫,০০০? ✗']], cap: ['The teller checks the rule first: you can\'t take out more than you have.', 'টেলার আগে নিয়মটা মিলিয়ে দেখেন: যা আছে, তার বেশি তোলা যায় না।'], t: 3200 },
+        { rm: [['led', 'bad']], add: [['q2', 'on']], txt: [['ledt', 'balance ৳3,000', 'ব্যালান্স ৳৩,০০০']], cap: ['What about a smaller amount?', 'এবার কম টাকা চাইলে?'] },
+        { rm: [['q2', 'on']], add: [['led', 'good'], ['cash', 'on']], mv: [['cash', 24, 60]], txt: [['ledt', 'balance ৳3,000 · ৳2,000? ✓', 'ব্যালান্স ৳৩,০০০ · ৳২,০০০? ✓']], cap: ['It fits the rule, so it goes through. Nobody can break the rule, because there\'s no other way in. That\'s encapsulation.', 'নিয়মে মেলে, তাই টাকা পেলেন। নিয়মটা কেউ ভাঙতে পারে না, কারণ ভেতরে ঢোকার আর কোনো পথই নেই। এটাই encapsulation।'], t: 4400 }
+      ],
+      menu: [
+        { add: [['menu', 'glow'], ['cu', 'glow']], cap: ['The menu shows what you can order, not how it\'s cooked. That\'s abstraction.', 'মেনু দেখায় কী অর্ডার করা যায়, কীভাবে রান্না হয় সেটা না। এটাই abstraction।'], t: 3200 },
+        { rm: [['menu', 'glow']], mv: [['cu', 66, 74]], add: [['door', 'shake'], ['door', 'lockon'], ['door', 'bad']], cap: ['The kitchen door stops you from walking in and changing the recipe. That\'s encapsulation.', 'রান্নাঘরের দরজা আপনাকে ভেতরে ঢুকে রেসিপি বদলাতে দেয় না। এটাই encapsulation।'], t: 3400 },
+        { rm: [['door', 'shake'], ['door', 'bad'], ['cu', 'glow']], mv: [['cu', 12, 74]], add: [['menu', 'glow'], ['door', 'good']], cap: ['One decides what to show. The other protects what\'s hidden.', 'একটা ঠিক করে কী দেখাবেন। অন্যটা আগলে রাখে যা লুকানো।'], t: 3800 }
+      ],
+      mgr: [
+        { add: [['mg', 'glow'], ['sh', 'on']], cap: ['One message, to everyone…', 'সবার জন্য একটাই message…'] },
+        { add: [['w1', 'glow'], ['a1', 'on']], cap: ['The chef lights the stove.', 'শেফ চুলা ধরান।'], t: 1900 },
+        { add: [['w2', 'glow'], ['a2', 'on']], cap: ['The waiter sets the tables.', 'ওয়েটার টেবিল সাজান।'], t: 1900 },
+        { add: [['w3', 'glow'], ['a3', 'on']], txt: [['cnt', '💵 ৳5,000 ✓', '💵 ৳৫,০০০ ✓']], cap: ['The cashier counts the cash.', 'ক্যাশিয়ার টাকা গুনে নেন।'], t: 1900 },
+        { rm: [['sh', 'on']], cap: ['Three different answers, and the manager never had to ask "who are you?". That\'s polymorphism.', 'তিন রকম উত্তর, অথচ ম্যানেজারকে একবারও জিজ্ঞেস করতে হয়নি "তুমি কে?"। এটাই polymorphism।'], t: 4200 }
+      ],
+      lego: [
+        { add: [['k1', 'on']], txt: [['cnl', '2 pieces', '২টা টুকরো'], ['tr', tree(1), tree(1)]], cap: ['Add a printer: one more brick, or twice the subclasses.', 'প্রিন্টার যোগ করলেন: একটা ইট বাড়ল, অথবা subclass হলো দ্বিগুণ।'] },
+        { add: [['k2', 'on']], txt: [['cnl', '3 pieces', '৩টা টুকরো'], ['tr', tree(2), tree(2)]], cap: ['Add a scale: one more brick, or double again.', 'স্কেল যোগ করলেন: আরেকটা ইট, অথবা আবারও দ্বিগুণ।'] },
+        { add: [['k3', 'on']], txt: [['cnl', '4 pieces', '৪টা টুকরো'], ['tr', tree(3), tree(3)]], cap: ['Add a card reader…', 'কার্ড রিডার যোগ করলেন…'] },
+        { add: [['cn', 'good']], cap: ['Three parts: 4 LEGO pieces, or 8 classes in a family tree. Composition grows by adding; inheritance grows by multiplying.', 'তিনটা অংশ: LEGO তে ৪টা টুকরো, বংশতালিকায় ৮টা class। Composition বাড়ে যোগ করে; inheritance বাড়ে গুণ করে।'], t: 4600 }
+      ],
+      hooks: [
+        { add: [['h1', 'on']], cap: ['Objects own their data…', 'Object নিজের ডেটার মালিক…'], t: 1700 },
+        { add: [['h2', 'on']], cap: ['…and work by asking each other.', '…আর কাজ চলে একে অন্যকে অনুরোধ করে।'], t: 1700 },
+        { add: [['h3', 'on']], cap: ['Abstraction: show only the menu.', 'Abstraction: দেখান শুধু মেনুটা।'], t: 1700 },
+        { add: [['h4', 'on']], cap: ['Encapsulation: guard the kitchen.', 'Encapsulation: রান্নাঘর আগলে রাখুন।'], t: 1700 },
+        { add: [['h5', 'on']], cap: ['Polymorphism: one message, many answers.', 'Polymorphism: একটা message, নানা উত্তর।'], t: 1700 },
+        { add: [['h6', 'on']], cap: ['Composition: build from parts.', 'Composition: অংশ জুড়ে জুড়ে বানান।'], t: 1700 },
+        { cap: ['That\'s OOP in six lines, and not one of them says "class".', 'ছয় লাইনে পুরো OOP, আর একটা লাইনেও "class" শব্দটা নেই।'], t: 4500 }
+      ]
+    };
+    [].slice.call(document.querySelectorAll('[data-scene]')).forEach(function (el) {
+      var steps = S[el.getAttribute('data-scene')]; if (!steps) return;
+      var K = {}, init = {}, txtNow = {}, i = -1, timer = null, visible = false;
+      [].slice.call(el.querySelectorAll('[data-k]')).forEach(function (k) { var n = k.getAttribute('data-k'); K[n] = k; init[n] = { c: k.className, l: k.style.left, t: k.style.top, h: k.innerHTML }; });
+      var cap = el.querySelector('[data-cap]'), dots = el.querySelector('[data-dots]');
+      dots.innerHTML = steps.map(function () { return '<i></i>'; }).join('');
+      function reset() { Object.keys(K).forEach(function (n) { var k = K[n], o = init[n]; k.className = o.c; k.style.left = o.l; k.style.top = o.t; if (txtNow[n]) k.innerHTML = o.h; }); txtNow = {}; }
+      function caption(anim) { var st = steps[i]; if (!st) { cap.textContent = ''; return; } cap.textContent = T(st.cap[0], st.cap[1]); if (anim) { cap.classList.remove('pop'); void cap.offsetWidth; cap.classList.add('pop'); } }
+      function apply(st) {
+        (st.rm || []).forEach(function (a) { if (K[a[0]]) K[a[0]].classList.remove(a[1]); });
+        (st.add || []).forEach(function (a) { var k = K[a[0]]; if (!k) return; if (a[1] === 'shake') { k.classList.remove('shake'); void k.offsetWidth; } k.classList.add(a[1]); });
+        (st.mv || []).forEach(function (a) { if (K[a[0]]) { K[a[0]].style.left = a[1] + '%'; K[a[0]].style.top = a[2] + '%'; } });
+        (st.txt || []).forEach(function (a) { if (K[a[0]]) { txtNow[a[0]] = [a[1], a[2]]; K[a[0]].innerHTML = T(a[1], a[2]); } });
+      }
+      function paintDots() { [].slice.call(dots.children).forEach(function (d, n) { d.className = n === i ? 'on' : n < i ? 'past' : ''; }); }
+      function next() {
+        timer = null;
+        if (i >= steps.length - 1) { reset(); i = -1; paintDots(); cap.textContent = ''; timer = setTimeout(next, 700); return; }
+        i++; apply(steps[i]); caption(true); paintDots();
+        if (visible) timer = setTimeout(next, steps[i].t || 2700);
+      }
+      function play() { if (!timer) timer = setTimeout(next, i < 0 ? 400 : (steps[i].t || 2700)); }
+      function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+      el.querySelector('[data-replay]').addEventListener('click', function () { stop(); reset(); i = -1; paintDots(); visible = true; next(); });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) play(); else stop(); }); }, { threshold: 0.35 });
+        io.observe(el);
+      } else { visible = true; play(); }
+      L.onLang(function () { caption(false); Object.keys(txtNow).forEach(function (n) { K[n].innerHTML = T(txtNow[n][0], txtNow[n][1]); }); });
+    });
+  })();
+})();
+</script>
+</body>
+</html>
