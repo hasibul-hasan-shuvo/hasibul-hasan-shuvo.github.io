@@ -206,20 +206,20 @@
       "url": ""
     },
     {
-      "id": "pr-rizqpath",
-      "enabled": false,
-      "name": "RizqPath",
+      "id": "pr-rizqatlas",
+      "enabled": true,
+      "name": "RizqAtlas",
       "subtitle": "PERSONAL · FINTECH · EDTECH",
-      "status": "in progress",
-      "glyph": "RP",
-      "color": "#E9D27A",
-      "description": "A personalized financial-learning path: a step-by-step roadmap that guides each user toward financial freedom.",
+      "status": "live · free",
+      "glyph": "RA",
+      "color": "#D2B97A",
+      "description": "A free game that teaches halal personal finance in Bangla and English. Students and job holders each follow their own road, from a first budget to financial freedom, one short money game at a time.",
       "tags": [
-        "product",
-        "learning",
-        "roadmap"
+        "javascript",
+        "game design",
+        "bilingual"
       ],
-      "url": ""
+      "url": "https://rizqatlas.hasibulshuvo.com/en/"
     },
     {
       "id": "pr-muslimsday",
